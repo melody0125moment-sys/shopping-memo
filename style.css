@@ -13,7 +13,10 @@
   --shadow: 0 6px 20px rgba(185, 95, 122, 0.08);
 }
 
-* {
+/* 【役割】全要素のボックスサイズ計算を border-box に統一 */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -625,31 +628,24 @@ textarea:focus {
   background: #fde8ef;
 }
 
-/* フォルダ追加フォームの入力欄バランス調整 */
-/* フォルダ追加フォームの入力欄バランス調整（メイン・サブ共通） */
-#folder-view .inline-form,
-#folder-add-drawer .inline-form,
-#sub-folder-drawer .inline-form,
+/* 【役割】ルートフォルダ追加・サブフォルダ作成フォームの横並びレイアウト */
+#root-folder-drawer .inline-form,
 #subfolder-drawer .inline-form {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
-#folder-view #new-folder-name,
-#folder-view #sub-folder-name,
-#folder-add-drawer #new-folder-name,
-#sub-folder-drawer #sub-folder-name,
-#subfolder-drawer #sub-folder-name {
+/* 【役割】フォルダ名入力欄を可変幅にして残りスペースを埋める */
+#root-folder-name,
+#subfolder-name {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-#folder-view #new-folder-passcode,
-#folder-view #sub-folder-passcode,
-#folder-add-drawer #new-folder-passcode,
-#sub-folder-drawer #sub-folder-passcode,
-#subfolder-drawer #sub-folder-passcode {
+/* 【役割】パスコード入力欄の横幅を固定（最大38%） */
+#root-folder-passcode,
+#subfolder-passcode {
   flex: 0 0 180px;
   width: 180px;
   max-width: 38%;

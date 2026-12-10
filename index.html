@@ -58,19 +58,18 @@
           </button>
         </div>
 
-        <!-- フォルダロック解除後に表示する中身 -->
-        <div id="folder-unlocked-content">
-          <!-- フォルダ追加の開閉枠 -->
-        <div id="sub-folder-drawer" class="drawer-box" hidden>
-            <div class="inline-form">
-              <input id="sub-folder-name" type="text" placeholder="フォルダ名を入力" />
-              <input id="sub-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
-              <button id="btn-create-subfolder" class="btn btn-primary" type="button">
-                <i class="fa-solid fa-plus"></i> 追加
-              </button>
-            </div>
+        <!-- 【役割】ルートフォルダ追加フォームの開閉ドロワー -->
+        <div id="root-folder-drawer" class="drawer-box" hidden>
+          <div class="inline-form">
+            <input id="root-folder-name" type="text" placeholder="フォルダ名を入力" />
+            <input id="root-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
+            <button id="btn-create-root-folder" class="btn btn-primary" type="button">
+              <i class="fa-solid fa-plus"></i> 追加
+            </button>
           </div>
+        </div>
 
+        <!-- 【役割】ルートフォルダ一覧の表示エリア -->
         <div id="folder-list" class="flat-list"></div>
       </section>
 
@@ -120,15 +119,15 @@
         <!-- フォルダロック解除後に表示する中身 -->
         <div id="folder-unlocked-content">
 
-        <!-- フォルダ追加の開閉枠 -->
+        <!-- 【役割】サブフォルダ作成フォームの開閉ドロワー -->
         <div id="subfolder-drawer" class="drawer-box" hidden>
-            <div class="share-box-label">フォルダ名を入力</div>
-            <div class="inline-form">
-              <input id="sub-folder-name" type="text" placeholder="サブフォルダ名（例：遊び用・事前準備）" />
-              <input id="sub-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
-              <button id="btn-create-subfolder" class="btn btn-primary btn-sm" type="button">作成</button>
-            </div>
+          <div class="share-box-label">フォルダ名を入力</div>
+          <div class="inline-form">
+            <input id="subfolder-name" type="text" placeholder="サブフォルダ名（例：遊び用・事前準備）" />
+            <input id="subfolder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
+            <button id="btn-create-subfolder" class="btn btn-primary btn-sm" type="button">作成</button>
           </div>
+        </div>
 
         <!-- メモ作成（＝いきなりアイテム登録）の開閉枠 -->
         <div id="direct-memo-drawer" class="drawer-box" hidden>
