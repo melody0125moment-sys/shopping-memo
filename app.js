@@ -267,9 +267,12 @@ function renderSearchResults() {
 }
 
 function renderApp() {
-    document.getElementById('shared-view').hidden = true;
-    document.getElementById('main-view').hidden = false;
-    document.getElementById('header-right').textContent = 'マイ買い物メモ';
+    const sharedViewEl = document.getElementById('shared-view');
+    if (sharedViewEl) sharedViewEl.hidden = true;
+    const mainViewEl = document.getElementById('main-view');
+    if (mainViewEl) mainViewEl.hidden = false;
+    const headerRightEl = document.getElementById('header-right');
+    if (headerRightEl) headerRightEl.textContent = 'マイ買い物メモ';
 
     const folderView = document.getElementById('folder-view');
     const contentsView = document.getElementById('folder-contents-view');
@@ -289,18 +292,21 @@ function renderApp() {
     if (currentMemoId) {
         const activeMemo = APP_DATA.memos.find(m => m.memoId === currentMemoId) || null;
         if (activeMemo) {
-            folderView.hidden = true;
-            contentsView.hidden = true;
-            detailPanel.hidden = false;
+            if (folderView) folderView.hidden = true;
+            if (contentsView) contentsView.hidden = true;
+            if (detailPanel) detailPanel.hidden = false;
 
             const locked = isMemoLocked(activeMemo);
             document.getElementById('active-memo-title').textContent = activeMemo.title;
-            document.getElementById('passcode-drawer').hidden = !isPasscodeDrawerOpen;
+            const passcodeDrawerEl = document.getElementById('passcode-drawer');
+            if (passcodeDrawerEl) passcodeDrawerEl.hidden = !isPasscodeDrawerOpen;
             // メモのパスコード入力欄（既存値を自動入力しない）
             const memoPassInput = document.getElementById('f-passcode-input');
-if (memoPassInput) memoPassInput.value = '';
-            document.getElementById('memo-locked-box').hidden = !locked;
-            document.getElementById('memo-unlocked-content').hidden = locked;
+            if (memoPassInput) memoPassInput.value = '';
+            const memoLockedBoxEl = document.getElementById('memo-locked-box');
+            if (memoLockedBoxEl) memoLockedBoxEl.hidden = !locked;
+            const memoUnlockedContentEl = document.getElementById('memo-unlocked-content');
+            if (memoUnlockedContentEl) memoUnlockedContentEl.hidden = locked;
 
             const shareBtn = document.getElementById('btn-toggle-share');
             shareBtn.innerHTML = activeMemo.isShared
@@ -312,11 +318,11 @@ if (memoPassInput) memoPassInput.value = '';
             const shareInput = document.getElementById('share-url-input');
             if (!locked && activeMemo.isShared && activeMemo.shareToken) {
                 const baseUrl = APP_DATA.webAppUrl || getGasUrl() || (window.location.origin + window.location.pathname);
-                shareInput.value = `${baseUrl}?share=${encodeURIComponent(activeMemo.shareToken)}`;
-                shareBox.hidden = false;
+                if (shareInput) shareInput.value = `${baseUrl}?share=${encodeURIComponent(activeMemo.shareToken)}`;
+                if (shareBox) shareBox.hidden = false;
             } else {
-                shareInput.value = '';
-                shareBox.hidden = true;
+                if (shareInput) shareInput.value = '';
+                if (shareBox) shareBox.hidden = true;
             }
 
             const memoItems = APP_DATA.items.filter(it => it.memoId === activeMemo.memoId);
@@ -364,7 +370,8 @@ if (memoPassInput) memoPassInput.value = '';
                 ? APP_DATA.items.find(it => it.itemId === editingItemId) || null
                 : null;
             const showDrawer = !locked && Boolean(editingItem || isItemFormOpen);
-            document.getElementById('item-form-drawer').hidden = !showDrawer;
+            const itemFormDrawer = document.getElementById('item-form-drawer');
+            if (itemFormDrawer) itemFormDrawer.hidden = !showDrawer;
             document.getElementById('item-form-title').innerHTML = editingItem
                 ? '<i class="fa-solid fa-pen"></i> アイテムを編集'
                 : '<i class="fa-solid fa-plus"></i> 新しいアイテムを追加';
@@ -379,15 +386,15 @@ if (memoPassInput) memoPassInput.value = '';
             document.getElementById('f-product-url').value = editingItem ? editingItem.productUrl : '';
             document.getElementById('f-memo').value = editingItem ? editingItem.memo : '';
 
-            const previewWrap = document.getElementById('photo-preview-wrap');
+           const previewWrap = document.getElementById('photo-preview-wrap');
             const previewImg = document.getElementById('photo-preview-img');
             const previewSrc = pendingPhotoPreviewUrl || (editingItem && editingItem.imageUrl) || '';
             if (previewSrc) {
-                previewImg.src = previewSrc;
-                previewWrap.hidden = false;
+                if (previewImg) previewImg.src = previewSrc;
+                if (previewWrap) previewWrap.hidden = false;
             } else {
-                previewImg.removeAttribute('src');
-                previewWrap.hidden = true;
+                if (previewImg) previewImg.removeAttribute('src');
+                if (previewWrap) previewWrap.hidden = true;
             }
             return;
         }
@@ -399,9 +406,9 @@ if (memoPassInput) memoPassInput.value = '';
         if (!currentFolder) {
             currentFolderId = '';
         } else {
-            folderView.hidden = true;
-            contentsView.hidden = false;
-            detailPanel.hidden = true;
+            if (folderView) folderView.hidden = true;
+            if (contentsView) contentsView.hidden = false;
+            if (detailPanel) detailPanel.hidden = true;
 
             const locked = isFolderLocked(currentFolder);
             const headingEl = document.getElementById('current-folder-heading');
@@ -500,9 +507,9 @@ if (memoPassInput) memoPassInput.value = '';
         }
     }
 
-    folderView.hidden = false;
-    contentsView.hidden = true;
-    detailPanel.hidden = true;
+    if (folderView) folderView.hidden = false;
+    if (contentsView) contentsView.hidden = true;
+    if (detailPanel) detailPanel.hidden = true;
     const folderAddDrawer = document.getElementById('folder-add-drawer');
     if (folderAddDrawer) folderAddDrawer.hidden = !isFolderFormOpen;
 
@@ -568,24 +575,52 @@ async function createFolderWithName(name, parentId = '', passcode = '') {
         }
     }
 
+    const prevFolders = Array.isArray(APP_DATA.folders) ? [...APP_DATA.folders] : [];
+    const tempId = 'temp_folder_' + Date.now();
+    const tempFolder = {
+        folderId: tempId,
+        name: trimmedName,
+        parentId: parentId || '',
+        passcode: trimmedCode,
+        ownerId: DEFAULT_OWNER_ID
+    };
+
+    APP_DATA = {
+        ...APP_DATA,
+        folders: [...prevFolders, tempFolder]
+    };
+    if (trimmedCode) {
+        unlockedFolderIds.add(tempId);
+    }
+    if (parentId) {
+        isSubfolderDrawerOpen = false;
+    } else {
+        isFolderFormOpen = false;
+    }
+    renderApp();
+    renderSearchResults();
+
     try {
-        showToast('フォルダ作成中…');
         const updated = await apiPost('createFolder', {
             name: trimmedName,
             parentId: parentId || '',
             passcode: trimmedCode,
             ownerId: DEFAULT_OWNER_ID
         });
-        APP_DATA = (updated && updated.appData) ? updated.appData : updated;
-        if (parentId) {
-            isSubfolderDrawerOpen = false;
-        } else {
-            isFolderFormOpen = false;
+        const nextData = (updated && updated.appData) ? updated.appData : updated;
+        if (nextData && Array.isArray(nextData.folders)) {
+            APP_DATA = nextData;
         }
         renderApp();
         renderSearchResults();
-        showToast(trimmedCode ? 'パスコード付きフォルダを作成しました' : 'フォルダを作成しました');
     } catch (err) {
+        APP_DATA = {
+            ...APP_DATA,
+            folders: prevFolders
+        };
+        unlockedFolderIds.delete(tempId);
+        renderApp();
+        renderSearchResults();
         showToast('エラー: ' + err.message);
     }
 }
@@ -747,19 +782,6 @@ function on_(id, eventName, handler) {
 }
 
 function bindEvents() {
-
-
-    on_('btn-create-folder', 'click', () => {
-        const nameInput = document.getElementById('new-folder-name');
-        const passInput = document.getElementById('new-folder-passcode');
-        createFolderWithName(
-            nameInput ? nameInput.value : '',
-            '',
-            passInput ? passInput.value : ''
-        );
-        if (nameInput) nameInput.value = '';
-        if (passInput) passInput.value = '';
-    });
     on_('search-all-input', 'input', renderSearchResults);
     on_('btn-search-all', 'click', renderSearchResults);
     on_('btn-clear-search', 'click', () => {
@@ -782,12 +804,14 @@ function bindEvents() {
         }
     });
 
+    // 【役割】ルートフォルダ追加ドロワーの開閉トグル
     on_('btn-open-folder-form', 'click', () => {
         forceClearSearchInputs();
         isFolderFormOpen = !isFolderFormOpen;
         renderApp();
     });
 
+    // 【役割】ルートフォルダ作成フォームの「作成」ボタン押下時のフォルダ作成処理
     on_('btn-create-folder', 'click', () => {
         const nameInput = document.getElementById('new-folder-name');
         const passInput = document.getElementById('new-folder-passcode');
@@ -799,6 +823,8 @@ function bindEvents() {
         if (nameInput) nameInput.value = '';
         if (passInput) passInput.value = '';
     });
+
+    // 【役割】サブフォルダ作成は画面全体クリックリスナー（isCreateSubBtn）に一本化済み
 
     on_('btn-back-to-folders', 'click', () => {
         const cur = APP_DATA.folders.find(f => f.folderId === currentFolderId);
@@ -829,15 +855,6 @@ function bindEvents() {
         if (currentMemoId) handleDeleteMemo(currentMemoId);
     });
 
-    on_('btn-toggle-subfolder-drawer', 'click', () => {
-        if (getFolderDepth(currentFolderId) >= MAX_FOLDER_DEPTH) {
-            isSubfolderDrawerOpen = false;
-            return;
-        }
-        isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
-        if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
-        renderApp();
-    });
 
     on_('btn-toggle-direct-memo-drawer', 'click', () => {
         isDirectMemoDrawerOpen = !isDirectMemoDrawerOpen;
@@ -866,17 +883,35 @@ function bindEvents() {
 
     on_('btn-save-direct-memo', 'click', handleSaveDirectMemo);
 
-    on_('btn-create-subfolder', 'click', () => {
-        const nameInput = document.getElementById('sub-folder-name');
-        const passInput = document.getElementById('sub-folder-passcode');
-        createFolderWithName(
-            nameInput && nameInput.value,
-            currentFolderId,
-            passInput && passInput.value
-        );
-        if (nameInput) nameInput.value = '';
-        if (passInput) passInput.value = '';
-    });
+    // 【役割】サブフォルダ作成ドロワーの開閉トグル（IDあり・IDなし「フォルダ作成」ボタン両対応）
+    const isToggleSubDrawerBtn =
+        btn.id === 'btn-toggle-subfolder-drawer' ||
+        (contentsView && contentsView.contains(btn) && label.includes('フォルダ作成'));
+
+    if (isToggleSubDrawerBtn) {
+        // 最大階層に達している場合は開かずに閉じた状態へ戻す
+        if (getFolderDepth(currentFolderId) >= MAX_FOLDER_DEPTH) {
+            isSubfolderDrawerOpen = false;
+            renderApp();
+            return;
+        }
+
+        // サブフォルダ作成ドロワーの開閉状態を反転し、直接メモ作成ドロワーと排他制御する
+        isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
+        if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
+        renderApp();
+
+        // 描画後のドロワー要素の hidden 状態を確認できるようログ出力
+        const targetDrawer =
+            document.getElementById('sub-folder-drawer') ||
+            document.getElementById('subfolder-drawer');
+        console.log('toggleSubDrawer:', {
+            isSubfolderDrawerOpen,
+            drawerFound: Boolean(targetDrawer),
+            drawerHidden: targetDrawer ? targetDrawer.hidden : null
+        });
+        return;
+    }
 
     on_('btn-create-memo', 'click', () => {
         const input = document.getElementById('new-memo-title');
@@ -1035,15 +1070,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// elementsコード
-document.addEventListener('click', (e) => {
-    const openBtn = e.target.closest('#btn-open-folder-form');
-    if (openBtn) {
-        forceClearSearchInputs();
-        isFolderFormOpen = !isFolderFormOpen;
-        renderApp();
-    }
-});
+
 
 async function createMemoWithTitle(title) {
     const trimmed = String(title || '').trim();
@@ -1136,75 +1163,52 @@ async function handleDeleteMemo(memoId) {
         showToast('削除エラー: ' + err.message);
     }
 }
-
+// elementsコード
 document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('#btn-open-folder-form');
     if (!openBtn) return;
+
+    forceClearSearchInputs();
 
     const panel = openBtn.closest('.panel-card') || document.getElementById('folder-view');
     const drawer =
         document.getElementById('folder-add-drawer') ||
         (panel && panel.querySelector('.drawer-box'));
 
-    if (!drawer) return;
-    const nextOpen = drawer.hidden;
-    drawer.hidden = !nextOpen;
-    drawer.style.display = nextOpen ? 'block' : 'none';
+    const nextOpen = drawer ? drawer.hidden : !isFolderFormOpen;
+    if (drawer) {
+        drawer.hidden = !nextOpen;
+        drawer.style.display = nextOpen ? 'block' : 'none';
+    }
     isFolderFormOpen = nextOpen;
+    renderApp();
 });
+// 【役割】サブフォルダ作成ドロワーの開閉および作成ボタンの単一処理
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
 
     const contentsView = document.getElementById('folder-contents-view');
     const label = btn.textContent.replace(/\s+/g, '');
-    const isSubBtn =
+
+    // 【役割】サブフォルダ作成ドロワーの開閉トグル（IDあり・IDなし「フォルダ作成」ボタン両対応）
+    const isToggleSubDrawerBtn =
         btn.id === 'btn-toggle-subfolder-drawer' ||
         (contentsView && contentsView.contains(btn) && label.includes('フォルダ作成'));
 
-    if (!isSubBtn) return;
-
-    isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
-    if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
-    renderApp();
-
-    const drawer =
-        (contentsView && (contentsView.querySelector('#sub-folder-drawer') || contentsView.querySelector('#subfolder-drawer'))) ||
-        document.getElementById('sub-folder-drawer') ||
-        document.getElementById('subfolder-drawer');
-
-    if (drawer) {
-        drawer.hidden = !isSubfolderDrawerOpen;
-        drawer.style.display = isSubfolderDrawerOpen ? 'block' : 'none';
-    }
-});
-document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-
-    const contentsView = document.getElementById('folder-contents-view');
-    const label = btn.textContent.replace(/\s+/g, '');
-
-    // サブフォルダ作成ドロワーの開閉
-    if (
-        btn.id === 'btn-toggle-subfolder-drawer' ||
-        (contentsView && contentsView.contains(btn) && label.includes('フォルダ作成'))
-    ) {
+    if (isToggleSubDrawerBtn) {
+        if (getFolderDepth(currentFolderId) >= MAX_FOLDER_DEPTH) {
+            isSubfolderDrawerOpen = false;
+            renderApp();
+            return;
+        }
         isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
         if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
         renderApp();
-        const drawer =
-            (contentsView && (contentsView.querySelector('#sub-folder-drawer') || contentsView.querySelector('#subfolder-drawer'))) ||
-            document.getElementById('sub-folder-drawer') ||
-            document.getElementById('subfolder-drawer');
-        if (drawer) {
-            drawer.hidden = !isSubfolderDrawerOpen;
-            drawer.style.display = isSubfolderDrawerOpen ? 'block' : 'none';
-        }
         return;
     }
 
-    // サブフォルダ作成ボタン
+    // 【役割】サブフォルダ作成フォーム内の「作成」ボタン押下時の送信処理
     const isCreateSubBtn =
         btn.id === 'btn-create-subfolder' ||
         (contentsView &&
@@ -1213,6 +1217,7 @@ document.addEventListener('click', (e) => {
             label === '作成');
 
     if (isCreateSubBtn) {
+        // 対象ドロワーと入力欄（フォルダ名・パスコード）を取得
         const drawer =
             btn.closest('[id*="sub-folder-drawer"], [id*="subfolder-drawer"], .drawer-box') ||
             (contentsView && (contentsView.querySelector('#sub-folder-drawer') || contentsView.querySelector('#subfolder-drawer')));
@@ -1223,18 +1228,23 @@ document.addEventListener('click', (e) => {
             (drawer && (drawer.querySelector('#sub-folder-passcode') || drawer.querySelector('input[type="password"]'))) ||
             document.getElementById('sub-folder-passcode');
 
+        // フォルダ名が空ならトーストを出して中断
+        const rawName = nameInput ? String(nameInput.value || '').trim() : '';
+        if (!rawName) {
+            return showToast('フォルダ名を入力してね');
+        }
+
+        // サブフォルダを作成
         createFolderWithName(
-            nameInput ? nameInput.value : '',
+            rawName,
             currentFolderId,
             passInput ? passInput.value : ''
         );
 
+        // 入力欄をクリアしてドロワーを閉じ、画面を再描画
         if (nameInput) nameInput.value = '';
         if (passInput) passInput.value = '';
-        if (drawer) {
-            drawer.hidden = true;
-            drawer.style.display = 'none';
-        }
         isSubfolderDrawerOpen = false;
+        renderApp();
     }
-});
+}); // 【役割】画面全体のクリック監視リスナーの終了
