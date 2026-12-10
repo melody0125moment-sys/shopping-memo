@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping memo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="sp.css" media="screen and (max-width: 780px)" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <i class="fa-solid fa-cart-shopping"></i> Shopping memo
+    </div>
+    <div id="header-right" class="header-sub"></div>
+  </header>
+
+  <main class="container" id="app-root">
+    <!-- 共有専用ビュー -->
+    <section id="shared-view" class="card" hidden>
+      <div class="card-title" id="shared-title"></div>
+      <p id="shared-note" class="shared-note" hidden></p>
+      <div id="shared-items" class="list-stack"></div>
+    </section>
+
+    <!-- 通常アプリビュー -->
+    <div id="main-view">
+      <!-- 検索エリア -->
+      <section class="search-stack" aria-label="検索">
+        <div class="search-row">
+          <div class="search-box">
+            <input id="search-folder-input" type="text" placeholder="フォルダを検索する" />
+          </div>
+          <button id="btn-search-folder" class="btn btn-primary search-btn" type="button">
+            <i class="fa-solid fa-magnifying-glass"></i> 検索
+          </button>
+        </div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <input id="search-memo-input" type="text" placeholder="メモ・本文を検索する" />
+          </div>
+          <button id="btn-search-memo" class="btn btn-primary search-btn" type="button">
+            <i class="fa-solid fa-magnifying-glass"></i> 検索
+          </button>
+        </div>
+
+        <div id="search-results-card" class="panel-card search-results-card" hidden>
+          <div class="list-header-row">
+            <h2 id="search-results-title" class="list-section-title">検索結果</h2>
+            <button id="btn-clear-search" class="text-action-btn" type="button">
+              <i class="fa-solid fa-xmark"></i> クリア
+            </button>
+          </div>
+          <div id="search-results-list" class="flat-list"></div>
+        </div>
+      </section>
+
+      <!-- 階層パンくず -->
+      <nav id="breadcrumb" class="breadcrumb" aria-label="フォルダ階層"></nav>
+
+      <!-- ビュー1：フォルダ一覧画面 -->
+      <section id="folder-view" class="panel-card">
+        <div class="list-header-row">
+          <h2 class="list-section-title">フォルダ一覧</h2>
+          <button id="btn-open-folder-form" class="text-action-btn" type="button">
+            フォルダを追加する
+          </button>
+        </div>
+
+        <!-- フォルダロック解除後に表示する中身 -->
+        <div id="folder-unlocked-content">
+          <!-- フォルダ追加の開閉枠 -->
+        <div id="sub-folder-drawer" class="drawer-box" hidden>
+            <div class="inline-form">
+              <input id="sub-folder-name" type="text" placeholder="フォルダ名を入力" />
+              <input id="sub-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
+              <button id="btn-create-subfolder" class="btn btn-primary" type="button">
+                <i class="fa-solid fa-plus"></i> 追加
+              </button>
+            </div>
+          </div>
+
+        <div id="folder-list" class="flat-list"></div>
+      </section>
+
+      <!-- ビュー2：選択中フォルダの中身画面 -->
+      <section id="folder-contents-view" class="panel-card" hidden>
+        <div class="view-nav-bar">
+          <button id="btn-back-to-folders" class="text-action-btn" type="button">
+            <i class="fa-solid fa-chevron-left"></i> 戻る
+          </button>
+          <h2 id="current-folder-heading" class="view-heading"></h2>
+          <div class="memo-top-actions">
+            <button id="btn-toggle-folder-passcode" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-key"></i> パスコード
+            </button>
+            <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-folder-plus"></i> フォルダ作成
+            </button>
+            <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-solid fa-plus"></i> メモ作成
+            </button>
+            <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- フォルダのパスコード設定ドロワー -->
+        <div id="folder-passcode-drawer" class="drawer-box" hidden>
+          <div class="share-box-label">フォルダのパスコード設定（空欄で解除）</div>
+          <div class="inline-form">
+            <input id="f-folder-passcode-input" type="password" inputmode="numeric" placeholder="例：1234" />
+            <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
+            <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button>
+          </div>
+        </div>
+
+        <div id="folder-locked-box" class="drawer-box" hidden>
+          <div class="share-box-label">
+            <i class="fa-solid fa-lock"></i> このフォルダはパスコードで保護されています
+          </div>
+          <div class="inline-form">
+            <input id="unlock-folder-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
+            <button id="btn-unlock-folder" class="btn btn-primary btn-sm" type="button">解除</button>
+          </div>
+        </div>
+
+        <!-- フォルダロック解除後に表示する中身 -->
+        <div id="folder-unlocked-content">
+
+        <!-- フォルダ追加の開閉枠 -->
+        <div id="subfolder-drawer" class="drawer-box" hidden>
+            <div class="share-box-label">フォルダ名を入力</div>
+            <div class="inline-form">
+              <input id="sub-folder-name" type="text" placeholder="サブフォルダ名（例：遊び用・事前準備）" />
+              <input id="sub-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
+              <button id="btn-create-subfolder" class="btn btn-primary btn-sm" type="button">作成</button>
+            </div>
+          </div>
+
+        <!-- メモ作成（＝いきなりアイテム登録）の開閉枠 -->
+        <div id="direct-memo-drawer" class="drawer-box" hidden>
+          <div class="card-title">
+            <span><i class="fa-regular fa-note-sticky"></i> メモを作成（アイテムを入力）</span>
+            <button id="btn-close-direct-memo" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-xmark"></i> 閉じる
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="dm-item-name">アイテム名 *</label>
+              <input id="dm-item-name" type="text" placeholder="例：UVカットカーディガン" />
+            </div>
+            <div class="field">
+              <label for="dm-priority">重要度</label>
+              <select id="dm-priority">
+                <option value="高">高</option>
+                <option value="中" selected>中</option>
+                <option value="低">低</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dm-buy-place">買う場所・サイト</label>
+              <input id="dm-buy-place" type="text" placeholder="例：楽天 / ルミネ / 無印" />
+            </div>
+            <div class="field">
+              <label for="dm-due-date">買う期限</label>
+              <input id="dm-due-date" type="date" />
+            </div>
+            <div class="field field-full">
+              <label for="dm-product-url">商品URL</label>
+              <input id="dm-product-url" type="url" placeholder="https://..." />
+            </div>
+            <div class="field field-full">
+              <label for="dm-photo-file">写真</label>
+              <input id="dm-photo-file" type="file" accept="image/*" />
+              <div id="dm-photo-preview-wrap" class="photo-preview-wrap" hidden>
+                <img id="dm-photo-preview-img" class="photo-preview-img" alt="選択中の写真プレビュー" />
+              </div>
+            </div>
+            <div class="field field-full">
+              <label for="dm-memo">メモ</label>
+              <textarea id="dm-memo" rows="2" placeholder="色・サイズ・価格の目安など"></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="btn-save-direct-memo" class="btn btn-primary" type="button">
+              <i class="fa-solid fa-check"></i> 作成して登録する
+            </button>
+          </div>
+        </div>
+
+        <div id="folder-contents-list" class="flat-list"></div>
+        </div>
+      </section>
+
+      <!-- ビュー3：メモ詳細＆アイテム一覧画面 -->
+      <section id="memo-detail-panel" class="panel-card" hidden>
+        <div class="view-nav-bar">
+          <button id="btn-back-to-contents" class="text-action-btn" type="button">
+            <i class="fa-solid fa-chevron-left"></i> 戻る
+          </button>
+          <h2 id="active-memo-title" class="view-heading"></h2>
+          <div class="memo-top-actions">
+            <button id="btn-toggle-share" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-lock"></i> 共有
+            </button>
+            <button id="btn-toggle-form" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-solid fa-plus"></i> 追加
+            </button>
+            <button id="btn-delete-current-memo" class="btn btn-sm js-delete-memo" type="button" title="このメモを削除">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- パスコード設定・解除ドロワー -->
+        <div id="passcode-drawer" class="drawer-box" hidden>
+          <div class="share-box-label">
+            <i class="fa-solid fa-key"></i> このメモのパスコードロック設定
+          </div>
+          <div class="inline-form">
+            <input id="f-passcode-input" type="password" inputmode="numeric" placeholder="パスコード（例：1234）" />
+            <button id="btn-save-passcode" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-solid fa-check"></i> 設定
+            </button>
+            <button id="btn-clear-passcode" class="btn btn-sm" type="button">
+              解除
+            </button>
+          </div>
+        </div>
+
+        <!-- パスコードロック中オーバーレイ表示 -->
+        <div id="memo-locked-box" class="lock-box" hidden>
+          <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
+          <div class="lock-title">このメモはパスコードでロックされています</div>
+          <p class="empty">パスコードを入力すると中身を表示できます。</p>
+          <div class="lock-input-row">
+            <input id="unlock-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
+            <button id="btn-unlock-memo" class="btn btn-primary" type="button">
+              <i class="fa-solid fa-unlock"></i> ロック解除
+            </button>
+          </div>
+        </div>
+
+        <div id="memo-unlocked-content">
+          <div id="share-box" class="share-box" hidden>
+            <div class="share-box-label">
+              <i class="fa-solid fa-link"></i> このメモ専用の共有リンク（他のメモは表示されません）
+            </div>
+            <div class="share-copy-row">
+              <input id="share-url-input" type="text" readonly />
+              <button id="btn-copy-share" class="btn btn-sm btn-primary" type="button">
+                <i class="fa-regular fa-copy"></i> コピー
+              </button>
+            </div>
+          </div>
+
+          <div id="item-list" class="list-stack item-list"></div>
+
+          <div id="item-form-drawer" class="form-drawer" hidden>
+            <hr class="divider" />
+
+            <div class="card-title">
+              <span id="item-form-title">新しいアイテムを追加</span>
+              <button id="btn-close-form" class="btn btn-sm" type="button">
+                <i class="fa-solid fa-xmark"></i> 閉じる
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-item-name">アイテム名 *</label>
+                <input id="f-item-name" type="text" placeholder="例：UVカットカーディガン" />
+              </div>
+              <div class="field">
+                <label for="f-priority">重要度</label>
+                <select id="f-priority">
+                  <option value="高">高</option>
+                  <option value="中" selected>中</option>
+                  <option value="低">低</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-buy-place">買う場所・サイト</label>
+                <input id="f-buy-place" type="text" placeholder="例：楽天 / ルミネ / 無印" />
+              </div>
+              <div class="field">
+                <label for="f-due-date">買う期限</label>
+                <input id="f-due-date" type="date" />
+              </div>
+              <div class="field field-full">
+                <label for="f-product-url">商品URL</label>
+                <input id="f-product-url" type="url" placeholder="https://..." />
+              </div>
+              <div class="field field-full">
+                <label for="f-photo-file">写真</label>
+                <input id="f-photo-file" type="file" accept="image/*" />
+                <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+                  <img id="photo-preview-img" class="photo-preview-img" alt="選択中の写真プレビュー" />
+                </div>
+              </div>
+              <div class="field field-full">
+                <label for="f-memo">メモ</label>
+                <textarea id="f-memo" rows="2" placeholder="色・サイズ・価格の目安など"></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-save-item" class="btn btn-primary" type="button">
+                <i class="fa-solid fa-check"></i> アイテムを登録する
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+ <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
