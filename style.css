@@ -90,7 +90,7 @@ body {
 }
 
 .search-box input {
-  padding-left: 10px;
+  padding-left: 34px;
   background: var(--surface);
   border-radius: 12px;
 }
@@ -626,28 +626,51 @@ textarea:focus {
 }
 
 /* フォルダ追加フォームの入力欄バランス調整 */
+/* フォルダ追加フォームの入力欄バランス調整（メイン・サブ共通） */
+#folder-view .inline-form,
 #folder-add-drawer .inline-form,
+#sub-folder-drawer .inline-form,
 #subfolder-drawer .inline-form {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
+#folder-view #new-folder-name,
+#folder-view #sub-folder-name,
 #folder-add-drawer #new-folder-name,
+#sub-folder-drawer #sub-folder-name,
 #subfolder-drawer #sub-folder-name {
   flex: 1 1 auto;
   min-width: 0;
 }
 
+#folder-view #new-folder-passcode,
+#folder-view #sub-folder-passcode,
 #folder-add-drawer #new-folder-passcode,
+#sub-folder-drawer #sub-folder-passcode,
 #subfolder-drawer #sub-folder-passcode {
-  flex: 0 0 150px;
-  width: 150px;
+  flex: 0 0 180px;
+  width: 180px;
   max-width: 38%;
 }
-
 /* フォルダ詳細ヘッダーの「パスコード」ボタンを非表示（フォルダ作成時に設定する運用に統一） */
 #btn-toggle-folder-passcode,
 #folder-passcode-drawer {
   display: none !important;
 }
+
+/* パスコード入力欄をフォーカス時だけ見せる例 */
+#f-passcode-input,
+#f-folder-passcode-input {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+#f-passcode-input:focus,
+#f-folder-passcode-input:focus,
+#f-passcode-input:not(:placeholder-shown):focus,
+#f-folder-passcode-input:not(:placeholder-shown):focus {
+  opacity: 1;
+}
+

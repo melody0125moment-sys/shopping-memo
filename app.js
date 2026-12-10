@@ -174,90 +174,96 @@ function resetDirectMemoForm() {
 }
 
 function renderSearchResults() {
-    const folderQuery = (document.getElementById('search-folder-input').value || '').trim().toLowerCase();
-    const memoQuery = (document.getElementById('search-memo-input').value || '').trim().toLowerCase();
+    const inputEl = document.getElementById('search-all-input');
+    const rawQuery = (inputEl && inputEl.value || '').trim();
+    const query = rawQuery.toLowerCase();
     const card = document.getElementById('search-results-card');
     const titleEl = document.getElementById('search-results-title');
     const listEl = document.getElementById('search-results-list');
 
-    if (!folderQuery && !memoQuery) {
-        card.hidden = true;
-        listEl.innerHTML = '';
+    if (!query) {
+        if (card) card.hidden = true;
+        if (listEl) listEl.innerHTML = '';
         return;
     }
 
-    card.hidden = false;
+    if (card) card.hidden = false;
+    if (titleEl) titleEl.textContent = `検索結果：「${rawQuery}」`;
 
-    if (memoQuery) {
-        titleEl.textContent = `メモ検索結果：「${document.getElementById('search-memo-input').value.trim()}」`;
-        const matchedMemos = APP_DATA.memos.filter(m => {
-            const titleHit = String(m.title || '').toLowerCase().includes(memoQuery);
-            const noteHit = String(m.note || '').toLowerCase().includes(memoQuery);
-            const relatedItems = APP_DATA.items.filter(it => it.memoId === m.memoId);
-            const bodyHit = relatedItems.some(it =>
-                String(it.itemName || '').toLowerCase().includes(memoQuery) ||
-                String(it.buyPlace || '').toLowerCase().includes(memoQuery) ||
-                String(it.memo || '').toLowerCase().includes(memoQuery)
-            );
-            return titleHit || noteHit || bodyHit;
-        });
-
-        listEl.innerHTML = matchedMemos.length
-            ? matchedMemos.map(m => {
-                const locked = isMemoLocked(m);
-                let snippet = '';
-                if (locked) {
-                    snippet = 'パスコードロック中のメモ';
-                } else {
-                    const hitItem = APP_DATA.items.find(it =>
-                        it.memoId === m.memoId && (
-                            String(it.itemName || '').toLowerCase().includes(memoQuery) ||
-                            String(it.buyPlace || '').toLowerCase().includes(memoQuery) ||
-                            String(it.memo || '').toLowerCase().includes(memoQuery)
-                        )
-                    );
-                    if (hitItem) {
-                        snippet = hitItem.memo || hitItem.itemName || '';
-                    } else if (m.note) {
-                        snippet = m.note;
-                    }
-                }
-                const icon = locked
-                    ? '<i class="fa-solid fa-lock"></i>'
-                    : (m.isShared ? '<i class="fa-solid fa-link"></i>' : '<i class="fa-regular fa-note-sticky"></i>');
-                return `
-            <button class="flat-row js-open-search-memo" type="button" data-memo-id="${escapeHtml(m.memoId)}" data-folder-id="${escapeHtml(m.folderId || '')}">
-              <span class="flat-row-main">
-                ${icon}
-                <span>
-                  <span class="flat-row-title">${escapeHtml(m.title)}</span>
-                  ${snippet ? `<div class="search-snippet">${escapeHtml(snippet)}</div>` : ''}
-                </span>
-              </span>
-              <span class="flat-row-meta"><i class="fa-solid fa-chevron-right"></i></span>
-            </button>
-          `;
-            }).join('')
-            : '<div class="empty">該当するメモは見つかりませんでした。</div>';
-        return;
-    }
-
-    titleEl.textContent = `フォルダ検索結果：「${document.getElementById('search-folder-input').value.trim()}」`;
     const matchedFolders = APP_DATA.folders.filter(f =>
-        String(f.name || '').toLowerCase().includes(folderQuery)
+        String(f.name || '').toLowerCase().includes(query)
     );
 
-    listEl.innerHTML = matchedFolders.length
-        ? matchedFolders.map(f => `
-        <button class="flat-row js-open-search-folder" type="button" data-folder-id="${escapeHtml(f.folderId)}">
-          <span class="flat-row-main">
-            <i class="fa-regular fa-folder"></i>
-            <span class="flat-row-title">${escapeHtml(f.name)}</span>
-          </span>
-          <span class="flat-row-meta"><i class="fa-solid fa-chevron-right"></i></span>
-        </button>
-      `).join('')
-        : '<div class="empty">該当するフォルダは見つかりませんでした。</div>';
+    const matchedMemos = APP_DATA.memos.filter(m => {
+        const titleHit = String(m.title || '').toLowerCase().includes(query);
+        const noteHit = String(m.note || '').toLowerCase().includes(query);
+        const relatedItems = APP_DATA.items.filter(it => it.memoId === m.memoId);
+        const bodyHit = relatedItems.some(it =>
+            String(it.itemName || '').toLowerCase().includes(query) ||
+            String(it.buyPlace || '').toLowerCase().includes(query) ||
+            String(it.memo || '').toLowerCase().includes(query)
+        );
+        return titleHit || noteHit || bodyHit;
+    });
+
+    const folderHtml = matchedFolders.map(f => {
+        const locked = isFolderLocked(f);
+        return `
+          <button class="flat-row js-open-search-folder" type="button" data-folder-id="${escapeHtml(f.folderId)}">
+            <span class="flat-row-main">
+              <i class="fa-regular ${locked ? 'fa-lock' : 'fa-folder'}"></i>
+              <span>
+                <span class="flat-row-title">${escapeHtml(f.name)}</span>
+                <div class="search-snippet">フォルダ</div>
+              </span>
+            </span>
+            <span class="flat-row-meta"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+        `;
+    }).join('');
+
+    const memoHtml = matchedMemos.map(m => {
+        const locked = isMemoLocked(m);
+        let snippet = 'メモ';
+        if (locked) {
+            snippet = 'メモ（パスコードロック中）';
+        } else {
+            const hitItem = APP_DATA.items.find(it =>
+                it.memoId === m.memoId && (
+                    String(it.itemName || '').toLowerCase().includes(query) ||
+                    String(it.buyPlace || '').toLowerCase().includes(query) ||
+                    String(it.memo || '').toLowerCase().includes(query)
+                )
+            );
+            if (hitItem) {
+                snippet = `メモ：${hitItem.itemName || hitItem.memo || ''}`;
+            } else if (m.note) {
+                snippet = `メモ：${m.note}`;
+            }
+        }
+        const icon = locked
+            ? '<i class="fa-solid fa-lock"></i>'
+            : (m.isShared ? '<i class="fa-solid fa-link"></i>' : '<i class="fa-regular fa-note-sticky"></i>');
+        return `
+          <button class="flat-row js-open-search-memo" type="button" data-memo-id="${escapeHtml(m.memoId)}" data-folder-id="${escapeHtml(m.folderId || '')}">
+            <span class="flat-row-main">
+              ${icon}
+              <span>
+                <span class="flat-row-title">${escapeHtml(m.title)}</span>
+                <div class="search-snippet">${escapeHtml(snippet)}</div>
+              </span>
+            </span>
+            <span class="flat-row-meta"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+        `;
+    }).join('');
+
+    const combined = folderHtml + memoHtml;
+    if (listEl) {
+        listEl.innerHTML = combined
+            ? combined
+            : '<div class="empty">該当する結果は見つかりませんでした。</div>';
+    }
 }
 
 function renderApp() {
@@ -290,7 +296,9 @@ function renderApp() {
             const locked = isMemoLocked(activeMemo);
             document.getElementById('active-memo-title').textContent = activeMemo.title;
             document.getElementById('passcode-drawer').hidden = !isPasscodeDrawerOpen;
-            document.getElementById('f-passcode-input').value = activeMemo.passcode || '';
+            // メモのパスコード入力欄（既存値を自動入力しない）
+            const memoPassInput = document.getElementById('f-passcode-input');
+if (memoPassInput) memoPassInput.value = '';
             document.getElementById('memo-locked-box').hidden = !locked;
             document.getElementById('memo-unlocked-content').hidden = locked;
 
@@ -401,8 +409,9 @@ function renderApp() {
 
             const passDrawer = document.getElementById('folder-passcode-drawer');
             if (passDrawer) passDrawer.hidden = !isFolderPasscodeDrawerOpen;
+            // フォルダのパスコード入力欄（既存値を自動入力しない）
             const passInput = document.getElementById('f-folder-passcode-input');
-            if (passInput) passInput.value = currentFolder.passcode || '';
+            if (passInput) passInput.value = '';
 
             const lockedBox = document.getElementById('folder-locked-box');
             if (lockedBox) lockedBox.hidden = !locked;
@@ -522,6 +531,14 @@ function renderApp() {
     }
 }
 
+function clearSearchState() {
+    const fInput = document.getElementById('search-folder-input');
+    const mInput = document.getElementById('search-memo-input');
+    if (fInput) fInput.value = '';
+    if (mInput) mInput.value = '';
+    renderSearchResults();
+}
+
 function selectFolder(folderId) {
     currentFolderId = folderId || '';
     currentMemoId = '';
@@ -529,16 +546,16 @@ function selectFolder(folderId) {
     isDirectMemoDrawerOpen = false;
     isPasscodeDrawerOpen = false;
     resetItemFormState();
+    clearSearchState();
     renderApp();
 }
-
 function selectMemo(memoId) {
     currentMemoId = memoId || '';
     isPasscodeDrawerOpen = false;
     resetItemFormState();
+    clearSearchState();
     renderApp();
 }
-
 async function createFolderWithName(name, parentId = '', passcode = '') {
     const trimmedName = String(name || '').trim();
     const trimmedCode = String(passcode || '').trim();
@@ -743,16 +760,10 @@ function bindEvents() {
         if (nameInput) nameInput.value = '';
         if (passInput) passInput.value = '';
     });
-    on_('search-folder-input', 'input', renderSearchResults);
-    on_('search-memo-input', 'input', renderSearchResults);
-    on_('btn-search-folder', 'click', renderSearchResults);
-    on_('btn-search-memo', 'click', renderSearchResults);
+    on_('search-all-input', 'input', renderSearchResults);
+    on_('btn-search-all', 'click', renderSearchResults);
     on_('btn-clear-search', 'click', () => {
-        const fInput = document.getElementById('search-folder-input');
-        const mInput = document.getElementById('search-memo-input');
-        if (fInput) fInput.value = '';
-        if (mInput) mInput.value = '';
-        renderSearchResults();
+        forceClearSearchInputs();
     });
 
     on_('search-results-list', 'click', (e) => {
@@ -772,6 +783,7 @@ function bindEvents() {
     });
 
     on_('btn-open-folder-form', 'click', () => {
+        forceClearSearchInputs();
         isFolderFormOpen = !isFolderFormOpen;
         renderApp();
     });
@@ -963,9 +975,37 @@ function bindEvents() {
     });
 }
 
+function forceClearSearchInputs() {
+    const allInput = document.getElementById('search-all-input');
+    const fInput = document.getElementById('search-folder-input');
+    const mInput = document.getElementById('search-memo-input');
+    if (allInput) allInput.value = '';
+    if (fInput) fInput.value = '';
+    if (mInput) mInput.value = '';
+    if (typeof renderSearchResults === 'function') {
+        renderSearchResults();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', forceClearSearchInputs);
+window.addEventListener('load', () => {
+    forceClearSearchInputs();
+    setTimeout(forceClearSearchInputs, 100);
+});
+window.addEventListener('pageshow', () => {
+    forceClearSearchInputs();
+    setTimeout(forceClearSearchInputs, 100);
+});
+
 document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     renderApp();
+
+    const fInput = document.getElementById('search-folder-input');
+    const mInput = document.getElementById('search-memo-input');
+    if (fInput) fInput.value = '';
+    if (mInput) mInput.value = '';
+    renderSearchResults();
 
     if (!getGasUrl()) return;
 
@@ -980,6 +1020,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const data = await apiGet();
             APP_DATA = data;
             renderApp();
+            const fInputAfter = document.getElementById('search-folder-input');
+            const mInputAfter = document.getElementById('search-memo-input');
+            if (fInputAfter) fInputAfter.value = '';
+            if (mInputAfter) mInputAfter.value = '';
             renderSearchResults();
         }
     } catch (err) {
@@ -995,6 +1039,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('#btn-open-folder-form');
     if (openBtn) {
+        forceClearSearchInputs();
         isFolderFormOpen = !isFolderFormOpen;
         renderApp();
     }

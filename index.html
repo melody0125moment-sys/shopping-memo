@@ -25,25 +25,14 @@
     </section>
 
     <!-- 通常アプリビュー -->
-    <div id="main-view">
+    <!-- 検索エリア -->
       <!-- 検索エリア -->
       <section class="search-stack" aria-label="検索">
         <div class="search-row">
           <div class="search-box">
-            <input id="search-folder-input" type="text" placeholder="フォルダを検索する" />
+            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+            <input id="search-all-input" type="text" autocomplete="off" placeholder="　　フォルダ・メモ・アイテムを検索する" />
           </div>
-          <button id="btn-search-folder" class="btn btn-primary search-btn" type="button">
-            <i class="fa-solid fa-magnifying-glass"></i> 検索
-          </button>
-        </div>
-
-        <div class="search-row">
-          <div class="search-box">
-            <input id="search-memo-input" type="text" placeholder="メモ・本文を検索する" />
-          </div>
-          <button id="btn-search-memo" class="btn btn-primary search-btn" type="button">
-            <i class="fa-solid fa-magnifying-glass"></i> 検索
-          </button>
         </div>
 
         <div id="search-results-card" class="panel-card search-results-card" hidden>
@@ -225,7 +214,7 @@
             <i class="fa-solid fa-key"></i> このメモのパスコードロック設定
           </div>
           <div class="inline-form">
-            <input id="f-passcode-input" type="password" inputmode="numeric" placeholder="パスコード（例：1234）" />
+            <input id="f-passcode-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="パスコード（例：1234）" />
             <button id="btn-save-passcode" class="btn btn-sm btn-primary" type="button">
               <i class="fa-solid fa-check"></i> 設定
             </button>
