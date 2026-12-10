@@ -670,3 +670,88 @@ textarea:focus {
   opacity: 1;
 }
 
+/* 【役割】削除確認モーダルの背景オーバーレイ */
+.confirm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(59, 44, 50, 0.45);
+}
+
+.confirm-modal-backdrop[hidden] {
+  display: none;
+}
+
+/* 【役割】削除確認モーダルの本体カード */
+.confirm-modal-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(59, 44, 50, 0.18);
+}
+
+/* 【役割】削除確認モーダルのタイトル */
+.confirm-modal-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 【役割】削除確認モーダルの本文（\nでの改行を反映） */
+.confirm-modal-message {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+/* 【役割】削除確認モーダルのボタン配置（左：キャンセル / 右：削除する） */
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 【役割】キャンセルボタンの文字色をテーマの標準文字色に統一 */
+#btn-cancel-delete-modal,
+.inline-rename-cancel {
+  color: var(--text);
+}
+
+/* 【役割】インライン編集の入力欄とボタン群の並び */
+.inline-rename-input {
+  width: 160px;
+  max-width: 45vw;
+  padding: 3px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.inline-rename-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+/* 【役割】フォルダ作成ボタン・キャンセルボタンの文字色を見出しと同じ var(--primary-deep) に統一 */
+#btn-toggle-subfolder-drawer,
+#btn-cancel-delete-modal,
+.inline-rename-cancel {
+  color: var(--primary-deep);
+}

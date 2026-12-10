@@ -79,7 +79,16 @@
           <button id="btn-back-to-folders" class="text-action-btn" type="button">
             <i class="fa-solid fa-chevron-left"></i> 戻る
           </button>
-          <h2 id="current-folder-heading" class="view-heading"></h2>
+          <!-- 【役割】フォルダ名（メイン／サブ共通）の横に編集・削除ボタンを配置 -->
+          <div style="display: inline-flex; align-items: center; gap: 4px;">
+            <h2 id="current-folder-heading" class="view-heading"></h2>
+            <button class="row-delete-btn js-rename-folder" type="button" title="フォルダ名を編集">
+              <i class="fa-solid fa-pencil"></i>
+            </button>
+            <button id="btn-delete-current-folder" class="row-delete-btn js-delete-folder" type="button" title="このフォルダを削除">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
           <div class="memo-top-actions">
             <button id="btn-toggle-folder-passcode" class="btn btn-sm" type="button">
               <i class="fa-solid fa-key"></i> パスコード
@@ -87,11 +96,9 @@
             <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
               <i class="fa-solid fa-folder-plus"></i> フォルダ作成
             </button>
+            <!-- 【役割】直接メモ作成ドロワーを開く「新規メモを登録する」ボタン -->
             <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
-              <i class="fa-solid fa-plus"></i> メモ作成
-            </button>
-            <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
-              <i class="fa-solid fa-trash-can"></i>
+              <i class="fa-solid fa-plus"></i> 新規メモを登録する
             </button>
           </div>
         </div>
@@ -311,6 +318,18 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- 【役割】削除確認用のカスタムモーダル -->
+  <div id="confirm-delete-modal" class="confirm-modal-backdrop" hidden>
+    <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+      <h3 id="confirm-delete-title" class="confirm-modal-title">削除の確認</h3>
+      <p id="confirm-delete-message" class="confirm-modal-message">本当に削除しますか？</p>
+      <div class="confirm-modal-actions">
+        <button id="btn-cancel-delete-modal" class="btn btn-sm" type="button">キャンセル</button>
+        <button id="btn-confirm-delete-modal" class="btn btn-primary btn-sm" type="button">削除する</button>
+      </div>
+    </div>
+  </div>
 
  <script src="api.js"></script>
   <script src="app.js"></script>

@@ -96,7 +96,38 @@ function isMemoLocked(memo) {
     return !unlockedMemoIds.has(memo.memoId);
 }
 
-// 通信結果から最新の APP_DATA を取り出して反映するヘルパー
+// 【役割】直近の APP_DATA キャッシュ保存キー
+const CACHE_STORAGE_KEY = 'shopping_memo_app_data_cache_v1';
+
+// 【役割】キャッシュされた APP_DATA を読み込む（破損時は無視して null を返す）
+function loadCachedAppData() {
+    try {
+        const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.folders)) {
+            return {
+                folders: parsed.folders || [],
+                memos: parsed.memos || [],
+                items: parsed.items || []
+            };
+        }
+    } catch (_) { }
+    return null;
+}
+
+// 【役割】最新の APP_DATA を localStorage に保存する
+function saveCachedAppData(data) {
+    try {
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+            folders: data.folders || [],
+            memos: data.memos || [],
+            items: data.items || []
+        }));
+    } catch (_) { }
+}
+
+// 【役割】通信結果から最新の APP_DATA を取り出して反映し、キャッシュも更新する
 function applyAppDataResponse(res) {
     if (!res) return;
     if (res.appData) {
@@ -108,6 +139,7 @@ function applyAppDataResponse(res) {
             items: res.items || []
         };
     }
+    saveCachedAppData(APP_DATA);
 }
 
 // =========================================================
@@ -205,6 +237,10 @@ function renderRootFolderView() {
                     ${hasPass ? `<i class="fa-solid fa-lock" style="font-size:12px; color:var(--muted);"></i>` : ''}
                 </div>
                 <div class="flat-row-meta">
+                    <!-- 【役割】ルートフォルダ名の編集ボタン -->
+                    <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダ名を編集">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
                     <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="削除">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
@@ -264,7 +300,11 @@ function renderFolderContentsView() {
                 <span class="flat-row-title">${escapeHtml(sub.name)}</span>
                 ${sub.passcode ? `<i class="fa-solid fa-lock" style="font-size:12px; color:var(--muted);"></i>` : ''}
             </div>
-            <div class="flat-row-meta">
+           <div class="flat-row-meta">
+                <!-- 【役割】サブフォルダ名の編集ボタン -->
+                <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="フォルダ名を編集">
+                    <i class="fa-solid fa-pencil"></i>
+                </button>
                 <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="削除">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -282,8 +322,12 @@ function renderFolderContentsView() {
                     <span class="flat-row-title">${escapeHtml(memo.title)}</span>
                     ${memo.passcode ? `<i class="fa-solid fa-lock" style="font-size:12px; color:var(--muted);"></i>` : ''}
                 </div>
-                <div class="flat-row-meta">
+               <div class="flat-row-meta">
                     <span>${count}件</span>
+                    <!-- 【役割】メモ名の編集ボタン -->
+                    <button class="row-delete-btn js-rename-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="メモ名を編集">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
                     <button class="row-delete-btn js-delete-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="削除">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
@@ -360,8 +404,10 @@ function renderMemoDetailView() {
     listEl.innerHTML = items.map(item => {
         const boughtClass = item.isBought ? 'bought' : '';
         const prioClass = item.priority === '高' ? 'badge badge-high' : 'badge';
-        const thumbHtml = item.photoUrl
-            ? `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name)}" />`
+        // 【役割】GASレスポンスの imageUrl と itemName を参照してサムネイルとタイトルを描画
+        const itemTitle = item.itemName || item.name || '';
+        const thumbHtml = item.imageUrl
+            ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(itemTitle)}" />`
             : `<span>画像なし</span>`;
 
         return `
@@ -371,9 +417,12 @@ function renderMemoDetailView() {
                     <div class="item-head">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
                             <input type="checkbox" class="js-toggle-bought" data-item-id="${escapeHtml(item.itemId)}" ${item.isBought ? 'checked' : ''} />
-                            <span class="item-title">${escapeHtml(item.name)}</span>
+                            <span class="item-title">${escapeHtml(itemTitle)}</span>
                         </label>
-                        <button class="btn btn-sm js-edit-item" type="button" data-item-id="${escapeHtml(item.itemId)}">編集</button>
+                        <!-- 【役割】アイテム編集ボタンの横に鉛筆アイコンを表示 -->
+                        <button class="btn btn-sm js-edit-item" type="button" data-item-id="${escapeHtml(item.itemId)}">
+                            <i class="fa-solid fa-pencil"></i> 編集
+                        </button>
                     </div>
                     <div class="badges">
                         ${item.priority ? `<span class="${prioClass}">重要度: ${escapeHtml(item.priority)}</span>` : ''}
@@ -565,7 +614,8 @@ function fillItemFormForEdit(itemId) {
         const el = document.getElementById(id);
         if (el) el.value = v || '';
     };
-    setVal('f-item-name', item.name);
+    // 【役割】編集対象アイテムの itemName / imageUrl をフォームへ反映
+    setVal('f-item-name', item.itemName || item.name);
     setVal('f-priority', item.priority || '中');
     setVal('f-buy-place', item.buyPlace);
     setVal('f-due-date', item.dueDate);
@@ -574,8 +624,9 @@ function fillItemFormForEdit(itemId) {
 
     const wrap = document.getElementById('photo-preview-wrap');
     const img = document.getElementById('photo-preview-img');
-    if (item.photoUrl && wrap && img) {
-        img.src = item.photoUrl;
+    const currentImgUrl = item.imageUrl || item.photoUrl || '';
+    if (currentImgUrl && wrap && img) {
+        img.src = currentImgUrl;
         wrap.hidden = false;
     } else if (wrap) {
         wrap.hidden = true;
@@ -641,15 +692,17 @@ async function handleSaveDirectMemo() {
             (memoRes && memoRes.memo) ||
             (APP_DATA.memos || []).slice().reverse().find(m => m.title === itemName && (m.folderId || '') === (currentFolderId || ''));
 
-        if (createdMemo) {
-            const itemRes = await apiPost('saveItem', {
-                memoId: createdMemo.memoId,
-                name: itemName,
+        const targetMemoId = createdMemo ? createdMemo.memoId : (memoRes && memoRes.createdMemoId);
+        if (targetMemoId) {
+            // 【役割】GAS側の saveShoppingItem に合わせて itemName / newPhotoBase64 でアイテム登録
+            const itemRes = await apiPost('saveShoppingItem', {
+                memoId: targetMemoId,
+                itemName,
                 priority,
                 buyPlace,
                 dueDate,
                 productUrl,
-                photoBase64: directMemoPhotoBase64 || '',
+                newPhotoBase64: directMemoPhotoBase64 || '',
                 memo: memoText,
                 ownerId: APP_OWNER_ID
             });
@@ -681,21 +734,22 @@ async function handleSaveItem() {
 
     try {
         showToast(editingItemId ? '更新中…' : '登録中…');
+        // 【役割】GAS側の saveShoppingItem に合わせて itemName / newPhotoBase64 で保存・更新
         const payload = {
             memoId: currentMemoId,
-            name: itemName,
+            itemName,
             priority,
             buyPlace,
             dueDate,
             productUrl,
-            photoBase64: pendingPhotoBase64 || '',
+            newPhotoBase64: pendingPhotoBase64 || '',
             memo: memoText,
             ownerId: APP_OWNER_ID
         };
         if (editingItemId) {
             payload.itemId = editingItemId;
         }
-        const res = await apiPost('saveItem', payload);
+        const res = await apiPost('saveShoppingItem', payload);
         applyAppDataResponse(res);
         resetItemFormState();
         renderApp();
@@ -755,11 +809,318 @@ function handleUnlockMemo() {
         showToast('パスコードが違います');
     }
 }
+// 【役割】フォルダ名見出しまたは該当行をその場で入力欄に切り替え、「変更する」「キャンセル」を表示する
+async function handleRenameFolder(folderId) {
+    try {
+        // 【役割】対象フォルダのデータを取得
+        const target = (APP_DATA.folders || []).find(f => String(f.folderId) === String(folderId));
+        if (!target) {
+            showToast('対象フォルダが見つかりませんでした');
+            return;
+        }
 
+        // 【役割】押されたペンボタン（または該当フォルダ行・見出し）から編集対象要素を特定
+        const allRenameBtns = Array.from(document.querySelectorAll('.js-rename-folder'));
+        const clickedBtn = allRenameBtns.find(btn => {
+            const btnFolderId = btn.getAttribute('data-folder-id') || currentFolderId;
+            return String(btnFolderId) === String(target.folderId) && btn.offsetParent !== null;
+        }) || allRenameBtns.find(btn => btn.offsetParent !== null) || null;
+
+        let targetEl = null;
+        let actionContainer = null;
+
+        const parentRow = clickedBtn ? clickedBtn.closest('[data-folder-id]') : null;
+        if (parentRow) {
+            targetEl = parentRow.querySelector('.flat-row-title');
+            actionContainer = parentRow.querySelector('.flat-row-meta');
+        }
+
+        if (!targetEl && String(target.folderId) === String(currentFolderId)) {
+            targetEl = document.getElementById('current-folder-heading');
+            if (targetEl && targetEl.parentElement) {
+                actionContainer = targetEl.parentElement;
+            }
+        }
+
+        if (!targetEl) {
+            const matchedRow = document.querySelector(`[data-folder-id="${CSS.escape(String(target.folderId))}"] .flat-row-title`);
+            if (matchedRow) {
+                targetEl = matchedRow;
+                actionContainer = matchedRow.closest('[data-folder-id]')?.querySelector('.flat-row-meta') || null;
+            }
+        }
+
+        if (!targetEl) {
+            showToast('編集対象の表示要素が見つかりませんでした');
+            return;
+        }
+
+        // 【役割】すでに編集中であれば二重起動を防ぐ
+        if (targetEl.dataset.editing === 'true') return;
+        targetEl.dataset.editing = 'true';
+
+        // 【役割】編集中はペン・ゴミ箱・右矢印を一時的に非表示にする
+        const hiddenButtons = [];
+        if (actionContainer) {
+            actionContainer.querySelectorAll('.js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
+                hiddenButtons.push({
+                    el: btn,
+                    prevHidden: btn.hidden,
+                    prevDisplay: btn.style.display
+                });
+                btn.hidden = true;
+                btn.style.display = 'none';
+            });
+        }
+
+        // 【役割】インライン編集用のテキスト入力欄を生成
+        const originalName = target.name || '';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = originalName;
+        input.className = 'inline-rename-input';
+        input.style.width = '160px';
+        input.style.maxWidth = '45vw';
+        input.style.padding = '3px 8px';
+        input.style.fontSize = '14px';
+        input.style.fontWeight = '700';
+        input.style.color = '#3B2C32';
+        input.style.background = '#FFFFFF';
+        input.style.border = '2px solid #D97B93';
+        input.style.borderRadius = '8px';
+        input.style.display = 'inline-block';
+
+        // 【役割】「変更する」「キャンセル」ボタンを生成
+        const actionWrap = document.createElement('span');
+        actionWrap.className = 'inline-rename-actions';
+        actionWrap.style.display = 'inline-flex';
+        actionWrap.style.alignItems = 'center';
+        actionWrap.style.gap = '4px';
+        actionWrap.style.marginLeft = '6px';
+        actionWrap.style.flexShrink = '0';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.textContent = '変更する';
+        saveBtn.className = 'btn btn-primary btn-sm';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'キャンセル';
+        cancelBtn.className = 'btn btn-sm inline-rename-cancel';
+
+        actionWrap.appendChild(cancelBtn);
+        actionWrap.appendChild(saveBtn);
+
+        // 【役割】入力欄・ボタン操作時の親要素クリック伝播を防止
+        [input, saveBtn, cancelBtn].forEach(el => {
+            el.addEventListener('click', e => e.stopPropagation());
+            el.addEventListener('mousedown', e => e.stopPropagation());
+        });
+
+        targetEl.textContent = '';
+        targetEl.appendChild(input);
+
+        if (actionContainer) {
+            actionContainer.appendChild(actionWrap);
+        } else {
+            targetEl.after(actionWrap);
+        }
+
+        // 【役割】DOMが再描画されて入力欄が外れた場合、自動で再挿入して編集を維持する
+        const keepAliveObserver = new MutationObserver(() => {
+            if (finished) return;
+            if (!document.body.contains(input)) {
+                const latestEl = parentRow
+                    ? parentRow.querySelector('.flat-row-title')
+                    : document.getElementById('current-folder-heading');
+                if (latestEl) {
+                    targetEl = latestEl;
+                    targetEl.dataset.editing = 'true';
+                    targetEl.textContent = '';
+                    targetEl.appendChild(input);
+                    if (actionContainer && document.body.contains(actionContainer)) {
+                        actionContainer.appendChild(actionWrap);
+                    }
+                    input.focus();
+                }
+            }
+        });
+        keepAliveObserver.observe(document.body, { childList: true, subtree: true });
+
+        let finished = false;
+
+        // 【役割】編集の確定またはキャンセルを行い、元の表示状態へ戻す
+        const finishEdit = async (shouldSave) => {
+            if (finished) return;
+            finished = true;
+            keepAliveObserver.disconnect();
+            delete targetEl.dataset.editing;
+
+            actionWrap.remove();
+            hiddenButtons.forEach(({ el, prevHidden, prevDisplay }) => {
+                el.hidden = prevHidden;
+                el.style.display = prevDisplay;
+            });
+
+            const nextName = String(input.value || '').trim();
+
+            if (!shouldSave || !nextName || nextName === originalName) {
+                if (shouldSave && !nextName) {
+                    showToast('フォルダ名を入力してね');
+                }
+                targetEl.textContent = originalName;
+                return;
+            }
+
+            targetEl.textContent = nextName;
+
+            try {
+                showToast('フォルダ名を更新中…');
+                const res = await apiPost('renameFolder', {
+                    folderId: target.folderId,
+                    name: nextName
+                });
+                applyAppDataResponse(res);
+                renderApp();
+                renderSearchResults();
+                showToast('フォルダ名を変更しました');
+            } catch (err) {
+                targetEl.textContent = originalName;
+                showToast('更新エラー: ' + err.message);
+            }
+        };
+
+        // 【役割】「変更する」ボタン押下で保存実行
+        saveBtn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            await finishEdit(true);
+        });
+
+        // 【役割】「キャンセル」ボタン押下で変更破棄
+        cancelBtn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            await finishEdit(false);
+        });
+
+        // 【役割】Enterで確定、Escapeでキャンセル
+        input.addEventListener('keydown', async e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                await finishEdit(true);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                await finishEdit(false);
+            }
+        });
+
+        // 【役割】描画直後に入力欄へフォーカスし、全選択状態にする
+        setTimeout(() => {
+            if (!finished) {
+                input.focus();
+                input.select();
+            }
+        }, 50);
+    } catch (err) {
+        showToast('編集表示エラー: ' + err.message);
+    }
+}
+
+// 【役割】プロンプト入力でメモ名を変更し、GASへ反映する
+async function handleRenameMemo(memoId) {
+    const target = (APP_DATA.memos || []).find(m => m.memoId === memoId);
+    if (!target) return;
+
+    const inputTitle = window.prompt('新しいメモ名を入力してください', target.title || '');
+    if (inputTitle === null) return;
+
+    const nextTitle = String(inputTitle).trim();
+    if (!nextTitle) {
+        showToast('メモ名を入力してね');
+        return;
+    }
+    if (nextTitle === target.title) return;
+
+    try {
+        showToast('メモ名を更新中…');
+        const res = await apiPost('renameMemo', {
+            memoId,
+            title: nextTitle
+        });
+        applyAppDataResponse(res);
+        renderApp();
+        renderSearchResults();
+        showToast('メモ名を変更しました');
+    } catch (err) {
+        showToast('更新エラー: ' + err.message);
+    }
+}
+
+// 【役割】削除確認モーダルを表示し、ユーザーの選択（true: 削除する / false: キャンセル）を返す
+function openDeleteConfirmModal(message, title = '削除の確認') {
+    return new Promise(resolve => {
+        const modal = document.getElementById('confirm-delete-modal');
+        const titleEl = document.getElementById('confirm-delete-title');
+        const messageEl = document.getElementById('confirm-delete-message');
+        const confirmBtn = document.getElementById('btn-confirm-delete-modal');
+        const cancelBtn = document.getElementById('btn-cancel-delete-modal');
+
+        // 【役割】モーダル要素が見つからない場合のフォールバック
+        if (!modal || !confirmBtn || !cancelBtn) {
+            resolve(window.confirm(message));
+            return;
+        }
+
+        if (titleEl) titleEl.textContent = title;
+        if (messageEl) messageEl.textContent = message;
+
+        // 【役割】hidden属性を外してモーダルを表示
+        modal.hidden = false;
+
+        // 【役割】モーダルを閉じてイベントリスナーを解除する
+        const cleanup = (result) => {
+            modal.hidden = true;
+            confirmBtn.removeEventListener('click', onConfirm);
+            cancelBtn.removeEventListener('click', onCancel);
+            modal.removeEventListener('click', onBackdropClick);
+            document.removeEventListener('keydown', onKeyDown);
+            resolve(result);
+        };
+
+        const onConfirm = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        const onBackdropClick = e => {
+            if (e.target === modal) cleanup(false);
+        };
+        const onKeyDown = e => {
+            if (e.key === 'Escape') cleanup(false);
+        };
+
+        confirmBtn.addEventListener('click', onConfirm);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+    });
+}
+
+// 【役割】フォルダ削除の確認をモーダルで行い、承認されたらフォルダを削除する
 async function handleDeleteFolder(folderId) {
+    // 【役割】削除対象のフォルダデータを取得
     const target = (APP_DATA.folders || []).find(f => f.folderId === folderId);
     if (!target) return;
-    if (!window.confirm(`フォルダ「${target.name}」を削除しますか？（中身も一緒に削除されます）`)) return;
+
+    // 【役割】「（中身も一緒に削除されます）」の前に改行を入れて表示する
+    const ok = await openDeleteConfirmModal(
+        `フォルダ「${target.name}」を削除しますか？\n（中身も一緒に削除されます）`,
+        'フォルダの削除'
+    );
+    if (!ok) return;
+
+    // 【役割】削除APIの呼び出しと画面状態の更新
     try {
         const res = await apiPost('deleteFolder', { folderId });
         applyAppDataResponse(res);
@@ -776,10 +1137,20 @@ async function handleDeleteFolder(folderId) {
     }
 }
 
+// 【役割】メモ削除の確認をモーダルで行い、承認されたらメモを削除する
 async function handleDeleteMemo(memoId) {
+    // 【役割】削除対象のメモデータを取得
     const target = (APP_DATA.memos || []).find(m => m.memoId === memoId);
     if (!target) return;
-    if (!window.confirm(`メモ「${target.title}」を削除しますか？`)) return;
+
+    // 【役割】カスタムモーダルで確認し、キャンセルされた場合は処理を中断
+    const ok = await openDeleteConfirmModal(
+        `メモ「${target.title}」を削除しますか？`,
+        'メモの削除'
+    );
+    if (!ok) return;
+
+    // 【役割】削除APIの呼び出しと画面状態の更新
     try {
         const res = await apiPost('deleteMemo', { memoId });
         applyAppDataResponse(res);
@@ -797,7 +1168,7 @@ async function handleDeleteMemo(memoId) {
 function copyShareUrl() {
     const input = document.getElementById('share-url-input');
     if (!input || !input.value) return;
-    navigator.clipboard?.writeText(input.value).catch(() => {});
+    navigator.clipboard?.writeText(input.value).catch(() => { });
     input.select();
     showToast('共有リンクをコピーしました');
 }
@@ -1034,6 +1405,24 @@ function bindEvents() {
             return;
         }
 
+        // 【役割】フォルダ名編集ボタン押下時の処理（行クリック遷移を防止）
+        const renameFolderBtn = e.target.closest('.js-rename-folder');
+        if (renameFolderBtn) {
+            e.stopPropagation();
+            const targetId = renameFolderBtn.getAttribute('data-folder-id') || currentFolderId;
+            if (targetId) await handleRenameFolder(targetId);
+            return;
+        }
+
+        // 【役割】メモ名編集ボタン押下時の処理（行クリック遷移を防止）
+        const renameMemoBtn = e.target.closest('.js-rename-memo');
+        if (renameMemoBtn) {
+            e.stopPropagation();
+            const targetMemoId = renameMemoBtn.getAttribute('data-memo-id');
+            if (targetMemoId) await handleRenameMemo(targetMemoId);
+            return;
+        }
+
         // 削除ボタン（フォルダ・メモ）
         const delFolderBtn = e.target.closest('.js-delete-folder');
         if (delFolderBtn) {
@@ -1086,16 +1475,24 @@ function bindEvents() {
 }
 
 // =========================================================
-// 【役割】初期起動処理（イベント登録・初回描画・GASデータ取得）
+// 【役割】初期起動処理（イベント登録・キャッシュ即時描画・GAS最新同期）
 // =========================================================
 document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
-    renderApp();
-
-    if (typeof getGasUrl === 'function' && !getGasUrl()) return;
 
     const params = new URLSearchParams(window.location.search);
     const shareToken = (params.get('share') || '').trim();
+
+    // 共有URLでない場合は、通信完了を待たずに前回キャッシュを先に描画して体感速度を上げる
+    if (!shareToken) {
+        const cached = loadCachedAppData();
+        if (cached) {
+            APP_DATA = cached;
+        }
+    }
+    renderApp();
+
+    if (typeof getGasUrl === 'function' && !getGasUrl()) return;
 
     try {
         if (shareToken) {
