@@ -190,7 +190,7 @@ body {
   gap: 8px;
 }
 
-.inline-form + .inline-form {
+.inline-form+.inline-form {
   margin-top: 8px;
 }
 
@@ -276,7 +276,7 @@ body {
   margin-top: 10px;
 }
 
-.sub-block + .sub-block {
+.sub-block+.sub-block {
   margin-top: 18px;
 }
 
@@ -569,3 +569,55 @@ textarea:focus {
   color: var(--muted);
   padding: 12px 4px;
 }
+
+/* 【役割】スマホ表示（780px以下）ではメモ一覧を3列にする */
+.memo-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 共有フォルダビューのメモグリッド：スマホは3列 */
+.shared-memo-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.shared-detail-card {
+  padding: 14px;
+}
+
+.shared-detail-image {
+  width: 140px;
+  height: 140px;
+}
+
+.shared-detail-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* チェックボタン、スマホでも押しやすいタップサイズ（36px以上）を確保 */
+  .memo-check-hitarea {
+    min-width: 36px;
+    min-height: 36px;
+    margin-left: -6px;
+  }
+
+  .memo-quick-check {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* メモ一覧カード（SP）：チェックボックスのタップ当たり判定を36px以上に広げる */
+.memo-check-hitarea {
+  min-width: 36px;
+  min-height: 36px;
+  margin-left: -6px;
+}
+
+/* メモ一覧カード（SP）：チェックボックス本体を少し大きくして押しやすくする */
+.memo-quick-check {
+  width: 18px;
+  height: 18px;
+}
+

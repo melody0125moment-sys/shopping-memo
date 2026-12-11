@@ -524,6 +524,23 @@ textarea:focus {
   color: var(--danger);
 }
 
+/* 【機能】場所バッジは落ち着いたセージ系で重要度バッジと色を変える */
+.badge-place {
+  background: #E8F2EE;
+  color: #2F6452;
+}
+
+/* 【機能】重要度バッジのベースカラー（高は .badge-high で強調） */
+.badge-priority {
+  background: #FCE6EC;
+  color: #9E4760;
+}
+
+.badge-priority.badge-high {
+  background: #FFE2E8;
+  color: #C94A63;
+}
+
 .divider {
   border: none;
   border-top: 1px solid var(--border);
@@ -558,6 +575,31 @@ textarea:focus {
   object-fit: cover;
   border-radius: 10px;
   border: 1px solid var(--border);
+}
+
+/* 【機能】フォーム最上部の写真欄を中央寄せにし、プレビュー画像を少し大きめに表示 */
+.field-photo-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.field-photo-top input[type="file"] {
+  max-width: 280px;
+}
+
+.field-photo-top .photo-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.field-photo-top .photo-preview-img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
 }
 
 .form-actions {
@@ -754,4 +796,458 @@ textarea:focus {
 #btn-cancel-delete-modal,
 .inline-rename-cancel {
   color: var(--primary-deep);
+}
+
+/* 【役割】メモ一覧をPC5列グリッドにし、画像は正方形に切り抜く */
+.memo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.memo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.12s ease;
+}
+
+.memo-card:hover {
+  background: #FFF6F9;
+}
+
+/* 【役割】手動切り抜きしやすい正方形枠（object-position で切り抜き位置を微調整可能） */
+.memo-card-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.memo-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.memo-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memo-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.memo-card-count {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.memo-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 【機能】メモカード内の重要度ラベルの見た目 */
+.memo-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.memo-card-priority {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #FCE6EC;
+  color: #9E4760;
+}
+
+.memo-card-priority.is-high {
+  background: #FFE2E8;
+  color: #C94A63;
+}
+
+/* 【機能】重要度バッジ（高＝赤、中＝黄、低＝緑）に透け感を持たせつつ白文字が読める濃さにする */
+.badge.badge-priority-high,
+.badge.badge-high,
+.memo-card-priority.is-high {
+  background: rgba(217, 79, 106, 0.78);
+  color: #FFFFFF;
+}
+
+.badge.badge-priority-mid,
+.memo-card-priority.is-mid {
+  background: rgba(214, 152, 36, 0.82);
+  color: #FFFFFF;
+}
+
+.badge.badge-priority-low,
+.memo-card-priority.is-low {
+  background: rgba(46, 138, 102, 0.78);
+  color: #FFFFFF;
+}
+
+/* 【機能】メモ詳細画面のアイテムを表示する入力フォーム風カード */
+.detail-sheet-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.detail-sheet-card.bought {
+  opacity: 0.6;
+}
+
+.detail-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.detail-sheet-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-sheet-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-sheet-photo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.detail-sheet-photo {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.detail-sheet-photo--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 【機能】フォームの input と近い見た目で読み取り値を表示するボックス */
+.detail-sheet-value {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: #FFFDFD;
+  min-height: 36px;
+  word-break: break-all;
+}
+
+.detail-sheet-memo {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detail-sheet-link {
+  display: inline-block;
+  word-break: break-all;
+}
+
+/* 【機能】カード上部中央の写真と「写真を変更」ボタンを縦に中央揃えで並べる */
+.detail-sheet-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+/* 【機能】共有ビュー（#shared-view）専用：写真余白拡大＆薄いピンクのフォーム風表示（編集不可） */
+#shared-view .detail-sheet-photo-wrap {
+  padding-top: 16px;
+  padding-bottom: 24px;
+}
+
+#shared-view .detail-sheet-photo {
+  margin-bottom: 4px;
+}
+
+.shared-bought-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fdf2f6;
+  border: 1px solid #f2d4df;
+  color: var(--text-main, #3b2d32);
+}
+
+.shared-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #7a6a70);
+  margin-bottom: 6px;
+}
+
+.shared-field-value {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-main, #2b2628);
+  background: #fdf4f7;
+  border: 1px solid #f0d7e0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.shared-url-box {
+  background: #fdf4f7;
+  border: 1px solid #f0d7e0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-main, #2b2628);
+  word-break: break-all;
+}
+
+/* メモカード下部のアクション行（編集・削除ボタン）を右端に揃える */
+#folder-contents-view .memo-card > div:last-child,
+.memo-grid .memo-card > div:last-child,
+[data-memo-id] > div:last-child {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 共有フォルダビューのメモグリッド：PCは5列 */
+.shared-memo-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+/* 共有フォルダ内メモ詳細カード（PC） */
+.shared-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shared-detail-card {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 106, 132, 0.22);
+  background: #fff;
+}
+
+.shared-detail-status-row {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(214, 106, 132, 0.16);
+}
+
+.shared-detail-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(214, 106, 132, 0.1);
+  color: #b85670;
+}
+
+.shared-detail-image-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.shared-detail-image {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: block;
+}
+
+.shared-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.shared-detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.72);
+  margin-bottom: 6px;
+}
+
+.shared-detail-box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 106, 132, 0.22);
+  background: rgba(255, 248, 250, 0.55);
+  font-size: 14px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.shared-detail-url-block {
+  margin-bottom: 16px;
+}
+
+.shared-detail-url-text {
+  font-size: 14px;
+  word-break: break-all;
+  margin-bottom: 6px;
+}
+
+.shared-detail-link {
+  display: inline-block;
+  font-size: 13px;
+  color: #b85670;
+  text-decoration: underline;
+}
+
+.shared-detail-memo-box {
+  align-items: flex-start;
+  min-height: 54px;
+  white-space: pre-wrap;
+}
+
+/* メモ一覧カード：名前の前チェック欄 */
+.memo-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.memo-check-hitarea {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  margin-left: -4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.memo-quick-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--primary, #d66a84);
+}
+
+.memo-card-title-text {
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 0;
+}
+
+/* メモ一覧カード：チェック欄とメモ名を横並びにする行 */
+.memo-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* メモ一覧カード：チェックボックスのタップ当たり判定（PC） */
+.memo-check-hitarea {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  margin-left: -4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 共有先メモ一覧：閲覧専用チェック欄のカーソルと透明度 */
+.memo-check-hitarea--readonly {
+  cursor: default;
+}
+
+/* メモ一覧カード：チェックボックス本体（PC） */
+.memo-quick-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--primary, #d66a84);
+}
+
+/* 共有先メモ一覧：閲覧専用チェックボックスは薄くなりすぎず状態がわかるようにする */
+.memo-quick-check--readonly:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* メモ一覧カード：メモタイトル文字 */
+.memo-card-title-text {
+  font-weight: 700;
+  font-size: 13px;
+  min-width: 0;
 }

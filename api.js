@@ -28,6 +28,9 @@ async function apiGet(params = {}) {
   if (params && params.share) {
     endpoint.searchParams.set('share', String(params.share));
   }
+  if (params && params.folderShare) {
+    endpoint.searchParams.set('folderShare', String(params.folderShare));
+  }
 
   const res = await fetch(endpoint.toString(), {
     method: 'GET'
