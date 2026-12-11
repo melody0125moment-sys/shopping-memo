@@ -523,6 +523,39 @@
   accent-color: rgba(217, 123, 147, 0.55);
 }
 
+.memo-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+
+.memo-sort-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.memo-sort-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.memo-sort-select {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-deep);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 @media screen and (max-width: 780px) {
   .memo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

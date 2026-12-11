@@ -120,6 +120,63 @@ function renderRootFolderView() {
     }).join('');
 }
 
+// 【機能】メモ一覧カードの並べ替え状態（'default' | 'priority' | 'dueDate'）
+let memoSortOrder_ = 'default';
+
+function getMemoPriorityRank_(memoItems) {
+    const rankMap = { '高': 1, '中': 2, '低': 3 };
+    let best = 99;
+    (memoItems || []).forEach(it => {
+        const p = String((it && it.priority) || '').trim();
+        if (rankMap[p] !== undefined && rankMap[p] < best) {
+            best = rankMap[p];
+        }
+    });
+    return best;
+}
+
+function getMemoEarliestDueDate_(memoItems) {
+    let earliestTs = Infinity;
+    (memoItems || []).forEach(it => {
+        const raw = String((it && (it.dueDate || it.due_date || it.deadline)) || '').trim();
+        if (!raw) return;
+        const ts = Date.parse(raw);
+        if (!Number.isNaN(ts) && ts < earliestTs) {
+            earliestTs = ts;
+        }
+    });
+    return earliestTs === Infinity ? null : earliestTs;
+}
+
+function getSortedMemos_(memos) {
+    const list = Array.isArray(memos) ? [...memos] : [];
+    if (memoSortOrder_ === 'default') return list;
+
+    return list.sort((a, b) => {
+        const idA = String((a && a.memoId) || '');
+        const idB = String((b && b.memoId) || '');
+        const itemsA = (APP_DATA.items || []).filter(it => String((it && it.memoId) || '') === idA);
+        const itemsB = (APP_DATA.items || []).filter(it => String((it && it.memoId) || '') === idB);
+
+        if (memoSortOrder_ === 'priority') {
+            const diff = getMemoPriorityRank_(itemsA) - getMemoPriorityRank_(itemsB);
+            if (diff !== 0) return diff;
+            return 0;
+        }
+
+        if (memoSortOrder_ === 'dueDate') {
+            const tsA = getMemoEarliestDueDate_(itemsA);
+            const tsB = getMemoEarliestDueDate_(itemsB);
+            if (tsA === null && tsB === null) return 0;
+            if (tsA === null) return 1;
+            if (tsB === null) return -1;
+            return tsA - tsB;
+        }
+
+        return 0;
+    });
+}
+
 // 【役割】選択中フォルダの中身画面・ドロワー・サブフォルダ/メモ一覧の描画
 function renderFolderContentsView() {
     const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
@@ -233,7 +290,9 @@ function renderFolderContentsView() {
     }
 
     const childFolders = (APP_DATA.folders || []).filter(f => (f.parentId || '') === folder.folderId);
-    const childMemos = (APP_DATA.memos || []).filter(m => (m.folderId || '') === folder.folderId);
+    const childMemos = getSortedMemos_(
+        (APP_DATA.memos || []).filter(m => (m.folderId || '') === folder.folderId)
+    );
 
     const folderRows = childFolders.map(sub => `
         <div class="flat-row" data-folder-id="${escapeHtml(sub.folderId)}">
@@ -326,9 +385,23 @@ function renderFolderContentsView() {
         return;
     }
 
+    const memoHeaderHtml = `
+        <div class="memo-section-header">
+            <div class="sub-block-label" style="margin-bottom: 0;">メモ</div>
+            <label class="memo-sort-wrap">
+                <span class="memo-sort-label">並び順</span>
+                <select id="memo-sort-select" class="memo-sort-select" aria-label="メモの並び順">
+                    <option value="default" ${memoSortOrder_ === 'default' ? 'selected' : ''}>デフォルト</option>
+                    <option value="priority" ${memoSortOrder_ === 'priority' ? 'selected' : ''}>重要度順</option>
+                    <option value="dueDate" ${memoSortOrder_ === 'dueDate' ? 'selected' : ''}>期限順</option>
+                </select>
+            </label>
+        </div>
+    `;
+
     listEl.innerHTML = `
         ${folderRows ? `<div class="sub-block"><div class="sub-block-label">サブフォルダ</div>${folderRows}</div>` : ''}
-        ${memoCards ? `<div class="sub-block"><div class="sub-block-label">メモ</div><div class="memo-grid">${memoCards}</div></div>` : ''}
+        ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
 }
 

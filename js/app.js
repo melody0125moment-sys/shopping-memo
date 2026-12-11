@@ -439,6 +439,7 @@ function bindEvents() {
             closeFolderShareBox_();
             const cur = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
             selectFolder(cur ? (cur.parentId || '') : '');
+            renderApp();
             return;
         }
         if (e.target.closest('#btn-back-to-contents')) {
@@ -453,6 +454,7 @@ function bindEvents() {
         if (crumbBtn) {
             closeFolderShareBox_();
             selectFolder(crumbBtn.getAttribute('data-folder-id'));
+            renderApp();
             return;
         }
 
@@ -518,8 +520,49 @@ function bindEvents() {
         }
     });
 
-    // メモ詳細カードの「購入済み」チェックボックス変更時、購入済み状態を保存・反映する
+    // 変更イベント（並び順・メモチェック・購入済みチェック）
     document.addEventListener('change', async e => {
+        // メモ一覧の並び順変更時、再描画して反映する
+        const sortSelect = e.target.closest('#memo-sort-select');
+        if (sortSelect) {
+            memoSortOrder_ = sortSelect.value || 'default';
+            renderApp();
+            return;
+        }
+
+        // メモ一覧カードのチェックボックス変更時、紐づくアイテムの購入済み状態を保存・反映する
+        const memoChk = e.target.closest('.js-toggle-memo-check');
+        if (memoChk) {
+            const memoId = String(memoChk.getAttribute('data-memo-id') || '');
+            const isBought = Boolean(memoChk.checked);
+            const targetItems = (APP_DATA.items || []).filter(it => String(it.memoId) === memoId);
+
+            if (!targetItems.length) {
+                showToast('このメモにはアイテムがありません');
+                memoChk.checked = !isBought;
+                return;
+            }
+
+            try {
+                let latestRes = null;
+                for (const it of targetItems) {
+                    latestRes = await apiPost('toggleItemBought', { itemId: it.itemId, isBought });
+                }
+                if (latestRes) {
+                    applyAppDataResponse(latestRes);
+                }
+                targetItems.forEach(it => {
+                    it.isBought = isBought;
+                });
+                renderApp();
+            } catch (err) {
+                memoChk.checked = !isBought;
+                showToast('エラー: ' + err.message);
+            }
+            return;
+        }
+
+        // メモ詳細カードの「購入済み」チェックボックス変更時、購入済み状態を保存・反映する
         const boughtChk = e.target.closest('.js-toggle-bought');
         if (!boughtChk) return;
 
@@ -551,7 +594,6 @@ function bindEvents() {
         }
     });
 }
-
 // =========================================================
 // 【役割】初期起動処理（イベント登録・キャッシュ即時描画・GAS最新同期）
 // =========================================================
