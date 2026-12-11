@@ -460,10 +460,11 @@ function renderMemoDetailView() {
 
     // 【機能】各アイテムを、そのまま入力・写真変更ができるフォーム風カードで描画する
     listEl.innerHTML = items.map(item => {
-        const boughtClass = item.isBought ? 'bought' : '';
+       const boughtClass = item.isBought ? 'bought' : '';
         const itemTitle = item.itemName || item.name || '';
         const itemId = escapeHtml(item.itemId);
         const currentPrio = item.priority || '中';
+        const itemDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
 
         // 【機能】中央上部に配置する大きめ画像と「写真を変更」ボタンのHTMLを生成する
         const photoEl = item.imageUrl
@@ -514,7 +515,7 @@ function renderMemoDetailView() {
 
                     <div class="field">
                         <label for="inline-date-${itemId}">期限</label>
-                        <input id="inline-date-${itemId}" type="date" value="${escapeHtml(item.dueDate || '')}" />
+                        <input id="inline-date-${itemId}" type="date" value="${escapeHtml(itemDueDate)}" />
                     </div>
 
                     <div class="field field-full">

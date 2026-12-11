@@ -172,6 +172,23 @@ async function handleSaveInlineItem(itemId) {
     const keepImageUrl = !newBase64 && originalItem && originalItem.imageUrl ? originalItem.imageUrl : '';
 
     try {
+        // 手元の APP_DATA.items に先に反映して、次の画面でもすぐ期限が出るようにする
+        if (originalItem) {
+            originalItem.itemName = itemName;
+            originalItem.name = itemName;
+            originalItem.priority = priority;
+            originalItem.buyPlace = buyPlace;
+            originalItem.dueDate = dueDate;
+            originalItem.productUrl = productUrl;
+            originalItem.memo = memoText;
+            if (newBase64) {
+                originalItem.imageUrl = newBase64;
+            }
+        }
+        if (typeof saveCachedAppData === 'function') {
+            saveCachedAppData(APP_DATA);
+        }
+
         showToast('更新中…');
         const payload = {
             itemId,

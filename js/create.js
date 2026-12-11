@@ -70,7 +70,7 @@ async function createFolderWithName(name, parentId, passcode) {
 }
 
 // 【役割】新規メモ作成または既存メモ名の更新を保存する
-async function handleSaveDirectMemo() {
+async function handleSaveDirectMemo(isAutoSave = false) {
     const nameEl = document.getElementById('dm-item-name');
     const itemName = nameEl ? nameEl.value.trim() : '';
     if (!itemName) {
@@ -133,10 +133,26 @@ async function handleSaveDirectMemo() {
             applyAppDataResponse(itemRes);
         }
 
-        resetDirectMemoForm();
-        renderApp();
-        renderSearchResults();
-        showToast('メモを登録しました');
+        if (!isAutoSave) {
+            resetDirectMemoForm();
+            renderApp();
+        } else {
+            const clearIds = ['dm-item-name', 'dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
+            clearIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const prio = document.getElementById('dm-priority');
+            if (prio) prio.value = '中';
+            directMemoPhotoBase64 = '';
+            const wrap = document.getElementById('dm-photo-preview-wrap');
+            if (wrap) wrap.hidden = true;
+            if (typeof syncDirectMemoPhotoState_ === 'function') {
+                syncDirectMemoPhotoState_();
+            }
+            renderSearchResults();
+        }
+        showToast(isAutoSave ? '自動保存しました' : 'メモを登録しました');
     } catch (err) {
         showToast('エラー: ' + err.message);
     }

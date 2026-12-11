@@ -36,7 +36,7 @@ function triggerDirectMemoAutoSave_() {
 
         isDirectMemoAutoSaving_ = true;
         try {
-            await handleSaveDirectMemo();
+            await handleSaveDirectMemo(true);
         } finally {
             isDirectMemoAutoSaving_ = false;
         }
