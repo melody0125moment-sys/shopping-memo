@@ -80,7 +80,7 @@
             <i class="fa-solid fa-chevron-left"></i> 戻る
           </button>
           <h2 id="current-folder-heading" class="view-heading"></h2>
-         <div class="memo-top-actions">
+          <div class="memo-top-actions">
             <!-- 【機能】メモ詳細画面の上部に配置するフォルダ共有ボタン -->
             <button id="btn-share-current-folder" class="btn btn-sm" type="button">
               <i class="fa-solid fa-share-nodes"></i> 共有
@@ -91,15 +91,6 @@
             <!-- 【機能】メモ詳細画面の上部に配置するフォルダ削除ボタン -->
             <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
               <i class="fa-solid fa-trash-can"></i>
-            </button>
-        </div>
-          <div class="memo-top-actions">
-            <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
-              <i class="fa-solid fa-folder-plus"></i> フォルダ作成
-            </button>
-            <!-- 【役割】直接メモ作成ドロワーを開く「新規メモを登録する」ボタン -->
-            <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
-              <i class="fa-solid fa-plus"></i> 新規メモを登録する
             </button>
           </div>
         </div>
@@ -127,6 +118,16 @@
 
         <!-- フォルダロック解除後に表示する中身 -->
         <div id="folder-unlocked-content">
+          <div class="memo-top-actions" style="justify-content: flex-start; margin-bottom: 12px;">
+            <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-folder-plus"></i> フォルダ作成
+            </button>
+            <!-- 【役割】直接メモ作成ドロワーを開く「新規メモを登録する」ボタン -->
+            <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-solid fa-plus"></i> 新規メモを登録する
+            </button>
+          </div>
+
           <div id="folder-share-box" class="share-box" hidden>
             <div class="share-box-label">
               <i class="fa-solid fa-link"></i> このフォルダ専用の共有リンク
