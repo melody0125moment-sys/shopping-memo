@@ -478,7 +478,7 @@ function renderMemoDetailView() {
         // 【機能】中央上部に配置する大きめ画像と「写真を変更」ボタンのHTMLを生成する
         const photoEl = item.imageUrl
             ? `<img id="inline-photo-img-${itemId}" class="detail-sheet-photo" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(itemTitle)}" />`
-            : `<div id="inline-photo-img-${itemId}" class="detail-sheet-photo detail-sheet-photo--empty">画像なし</div>`;
+            : `<div id="inline-photo-img-${itemId}" class="detail-sheet-photo detail-sheet-photo--empty">No Image</div>`;
 
         return `
             <div class="detail-sheet-card ${boughtClass}" data-item-id="${itemId}">
@@ -537,7 +537,7 @@ function renderMemoDetailView() {
 
                     <div class="field field-full">
                         <label for="inline-memo-${itemId}">メモ</label>
-                        <textarea id="inline-memo-${itemId}" rows="2" placeholder="色・サイズ・価格の目安など">${escapeHtml(item.memo || '')}</textarea>
+                        <textarea id="inline-memo-${itemId}" rows="2">${escapeHtml(item.memo || '')}</textarea>
                     </div>
                 </div>
             </div>
@@ -1139,7 +1139,7 @@ async function handleSaveDirectMemo() {
     const memoText = ((document.getElementById('dm-memo') || {}).value || '').trim();
 
     try {
-        showToast('メモとアイテムを登録中…');
+        showToast('メモを登録中…');
         const memoRes = await apiPost('createMemo', {
             folderId: currentFolderId || '',
             title: itemName,
@@ -1177,6 +1177,40 @@ async function handleSaveDirectMemo() {
         showToast('エラー: ' + err.message);
     }
 }
+
+// 【役割】新規メモ／編集フォームの入力変更・フォーカスアウト時に自動保存する（アイテム名未入力時は静かにスキップ）
+let directMemoAutoSaveTimer_ = null;
+let isDirectMemoAutoSaving_ = false;
+
+function triggerDirectMemoAutoSave_() {
+    const drawer = document.getElementById('direct-memo-drawer');
+    if (!drawer || drawer.hidden) return;
+
+    const nameEl = document.getElementById('dm-item-name');
+    const itemName = nameEl ? nameEl.value.trim() : '';
+    if (!itemName) return;
+
+    clearTimeout(directMemoAutoSaveTimer_);
+    directMemoAutoSaveTimer_ = setTimeout(async () => {
+        if (isDirectMemoAutoSaving_) return;
+        const currentName = (document.getElementById('dm-item-name')?.value || '').trim();
+        if (!currentName) return;
+
+        isDirectMemoAutoSaving_ = true;
+        try {
+            await handleSaveDirectMemo();
+        } finally {
+            isDirectMemoAutoSaving_ = false;
+        }
+    }, 500);
+}
+
+['dm-item-name', 'dm-priority', 'dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-memo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', triggerDirectMemoAutoSave_);
+    el.addEventListener('blur', triggerDirectMemoAutoSave_);
+});
 
 async function handleSaveItem() {
     // 【機能】入力されたアイテム名を取得し、前後の空白を除去して未入力チェックを行う
@@ -1729,7 +1763,10 @@ function bindEvents() {
     if (dmPhotoFile) {
         dmPhotoFile.addEventListener('change', event => {
             const file = event.target.files && event.target.files[0];
-            if (!file) return;
+            if (!file) {
+                syncDirectMemoPhotoState_();
+                return;
+            }
             const reader = new FileReader();
             reader.onload = e => {
                 directMemoPhotoBase64 = e.target.result;
@@ -1737,10 +1774,60 @@ function bindEvents() {
                 const img = document.getElementById('dm-photo-preview-img');
                 if (img) img.src = directMemoPhotoBase64;
                 if (wrap) wrap.hidden = false;
+                syncDirectMemoPhotoState_();
             };
             reader.readAsDataURL(file);
         });
     }
+
+    // 「写真を変更」ボタンクリックでファイル選択ダイアログを開く
+    document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('#btn-dm-select-photo') : null;
+        if (!btn) return;
+        const fileInput = document.getElementById('dm-photo-file');
+        if (fileInput) fileInput.click();
+    });
+
+    // 新規メモ写真：画像がないときは No Image のみ表示し、画像があるときだけプレビューを表示する
+function syncDirectMemoPhotoState_() {
+    const emptyBox = document.getElementById('dm-photo-empty');
+    const previewWrap = document.getElementById('dm-photo-preview-wrap');
+    const previewImg = document.getElementById('dm-photo-preview-img');
+    if (!emptyBox || !previewWrap || !previewImg) return;
+
+    const src = (previewImg.getAttribute('src') || '').trim();
+    const hasImage = Boolean(src);
+
+    emptyBox.hidden = hasImage;
+    emptyBox.style.display = hasImage ? 'none' : '';
+
+    previewWrap.hidden = !hasImage;
+    previewWrap.style.display = hasImage ? '' : 'none';
+}
+
+// 画面描画のたびに新規メモ写真の表示状態を合わせる
+syncDirectMemoPhotoState_();
+
+document.addEventListener('change', (e) => {
+    const fileInput = e.target && e.target.id === 'dm-photo-file' ? e.target : null;
+    if (!fileInput) return;
+
+    const file = fileInput.files && fileInput.files[0];
+    const previewWrap = document.getElementById('dm-photo-preview-wrap');
+    const previewImg = document.getElementById('dm-photo-preview-img');
+    if (!file || !previewWrap || !previewImg) {
+        syncDirectMemoPhotoState_();
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        previewImg.src = String(reader.result || '');
+        previewWrap.hidden = false;
+        syncDirectMemoPhotoState_();
+    };
+    reader.readAsDataURL(file);
+});
 
     const itemPhotoFile = document.getElementById('f-photo-file');
     if (itemPhotoFile) {
@@ -1850,6 +1937,10 @@ function bindEvents() {
             editingMemoId = ''; // ← これを追加（新規作成モードに戻す）
             isDirectMemoDrawerOpen = !isDirectMemoDrawerOpen;
             if (isDirectMemoDrawerOpen) isSubfolderDrawerOpen = false;
+            // 新規メモ写真：ドロワー開閉時に前の画像を消して No Image 表示にする
+            const previewImg = document.getElementById('dm-photo-preview-img');
+            if (previewImg) previewImg.removeAttribute('src');
+            if (typeof syncDirectMemoPhotoState_ === 'function') syncDirectMemoPhotoState_();
             renderApp();
             return;
         }

@@ -151,26 +151,23 @@
 
         <!-- メモ作成（＝いきなりアイテム登録）／メモ編集の開閉枠 -->
         <div id="direct-memo-drawer" class="drawer-box" hidden>
-          <div class="card-title">
-            <span id="direct-memo-drawer-title"><i class="fa-regular fa-note-sticky"></i> メモを作成（アイテムを入力）</span>
-            <button id="btn-close-direct-memo" class="btn btn-sm" type="button">
-              <i class="fa-solid fa-xmark"></i> 閉じる
-            </button>
-          </div>
 
             <div class="form-grid">
-            <!-- 【機能】新規／編集メモフォームの最上部中央に配置する写真フィールド -->
-            <div class="field field-full field-photo-top">
-              <label for="dm-photo-file">写真</label>
-              <input id="dm-photo-file" type="file" accept="image/*" />
+            <!-- 新規・編集メモフォーム：写真エリア（未選択時は No Image、選択時は写真プレビュー） -->
+            <div class="field field-full field-photo-top detail-sheet-photo-wrap">
+              <div id="dm-photo-empty" class="dm-photo-box">No Image</div>
               <div id="dm-photo-preview-wrap" class="photo-preview-wrap" hidden>
-                <img id="dm-photo-preview-img" class="photo-preview-img" alt="選択中の写真プレビュー" />
+                <img id="dm-photo-preview-img" class="photo-preview-img" alt="" />
               </div>
+              <input id="dm-photo-file" type="file" accept="image/*" hidden />
+              <button id="btn-dm-select-photo" class="btn btn-sm" type="button">
+                <i class="fa-regular fa-image"></i> 写真をアップロード
+              </button>
             </div>
             <!-- ここから下にアイテム名・重要度・場所・期限・商品URL・メモが続く -->
             <div class="field">
               <label for="dm-item-name">アイテム名 *</label>
-              <input id="dm-item-name" type="text" placeholder="例：UVカットカーディガン" />
+              <input id="dm-item-name" type="text" />
             </div>
             <div class="field">
               <label for="dm-priority">重要度</label>
@@ -185,7 +182,7 @@
               <input id="dm-buy-place" type="text" />
             </div>
             <div class="field">
-              <label for="dm-due-date">買う期限</label>
+              <label for="dm-due-date">期限</label>
               <input id="dm-due-date" type="date" />
             </div>
             <div class="field field-full">
@@ -194,15 +191,10 @@
             </div>
             <div class="field field-full">
               <label for="dm-memo">メモ</label>
-              <textarea id="dm-memo" rows="2" placeholder="色・サイズ・価格の目安など"></textarea>
+              <textarea id="dm-memo" rows="2"></textarea>
             </div>
           </div>
 
-          <div class="form-actions">
-            <button id="btn-save-direct-memo" class="btn btn-primary" type="button">
-              <i class="fa-solid fa-check"></i> 作成して登録する
-            </button>
-          </div>
         </div>
 
         <div id="folder-contents-list" class="flat-list"></div>
@@ -285,7 +277,7 @@
 
               <div class="field">
                 <label for="f-item-name">アイテム名 *</label>
-                <input id="f-item-name" type="text" placeholder="例：UVカットカーディガン" />
+                <input id="f-item-name" type="text" />
               </div>
               <div class="field">
                 <label for="f-priority">重要度</label>
@@ -296,11 +288,11 @@
                 </select>
               </div>
               <div class="field">
-                <label for="f-buy-place">買う場所・サイト</label>
-                <input id="f-buy-place" type="text" placeholder="例：楽天 / ルミネ / 無印" />
+                <label for="f-buy-place">場所</label>
+                <input id="f-buy-place" type="text"/>
               </div>
               <div class="field">
-                <label for="f-due-date">買う期限</label>
+                <label for="f-due-date">期限</label>
                 <input id="f-due-date" type="date" />
               </div>
               <div class="field field-full">
@@ -309,7 +301,7 @@
               </div>
               <div class="field field-full">
                 <label for="f-memo">メモ</label>
-                <textarea id="f-memo" rows="2" placeholder="色・サイズ・価格の目安など"></textarea>
+                <textarea id="f-memo" rows="2"></textarea>
               </div>
             </div>
 
@@ -355,7 +347,7 @@
       </div>
     </div>
   </div>
-  
+
  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>

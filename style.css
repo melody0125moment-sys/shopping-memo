@@ -678,6 +678,41 @@ textarea:focus {
   align-items: center;
 }
 
+/* 「フォルダ作成」「＋新規メモを登録する」ボタン行と下ブロックの間隔 */
+.folder-toolbar,
+.folder-action-row,
+.folder-detail-actions {
+  margin-bottom: 16px;
+}
+
+/* 「フォルダ作成」「新規メモを登録する」ボタン行と下ブロックの間隔 */
+#folder-contents-view .memo-top-actions {
+  margin-bottom: 14px;
+}
+
+/* 「フォルダ作成」「メモを作成」ドロワーの上部余白 */
+#subfolder-drawer,
+#direct-memo-drawer {
+  margin-top: 14px;
+}
+
+/* 「フォルダ名を入力」フォームの上部余白 */
+.sub-folder-form,
+.folder-create-drawer,
+.folder-create-box,
+.create-folder-card {
+  margin-top: 14px;
+}
+
+/* 「メモを作成（アイテムを入力）」フォームの上部余白 */
+.memo-create-drawer,
+.memo-create-box,
+.create-memo-card,
+#memo-create-form,
+#item-form-drawer {
+  margin-top: 14px;
+}
+
 /* 【役割】フォルダ名入力欄を可変幅にして残りスペースを埋める */
 #root-folder-name,
 #subfolder-name {
@@ -1250,4 +1285,58 @@ textarea:focus {
   font-weight: 700;
   font-size: 13px;
   min-width: 0;
+}
+
+/* 新規メモ写真：画像未選択時に表示する「No Image」枠 */
+.dm-photo-box--empty {
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  opacity: 0.65;
+  margin: 0 auto 10px;
+}
+
+/* 新規メモ写真：「写真を変更」ボタンを中央配置する */
+#btn-dm-select-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px auto 0;
+}
+
+/* 新規メモ写真：画像未選択時に表示する No Image 枠 */
+.dm-photo-box {
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.5);
+  margin: 0 auto 10px;
+}
+
+/* 新規メモ写真：写真アップロードボタンの中央配置 */
+#btn-dm-select-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px auto 0;
+}
+
+/* 写真エリアの上部余白 */
+#direct-memo-drawer .field-photo-top {
+  margin-top: 12px;
+}
+
+/* No Image 枠の上部余白 */
+.dm-photo-box {
+  margin-top: 8px;
 }

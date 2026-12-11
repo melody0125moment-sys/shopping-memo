@@ -496,6 +496,34 @@ textarea:focus {
   margin: 14px 0;
 }
 
+/* 「フォルダ名を入力」フォームの上部余白 */
+.sub-folder-form,
+.folder-create-drawer,
+.folder-create-box,
+.create-folder-card {
+  margin-top: 12px;
+}
+
+/* 「メモを作成（アイテムを入力）」フォームの上部余白 */
+.memo-create-drawer,
+.memo-create-box,
+.create-memo-card,
+#memo-create-form,
+#item-form-drawer {
+  margin-top: 12px;
+}
+
+/* 「フォルダ作成」「新規メモを登録する」ボタン行と下ブロックの間隔 */
+#folder-contents-view .memo-top-actions {
+  margin-bottom: 12px;
+}
+
+/* 「フォルダ作成」「メモを作成」ドロワーの上部余白 */
+#subfolder-drawer,
+#direct-memo-drawer {
+  margin-top: 12px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -621,3 +649,14 @@ textarea:focus {
   height: 18px;
 }
 
+/* 新規メモ写真（モバイル）：「No Image」枠のサイズ調整 */
+.dm-photo-box--empty {
+  width: 128px;
+  height: 128px;
+}
+
+/* 新規メモ写真：No Image 枠のサイズ調整 */
+.dm-photo-box {
+  width: 128px;
+  height: 128px;
+}
