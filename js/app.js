@@ -381,6 +381,7 @@ function bindEvents() {
                 input.value = folder && folder.passcode ? String(folder.passcode) : '';
                 input.focus();
             }
+            renderApp();
             return;
         }
 

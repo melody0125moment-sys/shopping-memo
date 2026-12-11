@@ -523,6 +523,12 @@ async function openFolderShareBox_(shareUrl) {
         box.style.marginTop = '14px';
     }
 
+    // 【機能】共有ボックスを開いた瞬間に「共有」ボタンを「閉じる」表示へ切り替える
+    const toggleShareBtn = document.getElementById('btn-share-current-folder');
+    if (toggleShareBtn) {
+        toggleShareBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> 閉じる';
+    }
+
     await copyShareText_(shareUrl, input);
 }
 

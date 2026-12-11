@@ -191,6 +191,32 @@ function renderFolderContentsView() {
             : '<i class="fa-solid fa-folder-plus"></i> フォルダ作成';
     }
 
+    // 【機能】新規メモ作成ドロワーが開いている間だけ「閉じる」表示に切り替える
+    const toggleDirectMemoBtn = document.getElementById('btn-toggle-direct-memo-drawer');
+    if (toggleDirectMemoBtn && !locked) {
+        toggleDirectMemoBtn.innerHTML = isDirectMemoDrawerVisible
+            ? '<i class="fa-solid fa-xmark"></i> 閉じる'
+            : '<i class="fa-solid fa-plus"></i> 新規メモを登録する';
+    }
+
+    // 【機能】共有ボックスが開いている間だけ「閉じる」表示に切り替える
+    const toggleShareBtn = document.getElementById('btn-share-current-folder');
+    const folderShareBox = document.getElementById('folder-share-box');
+    const isFolderShareBoxOpen = Boolean(folderShareBox && !folderShareBox.hidden);
+    if (toggleShareBtn && !locked) {
+        toggleShareBtn.innerHTML = isFolderShareBoxOpen
+            ? '<i class="fa-solid fa-xmark"></i> 閉じる'
+            : '<i class="fa-solid fa-share-nodes"></i> 共有';
+    }
+
+    // 【機能】フォルダのパスコード設定ドロワーが開いている間だけ「閉じる」表示に切り替える
+    const toggleFolderPassBtn = document.getElementById('btn-toggle-folder-passcode');
+    if (toggleFolderPassBtn && !locked) {
+        toggleFolderPassBtn.innerHTML = isFolderPasscodeDrawerOpen
+            ? '<i class="fa-solid fa-xmark"></i> 閉じる'
+            : '<i class="fa-solid fa-lock"></i> パスコードを設定する';
+    }
+
     if (locked) return;
 
     const listEl = document.getElementById('folder-contents-list');
