@@ -183,6 +183,14 @@ function renderFolderContentsView() {
         el.style.display = locked ? 'none' : '';
     });
 
+    // 【機能】サブフォルダ作成ドロワーが開いている間だけ「閉じる」表示に切り替える
+    const toggleSubBtn = document.getElementById('btn-toggle-subfolder-drawer');
+    if (toggleSubBtn && !locked) {
+        toggleSubBtn.innerHTML = isSubDrawerVisible
+            ? '<i class="fa-solid fa-xmark"></i> 閉じる'
+            : '<i class="fa-solid fa-folder-plus"></i> フォルダ作成';
+    }
+
     if (locked) return;
 
     const listEl = document.getElementById('folder-contents-list');
