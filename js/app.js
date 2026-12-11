@@ -109,18 +109,35 @@ function bindEvents() {
     const closeDirectMemoBtn = document.getElementById('btn-close-direct-memo');
     if (closeDirectMemoBtn) {
         closeDirectMemoBtn.addEventListener('click', () => {
+            if (typeof clearDirectMemoDraft_ === 'function') {
+                clearDirectMemoDraft_();
+            }
             resetDirectMemoForm();
             renderApp();
         });
     }
 
-    // 新規メモ／編集フォームの自動保存バインド
+    // 新規メモ／編集フォームの下書き退避＆自動保存バインド
     ['dm-item-name', 'dm-priority', 'dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-memo'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener('change', triggerDirectMemoAutoSave_);
-        el.addEventListener('blur', triggerDirectMemoAutoSave_);
+        el.addEventListener('input', saveDirectMemoDraft_);
+        el.addEventListener('change', () => {
+            saveDirectMemoDraft_();
+            triggerDirectMemoAutoSave_();
+        });
+        el.addEventListener('blur', () => {
+            saveDirectMemoDraft_();
+            triggerDirectMemoAutoSave_();
+        });
     });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            saveDirectMemoDraft_();
+        }
+    });
+    window.addEventListener('pagehide', saveDirectMemoDraft_);
 
     const dmPhotoFile = document.getElementById('dm-photo-file');
     if (dmPhotoFile) {
@@ -389,10 +406,48 @@ function bindEvents() {
         if (e.target.closest('#btn-toggle-direct-memo-drawer')) {
             editingMemoId = '';
             isDirectMemoDrawerOpen = !isDirectMemoDrawerOpen;
-            if (isDirectMemoDrawerOpen) isSubfolderDrawerOpen = false;
-            const previewImg = document.getElementById('dm-photo-preview-img');
-            if (previewImg) previewImg.removeAttribute('src');
-            syncDirectMemoPhotoState_();
+            if (isDirectMemoDrawerOpen) {
+                isSubfolderDrawerOpen = false;
+            }
+            renderApp();
+
+            if (isDirectMemoDrawerOpen) {
+                if (typeof clearDirectMemoDraft_ === 'function') {
+                    clearDirectMemoDraft_();
+                }
+                directMemoPhotoBase64 = '';
+                ['dm-item-name', 'dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-photo-file', 'dm-memo'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                const prio = document.getElementById('dm-priority');
+                if (prio) prio.value = '中';
+                const previewWrap = document.getElementById('dm-photo-preview-wrap');
+                if (previewWrap) previewWrap.hidden = true;
+                const previewImg = document.getElementById('dm-photo-preview-img');
+                if (previewImg) previewImg.removeAttribute('src');
+                if (typeof syncDirectMemoPhotoState_ === 'function') {
+                    syncDirectMemoPhotoState_();
+                }
+
+                if (typeof restoreDirectMemoDraft_ === 'function') {
+                    restoreDirectMemoDraft_();
+                }
+            }
+            return;
+        }
+
+        // 直接メモ作成ドロワーを閉じる
+        if (e.target.closest('#btn-close-direct-memo')) {
+            if (typeof clearDirectMemoDraft_ === 'function') {
+                clearDirectMemoDraft_();
+            }
+            if (typeof resetDirectMemoForm === 'function') {
+                resetDirectMemoForm();
+            } else {
+                isDirectMemoDrawerOpen = false;
+                editingMemoId = '';
+            }
             renderApp();
             return;
         }
