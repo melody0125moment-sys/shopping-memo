@@ -19,9 +19,11 @@ let isSubfolderDrawerOpen = false;
 let isDirectMemoDrawerOpen = false;
 let isItemFormOpen = false;
 let isShareBoxOpen = false;
+let isFolderPasscodeDrawerOpen = false;
 let isPasscodeDrawerOpen = false;
 // 【役割】メモ編集時に開いている対象メモID（空文字なら新規作成）
 let editingMemoId = '';
+
 
 // 編集・ロック解除・画像プレビュー用状態
 let editingItemId = '';
@@ -230,18 +232,18 @@ function renderRootFolderView() {
     }
 
     listEl.innerHTML = rootFolders.map(folder => {
-        const hasPass = Boolean(folder.passcode);
+        const hasPass = Boolean(String(folder.passcode || '').trim());
         return `
             <div class="flat-row" data-folder-id="${escapeHtml(folder.folderId)}">
                 <div class="flat-row-main">
                     <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
                     <span class="flat-row-title">${escapeHtml(folder.name)}</span>
-                    ${hasPass ? `<i class="fa-solid fa-lock" style="font-size:12px; color:var(--muted);"></i>` : ''}
                 </div>
                 <div class="flat-row-meta">
-                <button class="row-delete-btn js-share-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダを共有">
-  <i class="fa-solid fa-share-nodes"></i>
-</button>
+                    ${hasPass ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
+                    <button class="row-delete-btn js-share-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダを共有">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
                     <!-- 【役割】ルートフォルダ名の編集ボタン -->
                     <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダ名を編集">
                         <i class="fa-solid fa-pencil"></i>
@@ -291,6 +293,11 @@ function renderFolderContentsView() {
         directMemoDrawer.hidden = !isDirectMemoDrawerVisible;
     }
 
+    const folderPassDrawer = document.getElementById('folder-passcode-drawer');
+    if (folderPassDrawer) {
+        folderPassDrawer.hidden = !isFolderPasscodeDrawerOpen;
+    }
+
     // 【機能】メモ編集時（editingMemoIdあり）は「メモを編集」、新規作成時は「メモを作成（アイテムを入力）」に見出しを切り替える
     const directMemoTitleEl = document.getElementById('direct-memo-drawer-title');
     if (directMemoTitleEl) {
@@ -322,9 +329,9 @@ function renderFolderContentsView() {
             <div class="flat-row-main">
                 <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
                 <span class="flat-row-title">${escapeHtml(sub.name)}</span>
-                ${sub.passcode ? `<i class="fa-solid fa-lock" style="font-size:12px; color:var(--muted);"></i>` : ''}
             </div>
-           <div class="flat-row-meta">
+            <div class="flat-row-meta">
+                ${sub.passcode ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
                 <!-- 【役割】サブフォルダ名の編集ボタン -->
                 <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="フォルダ名を編集">
                     <i class="fa-solid fa-pencil"></i>
@@ -1271,19 +1278,20 @@ async function handleSaveItem() {
     }
 }
 
-async function handleSaveMemoPasscode(newCode) {
-    const activeMemo = (APP_DATA.memos || []).find(m => m.memoId === currentMemoId);
-    if (!activeMemo) return;
+async function handleSaveFolderPasscode(newCode) {
+    const activeFolder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
+    if (!activeFolder) return;
     const code = String(newCode || '').trim();
+
+    showToast(code ? 'パスコード設定中...' : 'パスコード解除中...');
+
     try {
-        const res = await apiPost('saveMemoPasscode', {
-            memoId: activeMemo.memoId,
+        const res = await apiPost('saveFolderPasscode', {
+            folderId: activeFolder.folderId,
             passcode: code
         });
         applyAppDataResponse(res);
-        if (code) unlockedMemoIds.add(activeMemo.memoId);
-        else unlockedMemoIds.delete(activeMemo.memoId);
-        isPasscodeDrawerOpen = false;
+        isFolderPasscodeDrawerOpen = false;
         renderApp();
         showToast(code ? 'パスコードを設定しました' : 'パスコードを解除しました');
     } catch (err) {
@@ -1878,6 +1886,22 @@ document.addEventListener('change', (e) => {
         unlockFolderBtn.addEventListener('click', handleUnlockFolder);
     }
 
+    const saveFolderPassBtn = document.getElementById('btn-save-folder-passcode');
+    if (saveFolderPassBtn) {
+        saveFolderPassBtn.addEventListener('click', () => {
+            const input = document.getElementById('f-folder-passcode-input');
+            handleSaveFolderPasscode(input ? input.value : '');
+        });
+    }
+
+    const clearFolderPassBtn = document.getElementById('btn-clear-folder-passcode');
+    if (clearFolderPassBtn) {
+        clearFolderPassBtn.addEventListener('click', () => {
+            const input = document.getElementById('f-folder-passcode-input');
+            if (input) input.value = '';
+            handleSaveFolderPasscode('');
+        });
+    }
     const unlockMemoBtn = document.getElementById('btn-unlock-memo');
     if (unlockMemoBtn) {
         unlockMemoBtn.addEventListener('click', handleUnlockMemo);
@@ -1929,6 +1953,24 @@ document.addEventListener('change', (e) => {
             isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
             if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
             renderApp();
+            return;
+        }
+
+        // フォルダのパスコード設定ドロワー開閉
+        if (e.target.closest('#btn-toggle-folder-passcode')) {
+            isFolderPasscodeDrawerOpen = !isFolderPasscodeDrawerOpen;
+            if (isFolderPasscodeDrawerOpen) {
+                isSubfolderDrawerOpen = false;
+                isDirectMemoDrawerOpen = false;
+            }
+            const drawer = document.getElementById('folder-passcode-drawer');
+            const input = document.getElementById('f-folder-passcode-input');
+            const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
+            if (drawer) drawer.hidden = !isFolderPasscodeDrawerOpen;
+            if (input && isFolderPasscodeDrawerOpen) {
+                input.value = folder && folder.passcode ? String(folder.passcode) : '';
+                input.focus();
+            }
             return;
         }
 
@@ -2356,7 +2398,8 @@ const sharedFolderViewState_ = {
     payload: null,
     mode: 'list', // 'list' | 'detail'
     selectedMemoId: '',
-    selectedFolderId: ''
+    selectedFolderId: '',
+    unlockedIds: new Set()
 };
 
 function escapeSharedText_(val) {
@@ -2387,6 +2430,25 @@ function renderSharedFolderExplorer_() {
 
     const rootFolder = payload.folder || {};
     const rootFolderId = String(rootFolder.folderId || '');
+    const requiredPasscode = String(rootFolder.passcode || '').trim();
+    const isUnlocked =
+        Boolean(rootFolderId && sharedFolderViewState_.unlockedIds.has(rootFolderId)) ||
+        (typeof unlockedFolderIds !== 'undefined' && rootFolderId && unlockedFolderIds.has(rootFolderId));
+
+    if (requiredPasscode && !isUnlocked) {
+        itemsEl.innerHTML = `
+            <div class="drawer-box" style="margin-top:12px;">
+                <div class="share-box-label">
+                    <i class="fa-solid fa-lock"></i> この共有フォルダはパスコードで保護されています
+                </div>
+                <div class="inline-form">
+                    <input id="shared-folder-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
+                    <button id="btn-unlock-shared-folder" class="btn btn-primary btn-sm" type="button">解除</button>
+                </div>
+            </div>
+        `;
+        return;
+    }
     const subfolders = payload.subfolders || [];
     const allMemos = payload.memos || [];
     const allItems = payload.items || [];
@@ -2395,36 +2457,12 @@ function renderSharedFolderExplorer_() {
         titleEl.textContent = rootFolder.name ? String(rootFolder.name) : '共有フォルダ';
     }
 
-    const currentFolderId = state.selectedFolderId ? String(state.selectedFolderId) : rootFolderId;
-    const currentFolderObj = subfolders.find(sf => String(sf.folderId) === currentFolderId) || null;
-    const rawParentId = currentFolderObj && currentFolderObj.parentId ? String(currentFolderObj.parentId) : '';
-    const canGoBackFolder = Boolean(state.selectedFolderId) && rawParentId !== '';
-    const backTargetFolderId =
-        !rawParentId || rawParentId === rootFolderId ? '' : rawParentId;
-
-    let backBarHtml = '';
-    if (state.mode === 'detail') {
-        backBarHtml = `
-            <div style="margin-bottom:12px;">
-                <button type="button" class="btn btn-sm" data-shared-mode="list">
-                    <i class="fa-solid fa-chevron-left"></i> 戻る
-                </button>
-            </div>
-        `;
-    } else if (canGoBackFolder) {
-        backBarHtml = `
-            <div style="margin-bottom:12px;">
-                <button type="button" class="btn btn-sm" data-shared-folder="${escapeSharedText_(backTargetFolderId)}">
-                    <i class="fa-solid fa-chevron-left"></i> 戻る
-                </button>
-            </div>
-        `;
-    }
-
+    // 【機能】現在表示中のフォルダIDを確定する（未選択時は共有ルートフォルダIDを使う）
+    const currentFolderId = String(state.currentFolderId || rootFolderId);
     const visibleSubfolders = subfolders.filter(sf => String(sf.parentId || '') === currentFolderId);
     const visibleMemos = allMemos.filter(m => String(m.folderId || '') === currentFolderId);
 
-    // 上段：サブフォルダ（①ピンクのフォルダアイコン、②太文字・ちょい小さめ）
+// 【機能】共有フォルダ内のサブフォルダ一覧HTMLを組み立てる
     const subfoldersSectionHtml = `
         <div class="shared-section-block" style="margin-bottom:18px;">
             <div style="font-size:13px; font-weight:600; margin-bottom:8px;">サブフォルダ</div>
@@ -2448,7 +2486,15 @@ function renderSharedFolderExplorer_() {
         </div>
     `;
 
+    // 【機能】一覧表示モードのときはメモ一覧と戻るバーを組み立てて画面へ描画する
     if (state.mode === 'list') {
+        // 【機能】共有ルートフォルダより深い階層にいるか判定し、戻り先フォルダIDを決める
+        const canGoBackFolder = Boolean(currentFolderId && rootFolderId && currentFolderId !== rootFolderId);
+        const currentFolderObj = subfolders.find(sf => String(sf.folderId) === currentFolderId) || null;
+        const backTargetFolderId = currentFolderObj && currentFolderObj.parentId
+            ? String(currentFolderObj.parentId)
+            : rootFolderId;
+
         const memosSectionHtml = `
             <div class="shared-section-block">
                 <div style="font-size:13px; font-weight:600; margin-bottom:8px;">メモ</div>
@@ -2495,6 +2541,26 @@ function renderSharedFolderExplorer_() {
                 }
             </div>
         `;
+
+        // 【機能】詳細表示から戻る、または親フォルダへ戻るボタンHTMLを組み立てる
+        let backBarHtml = '';
+        if (state.mode === 'detail') {
+            backBarHtml = `
+                <div style="margin-bottom:12px;">
+                    <button type="button" class="btn btn-sm" data-shared-mode="list">
+                        <i class="fa-solid fa-chevron-left"></i> 戻る
+                    </button>
+                </div>
+            `;
+        } else if (canGoBackFolder) {
+            backBarHtml = `
+                <div style="margin-bottom:12px;">
+                    <button type="button" class="btn btn-sm" data-shared-folder="${escapeSharedText_(backTargetFolderId)}">
+                        <i class="fa-solid fa-chevron-left"></i> 戻る
+                    </button>
+                </div>
+            `;
+        }
 
         itemsEl.innerHTML = backBarHtml + subfoldersSectionHtml + memosSectionHtml;
         return;
@@ -2846,6 +2912,35 @@ document.addEventListener('click', async (e) => {
         : null;
     if (navTrigger) {
         closeFolderShareBox_();
+    }
+
+    const unlockSharedBtn = e.target && e.target.closest ? e.target.closest('#btn-unlock-shared-folder') : null;
+    if (unlockSharedBtn) {
+        const inputEl = document.getElementById('shared-folder-passcode-input');
+        const entered = String((inputEl && inputEl.value) || '').trim();
+        const rootFolder = (sharedFolderViewState_.payload && sharedFolderViewState_.payload.folder) || {};
+        const expected = String(rootFolder.passcode || '').trim();
+        console.log('unlockShared check:', { entered, expected, rootFolder });
+
+        if (!expected) {
+            if (typeof showToast === 'function') showToast('パスコード情報が取得できていません');
+            return;
+        }
+
+        if (entered && entered === expected) {
+            if (rootFolder.folderId) {
+                const fid = String(rootFolder.folderId);
+                sharedFolderViewState_.unlockedIds.add(fid);
+                if (typeof unlockedFolderIds !== 'undefined') {
+                    unlockedFolderIds.add(fid);
+                }
+            }
+            renderSharedFolderExplorer_();
+            if (typeof showToast === 'function') showToast('ロックを解除しました');
+        } else {
+            if (typeof showToast === 'function') showToast('パスコードが違います');
+        }
+        return;
     }
 });
 

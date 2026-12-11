@@ -80,10 +80,13 @@
             <i class="fa-solid fa-chevron-left"></i> 戻る
           </button>
           <h2 id="current-folder-heading" class="view-heading"></h2>
-          <div class="memo-top-actions">
+         <div class="memo-top-actions">
             <!-- 【機能】メモ詳細画面の上部に配置するフォルダ共有ボタン -->
             <button id="btn-share-current-folder" class="btn btn-sm" type="button">
               <i class="fa-solid fa-share-nodes"></i> 共有
+            </button>
+            <button id="btn-toggle-folder-passcode" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-lock"></i> パスコードを設定する
             </button>
             <!-- 【機能】メモ詳細画面の上部に配置するフォルダ削除ボタン -->
             <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
@@ -107,12 +110,13 @@
 
         <!-- フォルダのパスコード設定ドロワー -->
         <div id="folder-passcode-drawer" class="drawer-box" hidden>
-          <div class="share-box-label">フォルダのパスコード設定（空欄で解除）</div>
+          <div class="share-box-label">フォルダのパスコード設定</div>
           <div class="inline-form">
             <input id="f-folder-passcode-input" type="password" inputmode="numeric" placeholder="例：1234" />
             <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
-            <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button>
+            <!-- <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button> -->
           </div>
+          <div id="folder-passcode-status" style="text-align:right; font-size:12px; margin-top:6px;" hidden></div>
         </div>
 
         <div id="folder-locked-box" class="drawer-box" hidden>
