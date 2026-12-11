@@ -1,0 +1,65 @@
+.js-delete-folder,
+.js-delete-memo {
+  color: var(--primary-deep);
+}
+
+.js-delete-folder:hover,
+.js-delete-memo:hover {
+  background: #fde8ef;
+}
+
+.confirm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(59, 44, 50, 0.45);
+}
+
+.confirm-modal-backdrop[hidden] {
+  display: none;
+}
+
+.confirm-modal-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(59, 44, 50, 0.18);
+}
+
+.confirm-modal-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.confirm-modal-message {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#btn-cancel-delete-modal {
+  color: var(--primary-deep);
+}
+
+@media screen and (max-width: 780px) {
+  .confirm-modal-card {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,88 @@
+#root-folder-drawer .inline-form,
+#subfolder-drawer .inline-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#root-folder-name,
+#subfolder-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#root-folder-passcode,
+#subfolder-passcode {
+  flex: 0 0 180px;
+  width: 180px;
+  max-width: 38%;
+}
+
+.photo-preview-wrap {
+  margin-top: 8px;
+}
+
+.photo-preview-img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.field-photo-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.field-photo-top input[type="file"] {
+  max-width: 280px;
+}
+
+.field-photo-top .photo-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.field-photo-top .photo-preview-img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.dm-photo-box--empty,
+.dm-photo-box {
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.5);
+  margin: 8px auto 10px;
+}
+
+#btn-dm-select-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px auto 0;
+}
+
+#direct-memo-drawer .field-photo-top {
+  margin-top: 12px;
+}
+
+@media screen and (max-width: 780px) {
+  .dm-photo-box--empty,
+  .dm-photo-box {
+    width: 128px;
+    height: 128px;
+  }
+}
