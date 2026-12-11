@@ -1,0 +1,518 @@
+// =========================================================
+// 【役割】編集処理（インライン編集・名前変更・パスコード設定・ロック解除）
+// =========================================================
+const inlinePhotoBase64Map = {};
+const inlineLastSavedSnapshotMap = {};
+
+function buildInlineItemSnapshot(cardEl, itemId) {
+    const nameVal = (cardEl.querySelector(`#inline-name-${CSS.escape(itemId)}`)?.value || '').trim();
+    const prioVal = cardEl.querySelector(`#inline-prio-${CSS.escape(itemId)}`)?.value || '中';
+    const placeVal = (cardEl.querySelector(`#inline-place-${CSS.escape(itemId)}`)?.value || '').trim();
+    const dateVal = cardEl.querySelector(`#inline-date-${CSS.escape(itemId)}`)?.value || '';
+    const urlVal = (cardEl.querySelector(`#inline-url-${CSS.escape(itemId)}`)?.value || '').trim();
+    const memoVal = (cardEl.querySelector(`#inline-memo-${CSS.escape(itemId)}`)?.value || '').trim();
+    const photoVal = inlinePhotoBase64Map[itemId] || '';
+
+    return JSON.stringify({
+        nameVal,
+        prioVal,
+        placeVal,
+        dateVal,
+        urlVal,
+        memoVal,
+        photoVal
+    });
+}
+
+function bindInlineItemEvents(containerEl) {
+    if (!containerEl) return;
+
+    containerEl.querySelectorAll('.detail-sheet-card').forEach(cardEl => {
+        const itemId = cardEl.getAttribute('data-item-id');
+        if (itemId) {
+            inlineLastSavedSnapshotMap[itemId] = buildInlineItemSnapshot(cardEl, itemId);
+        }
+    });
+
+    // アイテム単位の共有ボタン
+    containerEl.querySelectorAll('.js-share-inline-item').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            const memoId = btn.getAttribute('data-memo-id') || currentMemoId;
+            if (!itemId) return;
+
+            const itemObj = (APP_DATA.items || []).find(it => it.itemId === itemId);
+            const memoObj = (APP_DATA.memos || []).find(m => m.memoId === memoId);
+
+            const shareUrl = new URL(window.location.href);
+            shareUrl.searchParams.set('share', (memoObj && (memoObj.shareToken || memoObj.memoId)) || memoId || '');
+            shareUrl.searchParams.set('item', (itemObj && itemObj.shareToken) || itemId);
+
+            const urlText = shareUrl.toString();
+
+            const shareBox = document.getElementById('share-box');
+            const shareInput = document.getElementById('share-url-input');
+            if (shareInput) shareInput.value = urlText;
+            if (shareBox) shareBox.hidden = false;
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(urlText);
+                    showToast('共有リンクをコピーしました');
+                } else {
+                    showToast('共有リンクを生成しました');
+                }
+            } catch (_) {
+                showToast('共有リンクを生成しました');
+            }
+        });
+    });
+
+    // 「写真を変更」ボタンから隠しファイル input を開く
+    containerEl.querySelectorAll('.js-change-inline-photo').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
+            if (fileInput) fileInput.click();
+        });
+    });
+
+    // 画像ファイル選択時に Base64 へ変換し、プレビュー更新後に自動保存する
+    containerEl.querySelectorAll('.js-inline-photo-file').forEach(input => {
+        input.addEventListener('change', async (e) => {
+            const itemId = input.getAttribute('data-item-id');
+            const cardEl = input.closest('.detail-sheet-card');
+            const file = e.target.files && e.target.files[0];
+            if (!file || !itemId || !cardEl) return;
+
+            const reader = new FileReader();
+            reader.onload = async () => {
+                const dataUrl = String(reader.result || '');
+                inlinePhotoBase64Map[itemId] = dataUrl;
+
+                const currentImg = document.getElementById(`inline-photo-img-${itemId}`);
+                if (currentImg) {
+                    if (currentImg.tagName === 'IMG') {
+                        currentImg.src = dataUrl;
+                    } else {
+                        const newImg = document.createElement('img');
+                        newImg.id = `inline-photo-img-${itemId}`;
+                        newImg.className = 'detail-sheet-photo';
+                        newImg.src = dataUrl;
+                        newImg.alt = '選択中の写真';
+                        currentImg.replaceWith(newImg);
+                    }
+                }
+
+                await triggerAutoSaveForCard(cardEl, itemId);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+    // テキスト・URL・メモはフォーカスが外れたとき、セレクト・日付は変更されたときに自動保存
+    containerEl.querySelectorAll('.detail-sheet-card').forEach(cardEl => {
+        const itemId = cardEl.getAttribute('data-item-id');
+        if (!itemId) return;
+
+        cardEl.addEventListener('focusout', async (e) => {
+            const target = e.target;
+            if (!target) return;
+            if (target.matches('input[type="text"], input[type="url"], textarea')) {
+                await triggerAutoSaveForCard(cardEl, itemId);
+            }
+        });
+
+        cardEl.addEventListener('change', async (e) => {
+            const target = e.target;
+            if (!target) return;
+            if (target.matches('select, input[type="date"]')) {
+                await triggerAutoSaveForCard(cardEl, itemId);
+            }
+        });
+    });
+}
+
+async function triggerAutoSaveForCard(cardEl, itemId) {
+    const nextSnapshot = buildInlineItemSnapshot(cardEl, itemId);
+    if (inlineLastSavedSnapshotMap[itemId] === nextSnapshot) {
+        return;
+    }
+
+    const nameVal = (cardEl.querySelector(`#inline-name-${CSS.escape(itemId)}`)?.value || '').trim();
+    if (!nameVal) {
+        showToast('アイテム名を入力してください');
+        return;
+    }
+
+    if (typeof handleSaveInlineItem === 'function') {
+        await handleSaveInlineItem(itemId);
+        inlineLastSavedSnapshotMap[itemId] = buildInlineItemSnapshot(cardEl, itemId);
+    }
+}
+
+async function handleSaveInlineItem(itemId) {
+    const nameInput = document.getElementById(`inline-name-${itemId}`);
+    const itemName = nameInput ? nameInput.value.trim() : '';
+    if (!itemName) {
+        showToast('アイテム名を入力してね');
+        return;
+    }
+
+    const originalItem = (APP_DATA.items || []).find(it => it.itemId === itemId);
+    const priority = (document.getElementById(`inline-prio-${itemId}`) || {}).value || '中';
+    const buyPlace = ((document.getElementById(`inline-place-${itemId}`) || {}).value || '').trim();
+    const dueDate = ((document.getElementById(`inline-date-${itemId}`) || {}).value || '').trim();
+    const productUrl = ((document.getElementById(`inline-url-${itemId}`) || {}).value || '').trim();
+    const memoText = ((document.getElementById(`inline-memo-${itemId}`) || {}).value || '').trim();
+
+    const newBase64 = inlinePhotoBase64Map[itemId] || '';
+    const keepImageUrl = !newBase64 && originalItem && originalItem.imageUrl ? originalItem.imageUrl : '';
+
+    try {
+        showToast('更新中…');
+        const payload = {
+            itemId,
+            memoId: currentMemoId,
+            itemName,
+            priority,
+            buyPlace,
+            dueDate,
+            productUrl,
+            imageUrl: keepImageUrl,
+            newPhotoBase64: newBase64,
+            memo: memoText,
+            ownerId: APP_OWNER_ID
+        };
+
+        const res = await apiPost('saveShoppingItem', payload);
+        delete inlinePhotoBase64Map[itemId];
+        applyAppDataResponse(res);
+        renderApp();
+        renderSearchResults();
+        showToast('保存しました');
+    } catch (err) {
+        showToast('エラー: ' + err.message);
+    }
+}
+
+function fillItemFormForEdit(itemId) {
+    const item = (APP_DATA.items || []).find(it => it.itemId === itemId);
+    if (!item) return;
+    editingItemId = item.itemId;
+    isItemFormOpen = true;
+    pendingPhotoBase64 = '';
+
+    const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v || '';
+    };
+    setVal('f-item-name', item.itemName || item.name);
+    setVal('f-priority', item.priority || '中');
+    setVal('f-buy-place', item.buyPlace);
+    setVal('f-due-date', item.dueDate);
+    setVal('f-product-url', item.productUrl);
+    setVal('f-memo', item.memo);
+
+    const wrap = document.getElementById('photo-preview-wrap');
+    const img = document.getElementById('photo-preview-img');
+    const currentImgUrl = item.imageUrl || item.photoUrl || '';
+    if (currentImgUrl && wrap && img) {
+        img.src = currentImgUrl;
+        wrap.hidden = false;
+    } else if (wrap) {
+        wrap.hidden = true;
+    }
+    renderApp();
+}
+
+async function handleSaveFolderPasscode(newCode) {
+    const activeFolder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
+    if (!activeFolder) return;
+    const code = String(newCode || '').trim();
+
+    showToast(code ? 'パスコード設定中...' : 'パスコード解除中...');
+
+    try {
+        const res = await apiPost('saveFolderPasscode', {
+            folderId: activeFolder.folderId,
+            passcode: code
+        });
+        applyAppDataResponse(res);
+        isFolderPasscodeDrawerOpen = false;
+        renderApp();
+        showToast(code ? 'パスコードを設定しました' : 'パスコードを解除しました');
+    } catch (err) {
+        showToast('エラー: ' + err.message);
+    }
+}
+
+function handleUnlockFolder() {
+    const activeFolder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
+    if (!activeFolder) return;
+    const input = document.getElementById('unlock-folder-passcode-input');
+    const entered = (input && input.value || '').trim();
+    if (entered && entered === String(activeFolder.passcode || '')) {
+        unlockedFolderIds.add(activeFolder.folderId);
+        if (input) input.value = '';
+        renderApp();
+        showToast('ロックを解除しました');
+    } else {
+        showToast('パスコードが違います');
+    }
+}
+
+function handleUnlockMemo() {
+    const activeMemo = (APP_DATA.memos || []).find(m => m.memoId === currentMemoId);
+    if (!activeMemo) return;
+    const input = document.getElementById('unlock-passcode-input');
+    const entered = (input && input.value || '').trim();
+    if (entered && entered === String(activeMemo.passcode || '')) {
+        unlockedMemoIds.add(activeMemo.memoId);
+        if (input) input.value = '';
+        renderApp();
+        showToast('ロックを解除しました');
+    } else {
+        showToast('パスコードが違います');
+    }
+}
+
+async function handleRenameFolder(folderId) {
+    try {
+        const target = (APP_DATA.folders || []).find(f => String(f.folderId) === String(folderId));
+        if (!target) {
+            showToast('対象フォルダが見つかりませんでした');
+            return;
+        }
+
+        const allRenameBtns = Array.from(document.querySelectorAll('.js-rename-folder'));
+        const clickedBtn = allRenameBtns.find(btn => {
+            const btnFolderId = btn.getAttribute('data-folder-id') || currentFolderId;
+            return String(btnFolderId) === String(target.folderId) && btn.offsetParent !== null;
+        }) || allRenameBtns.find(btn => btn.offsetParent !== null) || null;
+
+        let targetEl = null;
+        let actionContainer = null;
+
+        const parentRow = clickedBtn ? clickedBtn.closest('[data-folder-id]') : null;
+        if (parentRow) {
+            targetEl = parentRow.querySelector('.flat-row-title');
+            actionContainer = parentRow.querySelector('.flat-row-meta');
+        }
+
+        if (!targetEl && String(target.folderId) === String(currentFolderId)) {
+            targetEl = document.getElementById('current-folder-heading');
+            if (targetEl && targetEl.parentElement) {
+                actionContainer = targetEl.parentElement;
+            }
+        }
+
+        if (!targetEl) {
+            const matchedRow = document.querySelector(`[data-folder-id="${CSS.escape(String(target.folderId))}"] .flat-row-title`);
+            if (matchedRow) {
+                targetEl = matchedRow;
+                actionContainer = matchedRow.closest('[data-folder-id]')?.querySelector('.flat-row-meta') || null;
+            }
+        }
+
+        if (!targetEl) {
+            showToast('編集対象の表示要素が見つかりませんでした');
+            return;
+        }
+
+        if (targetEl.dataset.editing === 'true') return;
+        targetEl.dataset.editing = 'true';
+
+        const hiddenButtons = [];
+        if (actionContainer) {
+            actionContainer.querySelectorAll('.js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
+                hiddenButtons.push({
+                    el: btn,
+                    prevHidden: btn.hidden,
+                    prevDisplay: btn.style.display
+                });
+                btn.hidden = true;
+                btn.style.display = 'none';
+            });
+        }
+
+        const originalName = target.name || '';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = originalName;
+        input.className = 'inline-rename-input';
+        input.style.width = '160px';
+        input.style.maxWidth = '45vw';
+        input.style.padding = '3px 8px';
+        input.style.fontSize = '14px';
+        input.style.fontWeight = '700';
+        input.style.color = '#3B2C32';
+        input.style.background = '#FFFFFF';
+        input.style.border = '2px solid #D97B93';
+        input.style.borderRadius = '8px';
+        input.style.display = 'inline-block';
+
+        const actionWrap = document.createElement('span');
+        actionWrap.className = 'inline-rename-actions';
+        actionWrap.style.display = 'inline-flex';
+        actionWrap.style.alignItems = 'center';
+        actionWrap.style.gap = '4px';
+        actionWrap.style.marginLeft = '6px';
+        actionWrap.style.flexShrink = '0';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.textContent = '変更する';
+        saveBtn.className = 'btn btn-primary btn-sm';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.textContent = 'キャンセル';
+        cancelBtn.className = 'btn btn-sm inline-rename-cancel';
+
+        actionWrap.appendChild(cancelBtn);
+        actionWrap.appendChild(saveBtn);
+
+        [input, saveBtn, cancelBtn].forEach(el => {
+            el.addEventListener('click', e => e.stopPropagation());
+            el.addEventListener('mousedown', e => e.stopPropagation());
+        });
+
+        targetEl.textContent = '';
+        targetEl.appendChild(input);
+
+        if (actionContainer) {
+            actionContainer.appendChild(actionWrap);
+        } else {
+            targetEl.after(actionWrap);
+        }
+
+        const keepAliveObserver = new MutationObserver(() => {
+            if (finished) return;
+            if (!document.body.contains(input)) {
+                const latestEl = parentRow
+                    ? parentRow.querySelector('.flat-row-title')
+                    : document.getElementById('current-folder-heading');
+                if (latestEl) {
+                    targetEl = latestEl;
+                    targetEl.dataset.editing = 'true';
+                    targetEl.textContent = '';
+                    targetEl.appendChild(input);
+                    if (actionContainer && document.body.contains(actionContainer)) {
+                        actionContainer.appendChild(actionWrap);
+                    }
+                    input.focus();
+                }
+            }
+        });
+        keepAliveObserver.observe(document.body, { childList: true, subtree: true });
+
+        let finished = false;
+
+        const finishEdit = async (shouldSave) => {
+            if (finished) return;
+            finished = true;
+            keepAliveObserver.disconnect();
+            delete targetEl.dataset.editing;
+
+            actionWrap.remove();
+            hiddenButtons.forEach(({ el, prevHidden, prevDisplay }) => {
+                el.hidden = prevHidden;
+                el.style.display = prevDisplay;
+            });
+
+            const nextName = String(input.value || '').trim();
+
+            if (!shouldSave || !nextName || nextName === originalName) {
+                if (shouldSave && !nextName) {
+                    showToast('フォルダ名を入力してね');
+                }
+                targetEl.textContent = originalName;
+                return;
+            }
+
+            targetEl.textContent = nextName;
+
+            try {
+                showToast('フォルダ名を更新中…');
+                const res = await apiPost('renameFolder', {
+                    folderId: target.folderId,
+                    name: nextName
+                });
+                applyAppDataResponse(res);
+                renderApp();
+                renderSearchResults();
+                showToast('フォルダ名を変更しました');
+            } catch (err) {
+                targetEl.textContent = originalName;
+                showToast('更新エラー: ' + err.message);
+            }
+        };
+
+        saveBtn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            await finishEdit(true);
+        });
+
+        cancelBtn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            await finishEdit(false);
+        });
+
+        input.addEventListener('keydown', async e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                await finishEdit(true);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                await finishEdit(false);
+            }
+        });
+
+        setTimeout(() => {
+            if (!finished) {
+                input.focus();
+                input.select();
+            }
+        }, 50);
+    } catch (err) {
+        showToast('編集表示エラー: ' + err.message);
+    }
+}
+
+function handleRenameMemo(memoId) {
+    const memo = (APP_DATA.memos || []).find(m => m.memoId === memoId);
+    if (!memo) return;
+
+    editingMemoId = memo.memoId;
+    isDirectMemoDrawerOpen = true;
+
+    const clearIds = ['dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
+    clearIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+
+    const nameEl = document.getElementById('dm-item-name');
+    if (nameEl) {
+        nameEl.value = memo.title || '';
+    }
+
+    const prioEl = document.getElementById('dm-priority');
+    if (prioEl) prioEl.value = '中';
+
+    const previewWrap = document.getElementById('dm-photo-preview-wrap');
+    if (previewWrap) previewWrap.hidden = true;
+
+    renderApp();
+
+    if (typeof syncDirectMemoDrawerTitle === 'function') {
+        syncDirectMemoDrawerTitle();
+    }
+}
