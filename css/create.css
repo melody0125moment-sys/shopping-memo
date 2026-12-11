@@ -79,10 +79,31 @@
   margin-top: 12px;
 }
 
+/* アイテム名・場所（広）と重要度・期限（やや広めに統一）の横並び比率調整 */
+#direct-memo-drawer .form-grid,
+#item-form-drawer .form-grid {
+  grid-template-columns: minmax(0, 1fr) 156px;
+}
+
+/* 場所・期限のグリッド配置を維持 */
+#direct-memo-drawer .form-grid > .field:has(#dm-buy-place),
+#direct-memo-drawer .form-grid > .field:has(#dm-due-date),
+#item-form-drawer .form-grid > .field:has(#f-buy-place),
+#item-form-drawer .form-grid > .field:has(#f-due-date) {
+  grid-column: span 1;
+  width: 100%;
+  justify-self: stretch;
+}
+
 @media screen and (max-width: 780px) {
   .dm-photo-box--empty,
   .dm-photo-box {
     width: 128px;
     height: 128px;
+  }
+
+  #direct-memo-drawer .form-grid,
+  #item-form-drawer .form-grid {
+    grid-template-columns: minmax(0, 1fr) 140px;
   }
 }

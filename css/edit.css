@@ -137,6 +137,24 @@
   color: var(--primary-deep);
 }
 
+/* app.css より後に読み込まれても負けないように編集側フォームのグリッド比率を揃える */
+#memo-detail-panel .form-grid,
+.detail-sheet-card .form-grid,
+#item-form-drawer .form-grid {
+  grid-template-columns: minmax(0, 1fr) 156px;
+}
+
+#memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
+#memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+.detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+.detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+#item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
+#item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
+  grid-column: span 1;
+  width: 100%;
+  justify-self: stretch;
+}
+
 @media screen and (max-width: 780px) {
   .detail-sheet-photo,
   .detail-sheet-photo--empty,
@@ -151,6 +169,12 @@
   #item-form-drawer .dm-photo-box--empty,
   #item-form-drawer .dm-photo-box {
     margin: 12px auto 12px;
+  }
+
+  #memo-detail-panel .form-grid,
+  .detail-sheet-card .form-grid,
+  #item-form-drawer .form-grid {
+    grid-template-columns: minmax(0, 1fr) 140px;
   }
 
   .inline-rename-input {
