@@ -28,6 +28,8 @@ function triggerDirectMemoAutoSave_() {
     const itemName = nameEl ? nameEl.value.trim() : '';
     if (!itemName) return;
 
+    saveDirectMemoDraft_();
+
     clearTimeout(directMemoAutoSaveTimer_);
     directMemoAutoSaveTimer_ = setTimeout(async () => {
         if (isDirectMemoAutoSaving_) return;
@@ -40,7 +42,7 @@ function triggerDirectMemoAutoSave_() {
         } finally {
             isDirectMemoAutoSaving_ = false;
         }
-    }, 500);
+    }, 250);
 }
 
 // =========================================================
@@ -102,9 +104,12 @@ function bindEvents() {
 
     // 直接メモ作成・アイテム登録・画像プレビュー
     const saveDirectMemoBtn = document.getElementById('btn-save-direct-memo');
-    if (saveDirectMemoBtn) {
-        saveDirectMemoBtn.addEventListener('click', handleSaveDirectMemo);
-    }
+if (saveDirectMemoBtn) {
+    saveDirectMemoBtn.addEventListener('click', () => {
+        clearTimeout(directMemoAutoSaveTimer_);
+        handleSaveDirectMemo(false);
+    });
+}
 
     const closeDirectMemoBtn = document.getElementById('btn-close-direct-memo');
     if (closeDirectMemoBtn) {
