@@ -306,6 +306,21 @@ function renderFolderContentsView() {
             : '<i class="fa-regular fa-note-sticky"></i> メモを作成（アイテムを入力）';
     }
 
+    // 【機能】パスコードロック中（未解除）は周辺ボタンを非表示にする
+    const hiddenButtonIdsWhenLocked = [
+        'btn-toggle-folder-passcode',
+        'btn-toggle-subfolder-drawer',
+        'btn-toggle-direct-memo-drawer',
+        'btn-share-current-folder',
+        'btn-delete-current-folder'
+    ];
+    hiddenButtonIdsWhenLocked.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = Boolean(locked);
+        el.style.display = locked ? 'none' : '';
+    });
+
     if (locked) return;
 
     const listEl = document.getElementById('folder-contents-list');
