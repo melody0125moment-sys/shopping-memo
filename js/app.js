@@ -518,34 +518,35 @@ function bindEvents() {
         }
     });
 
-    // メモ一覧カードのチェックボックス変更時、紐づくアイテムの購入済み状態を保存・反映する
+    // メモ詳細カードの「購入済み」チェックボックス変更時、購入済み状態を保存・反映する
     document.addEventListener('change', async e => {
-        const chk = e.target.closest('.js-toggle-memo-check');
-        if (!chk) return;
-        const memoId = String(chk.getAttribute('data-memo-id') || '');
-        const isBought = Boolean(chk.checked);
-        const targetItems = (APP_DATA.items || []).filter(it => String(it.memoId) === memoId);
+        const boughtChk = e.target.closest('.js-toggle-bought');
+        if (!boughtChk) return;
 
-        if (!targetItems.length) {
-            showToast('このメモにはアイテムがありません');
-            chk.checked = !isBought;
-            return;
-        }
+        const itemId = String(boughtChk.getAttribute('data-item-id') || '');
+        if (!itemId) return;
+
+        const isBought = Boolean(boughtChk.checked);
+        const targetItem = (APP_DATA.items || []).find(it => String(it.itemId) === itemId);
+        const prevBought = targetItem ? Boolean(targetItem.isBought) : !isBought;
 
         try {
-            let latestRes = null;
-            for (const it of targetItems) {
-                latestRes = await apiPost('toggleItemBought', { itemId: it.itemId, isBought });
+            showToast('更新中…');
+            const res = await apiPost('toggleItemBought', { itemId, isBought });
+            if (res) {
+                applyAppDataResponse(res);
             }
-            if (latestRes) {
-                applyAppDataResponse(latestRes);
+            if (targetItem) {
+                targetItem.isBought = isBought;
             }
-            targetItems.forEach(it => {
-                it.isBought = isBought;
-            });
             renderApp();
+            renderSearchResults();
+            showToast('保存しました');
         } catch (err) {
-            chk.checked = !isBought;
+            boughtChk.checked = prevBought;
+            if (targetItem) {
+                targetItem.isBought = prevBought;
+            }
             showToast('エラー: ' + err.message);
         }
     });
