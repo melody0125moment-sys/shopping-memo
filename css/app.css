@@ -511,6 +511,18 @@
   margin-bottom: 12px;
 }
 
+/* メモカードの No Image をニュートラルなグレーに */
+.memo-card-thumb {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* チェックボックスのピンクを少し薄く */
+.memo-quick-check {
+  accent-color: rgba(217, 123, 147, 0.55);
+}
+
 @media screen and (max-width: 780px) {
   .memo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
