@@ -500,6 +500,17 @@
   gap: 8px;
 }
 
+.folder-passcode-status {
+  text-align: right;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.memo-top-actions--start {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+
 @media screen and (max-width: 780px) {
   .memo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -517,3 +528,4 @@
     height: 18px;
   }
 }
+

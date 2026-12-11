@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shopping memo</title>
-  <head>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/create.css" />
-    <link rel="stylesheet" href="css/delete.css" />
+  <link rel="stylesheet" href="css/delete.css" />
   <link rel="stylesheet" href="css/edit.css" />
   <link rel="stylesheet" href="css/share.css" />
   <link rel="stylesheet" href="css/app.css" />
@@ -31,119 +30,118 @@
 
     <!-- 通常アプリビュー -->
     <!-- 検索エリア -->
-      <!-- 検索エリア -->
-      <section class="search-stack" aria-label="検索">
-        <div class="search-row">
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
-            <input id="search-all-input" type="text" autocomplete="off" placeholder="　　フォルダ・メモ・アイテムを検索する" />
-          </div>
+    <section class="search-stack" aria-label="検索">
+      <div class="search-row">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+          <input id="search-all-input" type="text" autocomplete="off" placeholder="  フォルダ・メモ・アイテムを検索する" />
         </div>
+      </div>
 
-        <div id="search-results-card" class="panel-card search-results-card" hidden>
-          <div class="list-header-row">
-            <h2 id="search-results-title" class="list-section-title">検索結果</h2>
-            <button id="btn-clear-search" class="text-action-btn" type="button">
-              <i class="fa-solid fa-xmark"></i> クリア
-            </button>
-          </div>
-          <div id="search-results-list" class="flat-list"></div>
-        </div>
-      </section>
-
-      <!-- 階層パンくず -->
-      <nav id="breadcrumb" class="breadcrumb" aria-label="フォルダ階層"></nav>
-
-      <!-- ビュー1：フォルダ一覧画面 -->
-      <section id="folder-view" class="panel-card">
+      <div id="search-results-card" class="panel-card search-results-card" hidden>
         <div class="list-header-row">
-          <h2 class="list-section-title">フォルダ一覧</h2>
-          <button id="btn-open-folder-form" class="text-action-btn" type="button">
-            フォルダを追加する
+          <h2 id="search-results-title" class="list-section-title">検索結果</h2>
+          <button id="btn-clear-search" class="text-action-btn" type="button">
+            <i class="fa-solid fa-xmark"></i> クリア
+          </button>
+        </div>
+        <div id="search-results-list" class="flat-list"></div>
+      </div>
+    </section>
+
+    <!-- 階層パンくず -->
+    <nav id="breadcrumb" class="breadcrumb" aria-label="フォルダ階層"></nav>
+
+    <!-- ビュー1：フォルダ一覧画面 -->
+    <section id="folder-view" class="panel-card">
+      <div class="list-header-row">
+        <h2 class="list-section-title">フォルダ一覧</h2>
+        <button id="btn-open-folder-form" class="text-action-btn" type="button">
+          フォルダを追加する
+        </button>
+      </div>
+
+      <!-- 【役割】ルートフォルダ追加フォームの開閉ドロワー -->
+      <div id="root-folder-drawer" class="drawer-box" hidden>
+        <div class="inline-form">
+          <input id="root-folder-name" type="text" placeholder="フォルダ名を入力" />
+          <input id="root-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
+          <button id="btn-create-root-folder" class="btn btn-primary" type="button">
+            <i class="fa-solid fa-plus"></i> 追加
+          </button>
+        </div>
+      </div>
+
+      <!-- 【役割】ルートフォルダ一覧の表示エリア -->
+      <div id="folder-list" class="flat-list"></div>
+    </section>
+
+    <!-- ビュー2：選択中フォルダの中身画面 -->
+    <section id="folder-contents-view" class="panel-card" hidden>
+      <div class="view-nav-bar">
+        <button id="btn-back-to-folders" class="text-action-btn" type="button">
+          <i class="fa-solid fa-chevron-left"></i> 戻る
+        </button>
+        <h2 id="current-folder-heading" class="view-heading"></h2>
+        <div class="memo-top-actions">
+          <!-- 【機能】メモ詳細画面の上部に配置するフォルダ共有ボタン -->
+          <button id="btn-share-current-folder" class="btn btn-sm" type="button">
+            <i class="fa-solid fa-share-nodes"></i> 共有
+          </button>
+          <button id="btn-toggle-folder-passcode" class="btn btn-sm" type="button">
+            <i class="fa-solid fa-lock"></i> パスコードを設定する
+          </button>
+          <!-- 【機能】メモ詳細画面の上部に配置するフォルダ削除ボタン -->
+          <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- フォルダのパスコード設定ドロワー -->
+      <div id="folder-passcode-drawer" class="drawer-box" hidden>
+        <div class="share-box-label">フォルダのパスコード設定</div>
+        <div class="inline-form">
+          <input id="f-folder-passcode-input" type="password" inputmode="numeric" placeholder="例：1234" />
+          <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
+          <!-- <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button> -->
+        </div>
+        <div id="folder-passcode-status" class="folder-passcode-status" hidden></div>
+      </div>
+
+      <div id="folder-locked-box" class="drawer-box" hidden>
+        <div class="share-box-label">
+          <i class="fa-solid fa-lock"></i> このフォルダはパスコードで保護されています
+        </div>
+        <div class="inline-form">
+          <input id="unlock-folder-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
+          <button id="btn-unlock-folder" class="btn btn-primary btn-sm" type="button">解除</button>
+        </div>
+      </div>
+
+      <!-- フォルダロック解除後に表示する中身 -->
+      <div id="folder-unlocked-content">
+        <div class="memo-top-actions memo-top-actions--start">
+          <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
+            <i class="fa-solid fa-folder-plus"></i> フォルダ作成
+          </button>
+          <!-- 【役割】直接メモ作成ドロワーを開く「新規メモを登録する」ボタン -->
+          <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
+            <i class="fa-solid fa-plus"></i> 新規メモを登録する
           </button>
         </div>
 
-        <!-- 【役割】ルートフォルダ追加フォームの開閉ドロワー -->
-        <div id="root-folder-drawer" class="drawer-box" hidden>
-          <div class="inline-form">
-            <input id="root-folder-name" type="text" placeholder="フォルダ名を入力" />
-            <input id="root-folder-passcode" type="password" inputmode="numeric" placeholder="パスコード（任意）" />
-            <button id="btn-create-root-folder" class="btn btn-primary" type="button">
-              <i class="fa-solid fa-plus"></i> 追加
-            </button>
-          </div>
-        </div>
-
-        <!-- 【役割】ルートフォルダ一覧の表示エリア -->
-        <div id="folder-list" class="flat-list"></div>
-      </section>
-
-      <!-- ビュー2：選択中フォルダの中身画面 -->
-      <section id="folder-contents-view" class="panel-card" hidden>
-        <div class="view-nav-bar">
-          <button id="btn-back-to-folders" class="text-action-btn" type="button">
-            <i class="fa-solid fa-chevron-left"></i> 戻る
-          </button>
-          <h2 id="current-folder-heading" class="view-heading"></h2>
-          <div class="memo-top-actions">
-            <!-- 【機能】メモ詳細画面の上部に配置するフォルダ共有ボタン -->
-            <button id="btn-share-current-folder" class="btn btn-sm" type="button">
-              <i class="fa-solid fa-share-nodes"></i> 共有
-            </button>
-            <button id="btn-toggle-folder-passcode" class="btn btn-sm" type="button">
-              <i class="fa-solid fa-lock"></i> パスコードを設定する
-            </button>
-            <!-- 【機能】メモ詳細画面の上部に配置するフォルダ削除ボタン -->
-            <button id="btn-delete-current-folder" class="btn btn-sm js-delete-folder" type="button" title="このフォルダを削除">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- フォルダのパスコード設定ドロワー -->
-        <div id="folder-passcode-drawer" class="drawer-box" hidden>
-          <div class="share-box-label">フォルダのパスコード設定</div>
-          <div class="inline-form">
-            <input id="f-folder-passcode-input" type="password" inputmode="numeric" placeholder="例：1234" />
-            <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
-            <!-- <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button> -->
-          </div>
-          <div id="folder-passcode-status" style="text-align:right; font-size:12px; margin-top:6px;" hidden></div>
-        </div>
-
-        <div id="folder-locked-box" class="drawer-box" hidden>
+        <div id="folder-share-box" class="share-box" hidden>
           <div class="share-box-label">
-            <i class="fa-solid fa-lock"></i> このフォルダはパスコードで保護されています
+            <i class="fa-solid fa-link"></i> このフォルダ専用の共有リンク
           </div>
-          <div class="inline-form">
-            <input id="unlock-folder-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
-            <button id="btn-unlock-folder" class="btn btn-primary btn-sm" type="button">解除</button>
+          <div class="share-copy-row">
+            <input id="folder-share-url-input" type="text" readonly />
+            <button id="btn-copy-folder-share" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-regular fa-copy"></i> コピー
+            </button>
           </div>
         </div>
-
-        <!-- フォルダロック解除後に表示する中身 -->
-        <div id="folder-unlocked-content">
-          <div class="memo-top-actions" style="justify-content: flex-start; margin-bottom: 12px;">
-            <button id="btn-toggle-subfolder-drawer" class="btn btn-sm" type="button">
-              <i class="fa-solid fa-folder-plus"></i> フォルダ作成
-            </button>
-            <!-- 【役割】直接メモ作成ドロワーを開く「新規メモを登録する」ボタン -->
-            <button id="btn-toggle-direct-memo-drawer" class="btn btn-sm btn-primary" type="button">
-              <i class="fa-solid fa-plus"></i> 新規メモを登録する
-            </button>
-          </div>
-
-          <div id="folder-share-box" class="share-box" hidden>
-            <div class="share-box-label">
-              <i class="fa-solid fa-link"></i> このフォルダ専用の共有リンク
-            </div>
-            <div class="share-copy-row">
-              <input id="folder-share-url-input" type="text" readonly />
-              <button id="btn-copy-folder-share" class="btn btn-sm btn-primary" type="button">
-                <i class="fa-regular fa-copy"></i> コピー
-              </button>
-            </div>
-          </div>
 
         <!-- 【役割】サブフォルダ作成フォームの開閉ドロワー -->
         <div id="subfolder-drawer" class="drawer-box" hidden>
@@ -157,8 +155,7 @@
 
         <!-- メモ作成（＝いきなりアイテム登録）／メモ編集の開閉枠 -->
         <div id="direct-memo-drawer" class="drawer-box" hidden>
-
-            <div class="form-grid">
+          <div class="form-grid">
             <!-- 新規・編集メモフォーム：写真エリア（未選択時は No Image、選択時は写真プレビュー） -->
             <div class="field field-full field-photo-top detail-sheet-photo-wrap">
               <div id="dm-photo-empty" class="dm-photo-box">No Image</div>
@@ -200,131 +197,129 @@
               <textarea id="dm-memo" rows="2"></textarea>
             </div>
           </div>
-
         </div>
 
         <div id="folder-contents-list" class="flat-list"></div>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- ビュー3：メモ詳細＆アイテム一覧画面 -->
-      <section id="memo-detail-panel" class="panel-card" hidden>
-        <div class="view-nav-bar">
-          <button id="btn-back-to-contents" class="text-action-btn" type="button">
-            <i class="fa-solid fa-chevron-left"></i> 戻る
+    <!-- ビュー3：メモ詳細＆アイテム一覧画面 -->
+    <section id="memo-detail-panel" class="panel-card" hidden>
+      <div class="view-nav-bar">
+        <button id="btn-back-to-contents" class="text-action-btn" type="button">
+          <i class="fa-solid fa-chevron-left"></i> 戻る
+        </button>
+        <h2 id="active-memo-title" class="view-heading"></h2>
+        <div class="memo-top-actions"></div>
+      </div>
+
+      <!-- パスコード設定・解除ドロワー -->
+      <div id="passcode-drawer" class="drawer-box" hidden>
+        <div class="share-box-label">
+          <i class="fa-solid fa-key"></i> このメモのパスコードロック設定
+        </div>
+        <div class="inline-form">
+          <input id="f-passcode-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="パスコード（例：1234）" />
+          <button id="btn-save-passcode" class="btn btn-sm btn-primary" type="button">
+            <i class="fa-solid fa-check"></i> 設定
           </button>
-          <h2 id="active-memo-title" class="view-heading"></h2>
-          <div class="memo-top-actions"></div>
+          <button id="btn-clear-passcode" class="btn btn-sm" type="button">
+            解除
+          </button>
         </div>
+      </div>
 
-        <!-- パスコード設定・解除ドロワー -->
-        <div id="passcode-drawer" class="drawer-box" hidden>
+      <!-- パスコードロック中オーバーレイ表示 -->
+      <div id="memo-locked-box" class="lock-box" hidden>
+        <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
+        <div class="lock-title">このメモはパスコードでロックされています</div>
+        <p class="empty">パスコードを入力すると中身を表示できます。</p>
+        <div class="lock-input-row">
+          <input id="unlock-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
+          <button id="btn-unlock-memo" class="btn btn-primary" type="button">
+            <i class="fa-solid fa-unlock"></i> ロック解除
+          </button>
+        </div>
+      </div>
+
+      <div id="memo-unlocked-content">
+        <div id="share-box" class="share-box" hidden>
           <div class="share-box-label">
-            <i class="fa-solid fa-key"></i> このメモのパスコードロック設定
+            <i class="fa-solid fa-link"></i> このメモ専用の共有リンク（他のメモは表示されません）
           </div>
-          <div class="inline-form">
-            <input id="f-passcode-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="パスコード（例：1234）" />
-            <button id="btn-save-passcode" class="btn btn-sm btn-primary" type="button">
-              <i class="fa-solid fa-check"></i> 設定
-            </button>
-            <button id="btn-clear-passcode" class="btn btn-sm" type="button">
-              解除
+          <div class="share-copy-row">
+            <input id="share-url-input" type="text" readonly />
+            <button id="btn-copy-share" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-regular fa-copy"></i> コピー
             </button>
           </div>
         </div>
 
-        <!-- パスコードロック中オーバーレイ表示 -->
-        <div id="memo-locked-box" class="lock-box" hidden>
-          <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
-          <div class="lock-title">このメモはパスコードでロックされています</div>
-          <p class="empty">パスコードを入力すると中身を表示できます。</p>
-          <div class="lock-input-row">
-            <input id="unlock-passcode-input" type="password" inputmode="numeric" placeholder="パスコードを入力" />
-            <button id="btn-unlock-memo" class="btn btn-primary" type="button">
-              <i class="fa-solid fa-unlock"></i> ロック解除
+        <div id="item-list" class="list-stack item-list"></div>
+
+        <div id="item-form-drawer" class="form-drawer" hidden>
+          <hr class="divider" />
+
+          <div class="card-title">
+            <span id="item-form-title">新しいアイテムを追加</span>
+            <button id="btn-close-form" class="btn btn-sm" type="button">
+              <i class="fa-solid fa-xmark"></i> 閉じる
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <!-- 【機能】アイテム新規／編集フォームの最上部中央に配置する写真フィールド -->
+            <div class="field field-full field-photo-top">
+              <label for="f-photo-file">写真</label>
+              <input id="f-photo-file" type="file" accept="image/*" />
+              <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+                <img id="photo-preview-img" class="photo-preview-img" alt="選択中の写真プレビュー" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-item-name">アイテム名 *</label>
+              <input id="f-item-name" type="text" />
+            </div>
+            <div class="field">
+              <label for="f-priority">重要度</label>
+              <select id="f-priority">
+                <option value="高">高</option>
+                <option value="中" selected>中</option>
+                <option value="低">低</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-buy-place">場所</label>
+              <input id="f-buy-place" type="text" />
+            </div>
+            <div class="field">
+              <label for="f-due-date">期限</label>
+              <input id="f-due-date" type="date" />
+            </div>
+            <div class="field field-full">
+              <label for="f-product-url">商品URL</label>
+              <input id="f-product-url" type="url" placeholder="https://..." />
+            </div>
+            <div class="field field-full">
+              <label for="f-memo">メモ</label>
+              <textarea id="f-memo" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="btn-save-item" class="btn btn-primary" type="button">
+              <i class="fa-solid fa-check"></i> アイテムを登録する
             </button>
           </div>
         </div>
-
-        <div id="memo-unlocked-content">
-          <div id="share-box" class="share-box" hidden>
-            <div class="share-box-label">
-              <i class="fa-solid fa-link"></i> このメモ専用の共有リンク（他のメモは表示されません）
-            </div>
-            <div class="share-copy-row">
-              <input id="share-url-input" type="text" readonly />
-              <button id="btn-copy-share" class="btn btn-sm btn-primary" type="button">
-                <i class="fa-regular fa-copy"></i> コピー
-              </button>
-            </div>
-          </div>
-
-          <div id="item-list" class="list-stack item-list"></div>
-
-          <div id="item-form-drawer" class="form-drawer" hidden>
-            <hr class="divider" />
-
-            <div class="card-title">
-              <span id="item-form-title">新しいアイテムを追加</span>
-              <button id="btn-close-form" class="btn btn-sm" type="button">
-                <i class="fa-solid fa-xmark"></i> 閉じる
-              </button>
-            </div>
-
-            <div class="form-grid">
-              <!-- 【機能】アイテム新規／編集フォームの最上部中央に配置する写真フィールド -->
-              <div class="field field-full field-photo-top">
-                <label for="f-photo-file">写真</label>
-                <input id="f-photo-file" type="file" accept="image/*" />
-                <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
-                  <img id="photo-preview-img" class="photo-preview-img" alt="選択中の写真プレビュー" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="f-item-name">アイテム名 *</label>
-                <input id="f-item-name" type="text" />
-              </div>
-              <div class="field">
-                <label for="f-priority">重要度</label>
-                <select id="f-priority">
-                  <option value="高">高</option>
-                  <option value="中" selected>中</option>
-                  <option value="低">低</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-buy-place">場所</label>
-                <input id="f-buy-place" type="text"/>
-              </div>
-              <div class="field">
-                <label for="f-due-date">期限</label>
-                <input id="f-due-date" type="date" />
-              </div>
-              <div class="field field-full">
-                <label for="f-product-url">商品URL</label>
-                <input id="f-product-url" type="url" placeholder="https://..." />
-              </div>
-              <div class="field field-full">
-                <label for="f-memo">メモ</label>
-                <textarea id="f-memo" rows="2"></textarea>
-              </div>
-            </div>
-
-            <div class="form-actions">
-              <button id="btn-save-item" class="btn btn-primary" type="button">
-                <i class="fa-solid fa-check"></i> アイテムを登録する
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- 【役割】削除確認用のカスタムモーダル -->
+  <!-- 【役割】削除確認用のカスタムモーダル -->
   <div id="confirm-delete-modal" class="confirm-modal-backdrop" hidden>
     <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
       <h3 id="confirm-delete-title" class="confirm-modal-title">削除の確認</h3>
@@ -335,7 +330,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- 【役割】フォルダ共有リンク表示・コピー用モーダル -->
   <div id="folder-share-modal" class="confirm-modal-backdrop" hidden>
     <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="folder-share-modal-title">
