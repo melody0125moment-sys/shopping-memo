@@ -553,7 +553,7 @@ async function handleRenameFolder(folderId) {
             input.style.setProperty('max-width', '420px', 'important');
         }
         input.style.padding = '5px 10px';
-        input.style.fontSize = '14px';
+        input.style.fontSize = '16px';
         input.style.fontWeight = '700';
         input.style.color = '#3B2C32';
         input.style.background = '#FFFFFF';
