@@ -614,6 +614,57 @@ textarea:focus {
   margin-bottom: 12px;
 }
 
+.folder-header-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* フォルダ中身画面の上部バー：1段目にタイトル中央、2段目（線の上）にボタン群を右寄せ */
+#folder-contents-view .view-nav-bar.folder-nav-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+#folder-contents-view .folder-nav-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#folder-contents-view .folder-nav-left,
+#folder-contents-view .folder-nav-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#folder-contents-view .folder-nav-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#folder-contents-view .folder-nav-title {
+  flex: 0 1 auto;
+  text-align: center;
+  margin: 0;
+}
+
+#folder-contents-view .folder-nav-bottom-row,
+#folder-contents-view .folder-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0;
+}
 @media screen and (max-width: 780px) {
   .container {
     padding: 16px 12px 24px;
