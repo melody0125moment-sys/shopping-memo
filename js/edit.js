@@ -495,19 +495,23 @@ async function handleRenameFolder(folderId) {
             });
         }
 
+        const isMobile = typeof isMobileRenameViewport_ === 'function'
+            ? isMobileRenameViewport_()
+            : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 780px)').matches);
+
         const originalName = target.name || '';
         const input = document.createElement('input');
         input.type = 'text';
         input.value = originalName;
         input.className = 'inline-rename-input';
-        input.style.width = '160px';
-        input.style.maxWidth = '45vw';
-        input.style.padding = '3px 8px';
+        input.style.width = isMobile ? '160px' : '240px';
+        input.style.maxWidth = isMobile ? '45vw' : '320px';
+        input.style.padding = isMobile ? '3px 8px' : '5px 10px';
         input.style.fontSize = '14px';
         input.style.fontWeight = '700';
         input.style.color = '#3B2C32';
         input.style.background = '#FFFFFF';
-        input.style.border = '2px solid #D97B93';
+        input.style.border = isMobile ? '2px solid #D97B93' : '1px solid rgba(158, 71, 96, 0.35)';
         input.style.borderRadius = '8px';
         input.style.display = 'inline-block';
 
@@ -709,4 +713,12 @@ document.addEventListener('focusin', (e) => {
     const target = e.target;
     if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
     syncMobileRenameScroll_(target);
+});
+
+document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#btn-rename-current-folder') : null;
+    if (!btn) return;
+    if (typeof currentFolderId !== 'undefined' && currentFolderId && typeof handleRenameFolder === 'function') {
+        handleRenameFolder(currentFolderId);
+    }
 });
