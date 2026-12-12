@@ -673,3 +673,40 @@ function handleRenameMemo(memoId) {
         syncDirectMemoDrawerTitle();
     }
 }
+// =========================================================
+// 【役割】スマホ幅（max-width: 780px）でのリネーム入力欄の横スクロール追従
+// 【仕様】入力が増えたときやフォーカス時に、入力欄内の横スクロールを末尾へ合わせ、
+//         右側の操作ボタンが見切れないよう入力欄の幅をコンパクトに保つ
+// =========================================================
+function isMobileRenameViewport_() {
+    return typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(max-width: 780px)').matches;
+}
+
+function syncMobileRenameScroll_(inputEl) {
+    if (!inputEl || !isMobileRenameViewport_()) return;
+
+    // 右側の「キャンセル」「変更する」ボタンが見える幅を確保し、長い文字は入力欄内を横スクロールさせる
+    inputEl.style.flex = '0 1 auto';
+    inputEl.style.width = '100px';
+    inputEl.style.minWidth = '80px';
+    inputEl.style.maxWidth = '28vw';
+    inputEl.style.overflowX = 'auto';
+
+    requestAnimationFrame(() => {
+        inputEl.scrollLeft = inputEl.scrollWidth;
+    });
+}
+
+document.addEventListener('input', (e) => {
+    const target = e.target;
+    if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
+    syncMobileRenameScroll_(target);
+});
+
+document.addEventListener('focusin', (e) => {
+    const target = e.target;
+    if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
+    syncMobileRenameScroll_(target);
+});
