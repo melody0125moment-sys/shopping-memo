@@ -488,23 +488,26 @@ function renderSearchResults() {
     listEl.innerHTML = rows.length ? rows.join('') : `<div class="empty">${formatMobileSentenceBreaksHtml_('一致する項目が見つかりませんでした。')}</div>`;
 }
 
-// 【機能】検索欄に文字が入っているときは虫眼鏡アイコンを隠し、空のときは表示する
+// 【機能】検索欄に文字が入っているときは虫眼鏡アイコンを隠し、空のときは戻す
 function syncSearchIconVisibility_() {
   const input = document.getElementById('search-all-input');
   const icon = document.querySelector('.search-box .search-icon');
   if (!input || !icon) return;
-  icon.style.display = input.value.trim().length > 0 ? 'none' : '';
+  const hasValue = String(input.value || '').trim().length > 0;
+  icon.style.display = hasValue ? 'none' : '';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('search-all-input');
   if (input) {
-    input.addEventListener('input', syncSearchIconVisibility_);
+    ['input', 'change', 'keyup', 'blur'].forEach(evName => {
+      input.addEventListener(evName, syncSearchIconVisibility_);
+    });
   }
   const clearBtn = document.getElementById('btn-clear-search');
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
-      requestAnimationFrame(syncSearchIconVisibility_);
+      setTimeout(syncSearchIconVisibility_, 0);
     });
   }
   syncSearchIconVisibility_();
