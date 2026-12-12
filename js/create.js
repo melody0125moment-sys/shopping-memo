@@ -52,7 +52,11 @@ function resetItemFormState() {
     if (wrap) wrap.hidden = true;
 }
 
+let isCreatingFolder_ = false;
+
 async function createFolderWithName(name, parentId, passcode) {
+    if (isCreatingFolder_) return false;
+
     const trimmed = String(name || '').trim();
     if (!trimmed) {
         showToast('フォルダ名を入力してね');
@@ -63,6 +67,7 @@ async function createFolderWithName(name, parentId, passcode) {
         return false;
     }
 
+    isCreatingFolder_ = true;
     try {
         showToast('フォルダ作成中…');
         const res = await apiPost('createFolder', {
@@ -79,6 +84,8 @@ async function createFolderWithName(name, parentId, passcode) {
     } catch (err) {
         showToast('エラー: ' + err.message);
         return false;
+    } finally {
+        isCreatingFolder_ = false;
     }
 }
 
