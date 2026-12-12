@@ -83,6 +83,11 @@ function renderMemoCardsHtml_(childMemos) {
             ? `<span class="memo-card-due">期限: ${escapeHtml(formattedDueDate)}</span>`
             : '';
 
+        // 【機能】重要度と期限を同一のメタ行にまとめ、スマホでも重要度の右に期限が並ぶようにする
+        const metaRowHtml = (priorityBadgeHtml || dueDateHtml)
+            ? `<div class="memo-card-meta-row">${priorityBadgeHtml}${dueDateHtml}</div>`
+            : '';
+
         // 【機能】先頭アイテム名があればそれをカード名に使い、なければメモタイトルを使う
         const firstItem = memoItems[0] || null;
         const firstItemName = firstItem ? (firstItem.itemName || firstItem.name || '') : '';
@@ -102,7 +107,7 @@ function renderMemoCardsHtml_(childMemos) {
 
         const thumbHtml = photoSrc
             ? `<img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(cardTitle)}" />`
-            : `<span>No Image</span>`;
+            : `<span class="memo-no-image-text">No Image</span>`;
 
         return `
             <div class="memo-card ${isMemoChecked ? 'is-checked' : ''}" data-memo-id="${escapeHtml(memo.memoId)}">
@@ -121,8 +126,7 @@ function renderMemoCardsHtml_(childMemos) {
                     </label>
                     <span class="memo-card-title-text">${escapeHtml(cardTitle)}</span>
                 </div>
-                ${priorityBadgeHtml ? `<div class="memo-card-meta-row">${priorityBadgeHtml}</div>` : ''}
-                ${dueDateHtml ? `<div class="memo-card-meta-row">${dueDateHtml}</div>` : ''}
+                ${metaRowHtml}
                 <div class="memo-card-footer">
                     <div class="memo-card-actions">
                         <button class="row-delete-btn js-delete-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="削除">

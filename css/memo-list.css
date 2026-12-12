@@ -1,7 +1,12 @@
 /* =========================================================
    【役割】メモ一覧（グリッド・カード・重要度・期限・並び順）
+   【仕様】
+     - PC・通常幅では5列グリッドでカード表示する
+     - スマホ幅（max-width: 780px）ではフォルダ行に近い縦積みリストとし、
+       各カードを「左：画像 / 中央：チェック＋タイトル＆重要度＋期限 / 右：ゴミ箱」に配置する
    ========================================================= */
 
+/* メモ一覧のグリッド配置（PCは5列） */
 .memo-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -9,6 +14,7 @@
   margin-top: 8px;
 }
 
+/* メモカード全体の基本スタイル */
 .memo-card {
   display: flex;
   flex-direction: column;
@@ -22,10 +28,12 @@
   transition: background 0.12s ease;
 }
 
+/* カードホバー時の背景色変化 */
 .memo-card:hover {
   background: #FFF6F9;
 }
 
+/* メモカードの画像サムネイル枠 */
 .memo-card-thumb {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -41,6 +49,7 @@
   font-weight: 700;
 }
 
+/* サムネイル画像のフィット表示 */
 .memo-card-thumb img {
   width: 100%;
   height: 100%;
@@ -49,6 +58,7 @@
   display: block;
 }
 
+/* カードタイトル領域 */
 .memo-card-title {
   font-size: 12px;
   font-weight: 700;
@@ -58,6 +68,7 @@
   white-space: nowrap;
 }
 
+/* カード下部フッター（操作ボタン領域） */
 .memo-card-footer {
   display: flex;
   align-items: center;
@@ -67,17 +78,20 @@
   padding-top: 2px;
 }
 
+/* アイテム件数などの補足テキスト */
 .memo-card-count {
   font-size: 11px;
   color: var(--muted);
 }
 
+/* カード内アクションボタン群 */
 .memo-card-actions {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 
+/* 重要度・期限をまとめるメタ行 */
 .memo-card-meta-row {
   display: flex;
   align-items: center;
@@ -85,6 +99,7 @@
   gap: 4px;
 }
 
+/* 重要度バッジの基本スタイル */
 .memo-card-priority {
   display: inline-block;
   font-size: 11px;
@@ -96,21 +111,25 @@
   color: #9E4760;
 }
 
+/* 重要度：高 */
 .memo-card-priority.is-high {
   background: rgba(217, 79, 106, 0.78);
   color: #FFFFFF;
 }
 
+/* 重要度：中 */
 .memo-card-priority.is-mid {
   background: rgba(214, 152, 36, 0.82);
   color: #FFFFFF;
 }
 
+/* 重要度：低 */
 .memo-card-priority.is-low {
   background: rgba(46, 138, 102, 0.78);
   color: #FFFFFF;
 }
 
+/* 期限テキスト表示 */
 .memo-card-due {
   display: inline-block;
   font-size: 11px;
@@ -120,12 +139,14 @@
   padding-left: 2px;
 }
 
+/* チェックボックスとタイトルを並べる行 */
 .memo-card-title-row {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
+/* クイックチェックのタップ判定領域 */
 .memo-check-hitarea {
   display: inline-flex;
   align-items: center;
@@ -137,6 +158,7 @@
   flex-shrink: 0;
 }
 
+/* クイックチェックボックス本体 */
 .memo-quick-check {
   width: 16px;
   height: 16px;
@@ -145,12 +167,14 @@
   accent-color: rgba(217, 123, 147, 0.55);
 }
 
+/* アイテムタイトル文字 */
 .memo-card-title-text {
   font-weight: 700;
-  font-size: 13px;
+  font-size: 11.5px;
   min-width: 0;
 }
 
+/* カード末尾要素の右寄せ配置（PC・通常幅向け） */
 #folder-contents-view .memo-card > div:last-child,
 .memo-grid .memo-card > div:last-child,
 [data-memo-id] > div:last-child {
@@ -160,6 +184,7 @@
   gap: 8px;
 }
 
+/* メモセクション見出しと並び順セレクトの横並び行 */
 .memo-section-header {
   display: flex;
   align-items: center;
@@ -169,18 +194,21 @@
   padding-left: 2px;
 }
 
+/* 並び順ラベル＋セレクトの枠 */
 .memo-sort-wrap {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
+/* 並び順ラベル文字 */
 .memo-sort-label {
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
 }
 
+/* 並び順ドロップダウン */
 .memo-sort-select {
   width: auto;
   padding: 4px 8px;
@@ -193,29 +221,106 @@
   cursor: pointer;
 }
 
+/* =========================================================
+   【役割】スマホ幅（max-width: 780px）のメモ一覧レイアウト
+   【配置】左：画像 / 中央：チェック＋名前＆重要度＋期限 / 右：ゴミ箱
+   ========================================================= */
 @media screen and (max-width: 780px) {
+  /* 縦に1つずつ並ぶリスト表示に変更 */
   .memo-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 8px;
   }
 
-  .memo-card-title-text {
-    font-size: 13px;
+  /* カード内を「画像 / 中央情報 / ゴミ箱」の3エリアグリッドにする */
+  .memo-card {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb info trash"
+      "thumb meta trash";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 8px 10px;
   }
 
-  .memo-card-priority,
-  .memo-card-due {
-    font-size: 11px;
+  /* 左：画像サムネイル枠（画像・枠サイズはそのまま） */
+  .memo-card-thumb {
+    grid-area: thumb;
+    width: 56px;
+    height: 56px;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* スマホのときだけ「No Image」の文字サイズを小さくする */
+  .memo-card-thumb .memo-no-image-text,
+  .memo-card-thumb > span {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  /* 中央上段：チェック＋アイテム名 */
+  .memo-card-title-row {
+    grid-area: info;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
   }
 
   .memo-check-hitarea {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 28px;
+    min-height: 28px;
     margin-left: -6px;
   }
 
   .memo-quick-check {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .memo-card-title-text {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 中央下段：重要度バッジの右隣に期限を横並びで配置 */
+  #folder-contents-view .memo-card > .memo-card-meta-row,
+  .memo-grid .memo-card > .memo-card-meta-row,
+  .memo-card-meta-row {
+    grid-area: meta;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-left: 2px;
+    min-width: 0;
+  }
+
+  .memo-card-priority {
+    font-size: 10.5px;
+    padding: 2px 6px;
+  }
+
+  .memo-card-due {
+    font-size: 10.5px;
+    padding-left: 0;
+  }
+
+  /* 一番右：ゴミ箱ボタン */
+  #folder-contents-view .memo-card > div:last-child:not(.memo-card-meta-row),
+  .memo-grid .memo-card > div:last-child:not(.memo-card-meta-row),
+  .memo-card-footer {
+    grid-area: trash;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
+    padding-top: 0;
+    align-self: center;
   }
 }
