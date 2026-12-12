@@ -798,7 +798,7 @@ textarea:focus {
     padding: 18px 16px;
   }
 
- /* 【役割】スマホ幅でパンくずボタンの縦幅・余白・アイコン間隔を広めに確保 */
+  /* 【役割】スマホ幅でパンくずボタンの縦幅・余白・アイコン間隔を広めに確保 */
   .crumb-btn {
     padding: 9px 15px;
     min-height: 38px;
@@ -901,5 +901,51 @@ textarea:focus {
     font-size: 16px !important;
     font-size: max(16px, 1rem) !important;
     touch-action: manipulation;
+  }
+}
+/* =========================================================
+   【役割】スマホ幅（max-width: 780px）でフォルダ中身画面の操作ボタン群を1列・中央揃えにし、
+           フォルダ名とボタン行との縦間隔を広げる
+   【対象】#folder-contents-view 内の .folder-nav-stack・操作ボタン群・ペン・ゴミ箱ボタン
+   ========================================================= */
+@media screen and (max-width: 780px) {
+  /* フォルダ名（1段目）とボタン行（2段目）の縦のすき間を広げる */
+  #folder-contents-view .view-nav-bar.folder-nav-stack {
+    row-gap: 18px;
+  }
+
+  #folder-contents-view .memo-top-actions--start .btn.btn-sm {
+    min-height: 40px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+
+  #folder-contents-view .folder-nav-bottom-row {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  #folder-contents-view .folder-nav-bottom-row .btn.btn-sm {
+    min-height: 40px;
+    padding: 8px 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  #folder-contents-view #btn-rename-current-folder,
+  #folder-contents-view #btn-delete-current-folder {
+    min-width: 38px;
+    min-height: 40px;
+    padding: 8px 9px;
+    font-size: 15px;
+  }
+
+  #folder-contents-view #btn-rename-current-folder i,
+  #folder-contents-view #btn-delete-current-folder i {
+    font-size: 15px;
   }
 }

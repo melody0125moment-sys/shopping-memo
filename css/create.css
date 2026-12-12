@@ -106,4 +106,45 @@
   #item-form-drawer .form-grid {
     grid-template-columns: minmax(0, 1fr) 140px;
   }
+
+  /* =========================================================
+     【役割】スマホ幅（max-width: 780px）でフォルダ／サブフォルダ作成フォームを2段配置にし、
+             1段目入力欄と2段目パスコード欄の横幅を揃える
+     【対象】#root-folder-drawer と #subfolder-drawer 内の .inline-form
+     ========================================================= */
+  #root-folder-drawer .inline-form,
+  #subfolder-drawer .inline-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 1段目：フォルダ名／サブフォルダ名入力欄を2段目パスコードと同じ1列目に揃える */
+  #root-folder-drawer #root-folder-name,
+  #subfolder-drawer #subfolder-name {
+    grid-column: 1 / 2;
+    flex: initial;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* 2段目左：パスコード（任意）入力欄の幅制限を解除して1段目と揃える */
+  #root-folder-drawer #root-folder-passcode,
+  #subfolder-drawer #subfolder-passcode {
+    grid-column: 1 / 2;
+    flex: initial;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* 2段目右：追加／作成ボタンを右側に配置 */
+  #root-folder-drawer #btn-create-root-folder,
+  #subfolder-drawer #btn-create-subfolder {
+    grid-column: 2 / 3;
+    justify-self: end;
+    flex-shrink: 0;
+  }
 }

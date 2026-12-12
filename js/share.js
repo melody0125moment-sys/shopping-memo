@@ -532,11 +532,28 @@ async function openFolderShareBox_(shareUrl) {
     await copyShareText_(shareUrl, input);
 }
 
+function syncFolderShareButtonLabel_() {
+    const toggleShareBtn = document.getElementById('btn-share-current-folder');
+    const folderShareBox = document.getElementById('folder-share-box');
+    if (!toggleShareBtn) return;
+
+    const isOpen = Boolean(
+        folderShareBox &&
+        !folderShareBox.hidden &&
+        folderShareBox.style.display !== 'none'
+    );
+
+    toggleShareBtn.innerHTML = isOpen
+        ? '<i class="fa-solid fa-xmark"></i> 閉じる'
+        : '<i class="fa-solid fa-share-nodes"></i> 共有';
+}
+
 function closeFolderShareBox_() {
     const box = document.getElementById('folder-share-box');
     if (box) {
         box.hidden = true;
     }
+    syncFolderShareButtonLabel_();
 }
 
 // 【機能】フォルダ単位の共有状態を切り替え、一覧からはモーダル・中身画面からはボックスの開閉を行う

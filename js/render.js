@@ -254,10 +254,14 @@ function renderFolderContentsView() {
             : '<i class="fa-solid fa-plus"></i> 新規メモを登録する';
     }
 
-    // 【機能】共有ボックスが開いている間だけ「閉じる」表示に切り替える
+    // 【機能】共有ボックスが開いている間だけ「閉じる」表示に切り替え、閉じられたら「共有」に戻す
     const toggleShareBtn = document.getElementById('btn-share-current-folder');
     const folderShareBox = document.getElementById('folder-share-box');
-    const isFolderShareBoxOpen = Boolean(folderShareBox && !folderShareBox.hidden);
+    const isFolderShareBoxOpen = Boolean(
+        folderShareBox &&
+        !folderShareBox.hidden &&
+        folderShareBox.style.display !== 'none'
+    );
     if (toggleShareBtn && !locked) {
         toggleShareBtn.innerHTML = isFolderShareBoxOpen
             ? '<i class="fa-solid fa-xmark"></i> 閉じる'

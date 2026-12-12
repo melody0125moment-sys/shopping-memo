@@ -16,7 +16,15 @@
 .share-copy-row {
   display: flex;
   gap: 8px;
-  align-items: center;
+  align-items: stretch;
+}
+
+.share-copy-row input,
+.share-copy-row button,
+.share-copy-row .btn {
+  min-height: 40px;
+  padding-top: 9px;
+  padding-bottom: 9px;
 }
 
 .shared-note {
