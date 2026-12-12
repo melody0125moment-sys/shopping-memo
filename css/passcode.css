@@ -43,3 +43,77 @@
 .passcode-remove-btn {
   margin-left: 4px;
 }
+
+.folder-passcode-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.folder-passcode-fields .inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.folder-passcode-fields input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.folder-passcode-fields #btn-save-folder-passcode {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* パスコード設定ドロワー：上下の入力欄のサイズを統一し、フォーカス外れで消えないようにする */
+#folder-passcode-drawer .folder-passcode-fields,
+#folder-passcode-drawer .folder-passcode-fields .inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#folder-passcode-drawer .folder-passcode-fields {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+#folder-passcode-drawer #f-folder-passcode-input,
+#folder-passcode-drawer #f-folder-passcode-confirm {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#folder-passcode-drawer #f-folder-passcode-input:focus,
+#folder-passcode-drawer #f-folder-passcode-input:not(:focus),
+#folder-passcode-drawer #f-folder-passcode-confirm:focus,
+#folder-passcode-drawer #f-folder-passcode-confirm:not(:focus) {
+    height: 38px;
+    padding: 8px 12px;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#folder-passcode-drawer #btn-save-folder-passcode {
+    flex: 0 0 auto;
+    height: 38px;
+    white-space: nowrap;
+}
+
+#folder-passcode-drawer .passcode-spacer {
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}

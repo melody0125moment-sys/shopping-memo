@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/create.css" />
   <link rel="stylesheet" href="css/delete.css" />
   <link rel="stylesheet" href="css/edit.css" />
-  <link rel="stylesheet" href="./passcode.css" />
+  <link rel="stylesheet" href="css/passcode.css" />
   <link rel="stylesheet" href="css/share.css" />
   <link rel="stylesheet" href="css/memo-list.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -37,7 +37,7 @@
       <div class="search-row">
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
-          <input id="search-all-input" type="text" autocomplete="off" placeholder="   　フォルダ・メモ・アイテムを検索する" />
+          <input id="search-all-input" type="text" autocomplete="off" placeholder="    フォルダ・メモ・アイテムを検索する" />
         </div>
       </div>
 
@@ -104,10 +104,15 @@
       <!-- フォルダのパスコード設定ドロワー -->
       <div id="folder-passcode-drawer" class="drawer-box" hidden>
         <div class="share-box-label">フォルダのパスコード設定</div>
-        <div class="inline-form">
-          <input id="f-folder-passcode-input" type="password" inputmode="numeric" placeholder="例：1234" />
-          <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
-          <!-- <button id="btn-clear-folder-passcode" class="btn btn-sm" type="button">解除</button> -->
+        <div class="folder-passcode-fields">
+          <div class="inline-form">
+            <input id="f-folder-passcode-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="例：1234" />
+            <button class="btn btn-primary btn-sm" type="button" tabindex="-1" aria-hidden="true" style="visibility: hidden; pointer-events: none;">保存</button>
+          </div>
+          <div class="inline-form">
+            <input id="f-folder-passcode-confirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="再入力（確認用）" />
+            <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
+          </div>
         </div>
         <div id="folder-passcode-status" class="folder-passcode-status" hidden></div>
       </div>

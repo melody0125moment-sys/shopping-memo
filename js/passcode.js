@@ -68,7 +68,20 @@ function bindPasscodeEvents_() {
     if (saveFolderPassBtn) {
         saveFolderPassBtn.addEventListener('click', () => {
             const input = document.getElementById('f-folder-passcode-input');
-            handleSaveFolderPasscode(input ? input.value : '');
+            const confirmInput = document.getElementById('f-folder-passcode-confirm');
+            const passValue = input ? input.value : '';
+            const confirmValue = confirmInput ? confirmInput.value : '';
+
+            if (passValue !== confirmValue) {
+                showToast('パスコードが一致しません。');
+                if (confirmInput) {
+                    confirmInput.value = '';
+                    confirmInput.focus();
+                }
+                return;
+            }
+
+            handleSaveFolderPasscode(passValue);
         });
     }
 
@@ -98,11 +111,15 @@ function bindPasscodeEvents_() {
             }
             const drawer = document.getElementById('folder-passcode-drawer');
             const input = document.getElementById('f-folder-passcode-input');
+            const confirmInput = document.getElementById('f-folder-passcode-confirm');
             const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
             if (drawer) drawer.hidden = !isFolderPasscodeDrawerOpen;
             if (input && isFolderPasscodeDrawerOpen) {
                 input.value = folder && folder.passcode ? String(folder.passcode) : '';
+                if (confirmInput) confirmInput.value = '';
                 input.focus();
+            } else if (confirmInput) {
+                confirmInput.value = '';
             }
             renderApp();
             return;
