@@ -20,6 +20,13 @@
   box-sizing: border-box;
 }
 
+/* 【役割】スマホでの自動文字拡大やダブルタップ拡大を防止 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
 /* 【役割】ページ全体のベース背景・文字色・フォント設定 */
 body {
   margin: 0;
@@ -27,6 +34,7 @@ body {
   background: var(--bg-pink);
   color: var(--text);
   line-height: 1.5;
+  touch-action: manipulation;
 }
 
 /* 【役割】画面上部に固定されるヘッダーバー */
@@ -799,7 +807,6 @@ textarea:focus {
   #root-folder-passcode,
   #subfolder-name,
   #subfolder-passcode {
-    font-size: 12px;
     padding: 8px 8px;
   }
 }
@@ -813,25 +820,33 @@ textarea:focus {
 }
 
 /* =========================================================
-   【役割】スマホ幅（max-width: 780px）で入力フォームタップ時の画面自動ズームを防止
-   【対象】全 input / select / textarea / 個別フォルダ入力欄 / インライン編集入力欄
+   【役割】スマホ・タブレット・タッチ端末で入力フォームタップ時の画面自動ズームを確実に防止
+   【対象】全 input / select / textarea / 個別入力欄 / インライン編集入力欄 / 並び順セレクト
    ========================================================= */
-@media screen and (max-width: 780px) {
+@media (hover: none), (pointer: coarse), screen and (max-width: 1024px) {
   input,
   select,
   textarea,
   input[type="text"],
   input[type="url"],
   input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
   input[type="password"],
   input[type="search"],
   input[type="email"],
   input[type="number"],
+  input[type="tel"],
   #root-folder-name,
   #root-folder-passcode,
   #subfolder-name,
   #subfolder-passcode,
+  #f-folder-passcode-input,
+  #f-folder-passcode-confirm,
+  .memo-sort-select,
   .inline-rename-input {
     font-size: 16px !important;
+    font-size: max(16px, 1rem) !important;
+    touch-action: manipulation;
   }
 }

@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Shopping memo</title>
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/create.css" />
@@ -82,7 +82,7 @@
       <div id="folder-list" class="flat-list"></div>
     </section>
 
-   <!-- ビュー2：選択中フォルダの中身画面 -->
+    <!-- ビュー2：選択中フォルダの中身画面 -->
     <section id="folder-contents-view" class="panel-card" hidden>
       <div class="view-nav-bar folder-nav-stack">
         <div class="folder-nav-top-row">
@@ -116,11 +116,14 @@
         <div class="share-box-label">フォルダのパスコード設定</div>
         <div class="folder-passcode-fields">
           <div class="inline-form">
-            <input id="f-folder-passcode-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="例：1234" />
-            <button class="btn btn-primary btn-sm" type="button" tabindex="-1" aria-hidden="true" style="visibility: hidden; pointer-events: none;">保存</button>
+            <input id="f-folder-passcode-input" type="password" inputmode="numeric" autocomplete="new-password"
+              placeholder="例：1234" />
+            <button class="btn btn-primary btn-sm" type="button" tabindex="-1" aria-hidden="true"
+              style="visibility: hidden; pointer-events: none;">保存</button>
           </div>
           <div class="inline-form">
-            <input id="f-folder-passcode-confirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="再入力（確認用）" />
+            <input id="f-folder-passcode-confirm" type="password" inputmode="numeric" autocomplete="new-password"
+              placeholder="再入力（確認用）" />
             <button id="btn-save-folder-passcode" class="btn btn-primary btn-sm" type="button">保存</button>
           </div>
         </div>
