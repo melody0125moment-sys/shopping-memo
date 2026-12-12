@@ -5,6 +5,12 @@
 //   - ルートフォルダおよびサブフォルダ一覧は、js/folder-list.js の並び順と行生成を利用する
 // =========================================================
 
+// 【機能】スマホ表示（max-width: 780px）のときだけ「。」の直後に改行を差し込む
+function formatMobileSentenceBreaksHtml_(text) {
+    const escaped = escapeHtml(String(text || ''));
+    return escaped.replace(/。/g, '。<span class="sp-sentence-br"></span>');
+}
+
 // 【機能】メモ詳細画面の見出しテキストをクリアする
 function clearActiveMemoTitle_() {
     const titleEl = document.getElementById('active-memo-title');
@@ -112,7 +118,7 @@ function renderRootFolderView() {
 
     // フォルダが0件のときは案内メッセージを表示して終了
     if (!rootFolders.length) {
-        listEl.innerHTML = `<div class="empty">フォルダがまだありません。「フォルダを追加する」から作ってみよう。</div>`;
+        listEl.innerHTML = `<div class="empty">${formatMobileSentenceBreaksHtml_('フォルダがまだありません。「フォルダを追加する」から作ってみよう。')}</div>`;
         return;
     }
 
@@ -320,7 +326,7 @@ function renderFolderContentsView() {
     const memoCards = renderMemoCardsHtml_(childMemos);
 
     if (!folderRows && !memoCards) {
-        listEl.innerHTML = `<div class="empty">まだ中身がありません。「フォルダ作成」または「メモ作成」から追加しよう。</div>`;
+        listEl.innerHTML = `<div class="empty">${formatMobileSentenceBreaksHtml_('まだ中身がありません。「フォルダ作成」または「メモ作成」から追加しよう。')}</div>`;
         return;
     }
 
@@ -343,10 +349,54 @@ function renderFolderContentsView() {
         ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
 }
+// 【機能】指定フォルダがロック中か判定する（解除済み・パスコードなしなら false）
+function isFolderLockedForSearch_(folder) {
+    if (!folder) return false;
+    if (typeof isFolderLocked === 'function') {
+        return Boolean(isFolderLocked(folder));
+    }
+    const hasPass = Boolean(String(folder.passcode || '').trim() || folder.hasPasscode);
+    if (!hasPass) return false;
+    if (typeof unlockedFolderIds !== 'undefined' && unlockedFolderIds && typeof unlockedFolderIds.has === 'function') {
+        return !unlockedFolderIds.has(folder.folderId);
+    }
+    return true;
+}
+
+// 【機能】指定フォルダの親・祖先にロック中フォルダがあるか判定する
+function hasLockedAncestorFolder_(folderId, visited = new Set()) {
+    let curId = String(folderId || '');
+    while (curId && !visited.has(curId)) {
+        visited.add(curId);
+        const parent = (APP_DATA.folders || []).find(f => f.folderId === curId);
+        if (!parent) break;
+        if (isFolderLockedForSearch_(parent)) {
+            return true;
+        }
+        curId = String(parent.parentId || '');
+    }
+    return false;
+}
+
+// 【機能】指定メモがロック中か判定する
+function isMemoLockedForSearch_(memo) {
+    if (!memo) return false;
+    if (typeof isMemoLocked === 'function') {
+        return Boolean(isMemoLocked(memo));
+    }
+    const hasPass = Boolean(String(memo.passcode || '').trim() || memo.hasPasscode);
+    if (!hasPass) return false;
+    if (typeof unlockedMemoIds !== 'undefined' && unlockedMemoIds && typeof unlockedMemoIds.has === 'function') {
+        return !unlockedMemoIds.has(memo.memoId);
+    }
+    return true;
+}
 
 // =========================================================
 // 【役割】検索結果の描画
 // 【仕様】入力文字列に部分一致するフォルダ・メモ・アイテムを抽出して一覧表示する
+//   - ロック中のフォルダ自体は表示可、その配下は除外
+//   - ロック中のメモおよびその中のアイテムは除外
 // =========================================================
 function renderSearchResults() {
     const input = document.getElementById('search-all-input');
@@ -361,17 +411,36 @@ function renderSearchResults() {
         return;
     }
 
+    // フォルダ名はロック中でも出してOK。ただし親祖先にロック中フォルダがある配下は除外
     const matchedFolders = (APP_DATA.folders || []).filter(f =>
-        String(f.name || '').toLowerCase().includes(q)
+        String(f.name || '').toLowerCase().includes(q) &&
+        !hasLockedAncestorFolder_(f.parentId)
     );
-    const matchedMemos = (APP_DATA.memos || []).filter(m =>
-        String(m.title || '').toLowerCase().includes(q) || String(m.note || '').toLowerCase().includes(q)
-    );
-    const matchedItems = (APP_DATA.items || []).filter(it =>
-        String(it.name || '').toLowerCase().includes(q) ||
-        String(it.buyPlace || '').toLowerCase().includes(q) ||
-        String(it.memo || '').toLowerCase().includes(q)
-    );
+
+    // ロック中のメモ、またはロック中フォルダ配下のメモは除外
+    const matchedMemos = (APP_DATA.memos || []).filter(m => {
+        const isMatch =
+            String(m.title || '').toLowerCase().includes(q) || String(m.note || '').toLowerCase().includes(q);
+        if (!isMatch) return false;
+        if (isMemoLockedForSearch_(m)) return false;
+        if (m.folderId && hasLockedAncestorFolder_(m.folderId)) return false;
+        return true;
+    });
+
+    // 親メモがロック中、または親メモの所属フォルダがロック中のアイテムは除外
+    const matchedItems = (APP_DATA.items || []).filter(it => {
+        const isMatch =
+            String(it.name || '').toLowerCase().includes(q) ||
+            String(it.buyPlace || '').toLowerCase().includes(q) ||
+            String(it.memo || '').toLowerCase().includes(q);
+        if (!isMatch) return false;
+
+        const parentMemo = (APP_DATA.memos || []).find(m => m.memoId === it.memoId);
+        if (!parentMemo) return false;
+        if (isMemoLockedForSearch_(parentMemo)) return false;
+        if (parentMemo.folderId && hasLockedAncestorFolder_(parentMemo.folderId)) return false;
+        return true;
+    });
 
     const rows = [];
 
@@ -416,5 +485,27 @@ function renderSearchResults() {
     });
 
     card.hidden = false;
-    listEl.innerHTML = rows.length ? rows.join('') : `<div class="empty">一致する項目が見つかりませんでした。</div>`;
+    listEl.innerHTML = rows.length ? rows.join('') : `<div class="empty">${formatMobileSentenceBreaksHtml_('一致する項目が見つかりませんでした。')}</div>`;
 }
+
+// 【機能】検索欄に文字が入っているときは虫眼鏡アイコンを隠し、空のときは表示する
+function syncSearchIconVisibility_() {
+  const input = document.getElementById('search-all-input');
+  const icon = document.querySelector('.search-box .search-icon');
+  if (!input || !icon) return;
+  icon.style.display = input.value.trim().length > 0 ? 'none' : '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('search-all-input');
+  if (input) {
+    input.addEventListener('input', syncSearchIconVisibility_);
+  }
+  const clearBtn = document.getElementById('btn-clear-search');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      requestAnimationFrame(syncSearchIconVisibility_);
+    });
+  }
+  syncSearchIconVisibility_();
+});

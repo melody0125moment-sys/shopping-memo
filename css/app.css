@@ -303,7 +303,7 @@ textarea:focus {
 
 /* 【役割】データ未登録・検索一致なし時の空メッセージ */
 .empty {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   padding: 12px 4px;
 }
@@ -752,10 +752,62 @@ textarea:focus {
   margin-bottom: 0;
 }
 
-/* 【役割】スマホ・狭幅画面向けのコンテナ余白調整 */
+/* 【役割】スマホ・狭幅画面向けの横幅余白調整（窮屈さ解消） */
 @media screen and (max-width: 780px) {
   .container {
-    padding: 16px 12px 24px;
+    padding: 16px 18px 24px;
   }
 
+  .panel-card,
+  .card {
+    padding: 18px 16px;
+  }
+
+  
+}
+
+/* 【役割】通常表示では「。」の改行要素を非表示にし、スマホ幅（max-width: 780px）のみ改行させる */
+.sp-sentence-br {
+  display: none;
+}
+
+@media screen and (max-width: 780px) {
+  .sp-sentence-br::before {
+    content: "\A";
+    white-space: pre;
+  }
+
+  .sp-sentence-br {
+    display: inline;
+  }
+}
+
+/* =========================================================
+   【役割】スマホ幅（max-width: 780px）のフォルダ／サブフォルダ入力欄プレースホルダー縮小
+   【対象】#root-folder-drawer と #subfolder-drawer 内の入力フィールド
+   ========================================================= */
+@media screen and (max-width: 780px) {
+  #root-folder-name::placeholder,
+  #root-folder-passcode::placeholder,
+  #subfolder-name::placeholder,
+  #subfolder-passcode::placeholder {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+
+  #root-folder-name,
+  #root-folder-passcode,
+  #subfolder-name,
+  #subfolder-passcode {
+    font-size: 12px;
+    padding: 8px 8px;
+  }
+}
+
+/* 【役割】スマホ幅（max-width: 780px）の「フォルダを作成」見出し文字サイズを小さくする */
+@media screen and (max-width: 780px) {
+  #subfolder-drawer .share-box-label,
+  #subfolder-drawer-label {
+    font-size: 12px;
+  }
 }
