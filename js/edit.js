@@ -487,7 +487,7 @@ async function handleRenameFolder(folderId) {
 
         const hiddenButtons = [];
         if (actionContainer) {
-            actionContainer.querySelectorAll('.js-share-folder, .js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
+            actionContainer.querySelectorAll('.folder-lock-icon, .js-share-folder, .js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
                 hiddenButtons.push({
                     el: btn,
                     prevHidden: btn.hidden,
@@ -499,8 +499,8 @@ async function handleRenameFolder(folderId) {
         }
 
         const isMobile =
-            (typeof window !== 'undefined' && window.innerWidth <= 780) ||
             (typeof isMobileRenameViewport_ === 'function' && isMobileRenameViewport_()) ||
+            (typeof window !== 'undefined' && window.innerWidth <= 780) ||
             (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 780px)').matches);
 
         const isDetailHeading = targetEl.id === 'current-folder-heading';
@@ -514,11 +514,12 @@ async function handleRenameFolder(folderId) {
             flex: targetEl.style.flex,
             width: targetEl.style.width,
             minWidth: targetEl.style.minWidth,
-            maxWidth: targetEl.style.maxWidth
+            maxWidth: targetEl.style.maxWidth,
+            overflow: targetEl.style.overflow
         };
 
         if (isMobile && isDetailHeading) {
-            // スマホ上段で「< 戻る」が縦折れせず、フォームを長く取れるようにする
+            // スマホ上段で「< 戻る」が縦折れせず、フォームを残り幅いっぱいに取れるようにする
             if (navLeft) {
                 navLeft.style.flex = '0 0 auto';
                 navLeft.style.whiteSpace = 'nowrap';
@@ -529,8 +530,14 @@ async function handleRenameFolder(folderId) {
             }
             targetEl.style.flex = '1 1 auto';
             targetEl.style.width = 'auto';
-            targetEl.style.minWidth = '180px';
-            targetEl.style.maxWidth = 'calc(100% - 70px)';
+            targetEl.style.minWidth = '0';
+            targetEl.style.maxWidth = '100%';
+            targetEl.style.overflow = 'visible';
+        } else if (isMobile && parentRow) {
+            parentRow.classList.add('is-inline-renaming');
+            targetEl.style.flex = '1 1 0%';
+            targetEl.style.minWidth = '0';
+            targetEl.style.overflow = 'visible';
         }
 
         const originalName = target.name || '';
@@ -538,37 +545,33 @@ async function handleRenameFolder(folderId) {
         input.type = 'text';
         input.value = originalName;
         input.className = 'inline-rename-input';
-        if (isMobile && isDetailHeading) {
-            input.style.setProperty('width', '210px', 'important');
-            input.style.setProperty('max-width', 'calc(100% - 76px)', 'important');
-            input.style.setProperty('min-width', '170px', 'important');
+        if (isMobile) {
+            input.style.setProperty('width', '100%', 'important');
+            input.style.setProperty('max-width', '100%', 'important');
+            input.style.setProperty('min-width', '0', 'important');
             input.style.setProperty('flex', '1 1 auto', 'important');
-        } else if (isMobile) {
-            input.style.setProperty('width', '210px', 'important');
-            input.style.setProperty('max-width', '58vw', 'important');
-            input.style.setProperty('min-width', '150px', 'important');
-            input.style.setProperty('flex', '0 1 auto', 'important');
         } else {
             input.style.setProperty('width', '320px', 'important');
             input.style.setProperty('max-width', '420px', 'important');
         }
-        input.style.padding = '5px 10px';
+        input.style.padding = isMobile ? '5px 8px' : '5px 10px';
         input.style.fontSize = '16px';
-        input.style.fontWeight = '700';
+        input.style.fontWeight = '600';
         input.style.color = '#3B2C32';
         input.style.background = '#FFFFFF';
         input.style.border = '1px solid rgba(158, 71, 96, 0.35)';
         input.style.borderRadius = '8px';
-        input.style.display = 'inline-block';
+        input.style.display = isMobile ? 'block' : 'inline-block';
         input.style.boxSizing = 'border-box';
+        input.style.touchAction = 'manipulation';
 
         const actionWrap = document.createElement('span');
         actionWrap.className = 'inline-rename-actions';
         actionWrap.style.display = 'inline-flex';
         actionWrap.style.alignItems = 'center';
-        actionWrap.style.gap = '6px';
+        actionWrap.style.gap = isMobile ? '4px' : '6px';
         actionWrap.style.flexShrink = '0';
-        actionWrap.style.marginLeft = '6px';
+        actionWrap.style.marginLeft = isMobile ? '0' : '6px';
 
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
@@ -585,7 +588,7 @@ async function handleRenameFolder(folderId) {
 
         let mobileActionRow = null;
 
-        [input, saveBtn, cancelBtn].forEach(el => {
+        [input, actionWrap, saveBtn, cancelBtn].forEach(el => {
             el.addEventListener('click', e => e.stopPropagation());
             el.addEventListener('mousedown', e => e.stopPropagation());
         });
@@ -672,6 +675,10 @@ async function handleRenameFolder(folderId) {
             targetEl.style.width = prevTargetStyle.width;
             targetEl.style.minWidth = prevTargetStyle.minWidth;
             targetEl.style.maxWidth = prevTargetStyle.maxWidth;
+            targetEl.style.overflow = prevTargetStyle.overflow;
+            if (parentRow) {
+                parentRow.classList.remove('is-inline-renaming');
+            }
 
             hiddenButtons.forEach(({ el, prevHidden, prevDisplay }) => {
                 el.hidden = prevHidden;
@@ -782,13 +789,13 @@ function handleRenameMemo(memoId) {
 // =========================================================
 
 function isMobileRenameViewport_() {
-
-return typeof window !== 'undefined' &&
-
-typeof window.matchMedia === 'function' &&
-
-window.matchMedia('(max-width: 780px)').matches;
-
+    if (typeof window === 'undefined') return false;
+    if (window.innerWidth <= 780) return true;
+    if (typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(max-width: 780px)').matches) return true;
+        if (window.matchMedia('(hover: none) and (pointer: coarse) and (max-width: 1024px)').matches) return true;
+    }
+    return false;
 }
 
 
@@ -828,27 +835,7 @@ syncMobileRenameScroll_(target);
 
 
 document.addEventListener('focusin', (e) => {
-
-const target = e.target;
-
-if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
-
-syncMobileRenameScroll_(target);
-
-});
-
-
-
-document.addEventListener('click', (e) => {
-
-const btn = e.target && e.target.closest ? e.target.closest('#btn-rename-current-folder') : null;
-
-if (!btn) return;
-
-if (typeof currentFolderId !== 'undefined' && currentFolderId && typeof handleRenameFolder === 'function') {
-
-handleRenameFolder(currentFolderId);
-
-}
-
+    const target = e.target;
+    if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
+    syncMobileRenameScroll_(target);
 });
