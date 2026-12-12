@@ -1,6 +1,6 @@
 {
-  "name": "Shopping-memo",
-  "short_name": "Shopping memo",
+  "name": "shopping-memo",
+  "short_name": "shopping-memo",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FDF7F9",
