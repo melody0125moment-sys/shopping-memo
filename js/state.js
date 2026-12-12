@@ -150,7 +150,13 @@ function applyAppDataResponse(res) {
 // 【役割】画面遷移ヘルパー
 // =========================================================
 function selectFolder(folderId) {
-    currentFolderId = folderId || '';
+    const targetFolderId = folderId || '';
+    const prevFolderId = currentFolderId;
+    if (prevFolderId && prevFolderId !== targetFolderId && typeof releaseFolderUnlock_ === 'function') {
+        releaseFolderUnlock_(prevFolderId);
+    }
+
+    currentFolderId = targetFolderId;
     currentMemoId = '';
     isSubfolderDrawerOpen = false;
     isDirectMemoDrawerOpen = false;

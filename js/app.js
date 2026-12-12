@@ -84,7 +84,7 @@ function bindEvents() {
     }
 
     // 直接メモ作成・アイテム登録・画像プレビュー
-   const saveDirectMemoBtn = document.getElementById('btn-save-direct-memo');
+    const saveDirectMemoBtn = document.getElementById('btn-save-direct-memo');
     if (saveDirectMemoBtn) {
         saveDirectMemoBtn.addEventListener('click', async () => {
             clearTimeout(directMemoAutoSaveTimer_);
@@ -177,53 +177,7 @@ function bindEvents() {
         });
     }
 
-    // パスコード・共有・ロック解除
-    const savePassBtn = document.getElementById('btn-save-passcode');
-    if (savePassBtn) {
-        savePassBtn.addEventListener('click', () => {
-            const input = document.getElementById('f-passcode-input');
-            if (typeof handleSaveMemoPasscode === 'function') {
-                handleSaveMemoPasscode(input ? input.value : '');
-            }
-        });
-    }
-
-    const clearPassBtn = document.getElementById('btn-clear-passcode');
-    if (clearPassBtn) {
-        clearPassBtn.addEventListener('click', () => {
-            if (typeof handleSaveMemoPasscode === 'function') {
-                handleSaveMemoPasscode('');
-            }
-        });
-    }
-
-    const unlockFolderBtn = document.getElementById('btn-unlock-folder');
-    if (unlockFolderBtn) {
-        unlockFolderBtn.addEventListener('click', handleUnlockFolder);
-    }
-
-    const saveFolderPassBtn = document.getElementById('btn-save-folder-passcode');
-    if (saveFolderPassBtn) {
-        saveFolderPassBtn.addEventListener('click', () => {
-            const input = document.getElementById('f-folder-passcode-input');
-            handleSaveFolderPasscode(input ? input.value : '');
-        });
-    }
-
-    const clearFolderPassBtn = document.getElementById('btn-clear-folder-passcode');
-    if (clearFolderPassBtn) {
-        clearFolderPassBtn.addEventListener('click', () => {
-            const input = document.getElementById('f-folder-passcode-input');
-            if (input) input.value = '';
-            handleSaveFolderPasscode('');
-        });
-    }
-
-    const unlockMemoBtn = document.getElementById('btn-unlock-memo');
-    if (unlockMemoBtn) {
-        unlockMemoBtn.addEventListener('click', handleUnlockMemo);
-    }
-
+    // 共有
     const copyShareBtn = document.getElementById('btn-copy-share');
     if (copyShareBtn) {
         copyShareBtn.addEventListener('click', copyShareUrl);
@@ -301,33 +255,6 @@ function bindEvents() {
             return;
         }
 
-        // 共有フォルダのロック解除
-        const unlockSharedBtn = e.target.closest('#btn-unlock-shared-folder');
-        if (unlockSharedBtn) {
-            const inputEl = document.getElementById('shared-folder-passcode-input');
-            const entered = String((inputEl && inputEl.value) || '').trim();
-            const rootFolder = (sharedFolderViewState_.payload && sharedFolderViewState_.payload.folder) || {};
-            const expected = String(rootFolder.passcode || '').trim();
-
-            if (!expected) {
-                showToast('パスコード情報が取得できていません');
-                return;
-            }
-
-            if (entered && entered === expected) {
-                if (rootFolder.folderId) {
-                    const fid = String(rootFolder.folderId);
-                    sharedFolderViewState_.unlockedIds.add(fid);
-                    unlockedFolderIds.add(fid);
-                }
-                renderSharedFolderExplorer_();
-                showToast('ロックを解除しました');
-            } else {
-                showToast('パスコードが違います');
-            }
-            return;
-        }
-
         // 検索結果クリック
         const searchFolderRow = e.target.closest('.js-open-search-folder');
         if (searchFolderRow) {
@@ -366,25 +293,6 @@ function bindEvents() {
             }
             isSubfolderDrawerOpen = !isSubfolderDrawerOpen;
             if (isSubfolderDrawerOpen) isDirectMemoDrawerOpen = false;
-            renderApp();
-            return;
-        }
-
-        // フォルダのパスコード設定ドロワー開閉
-        if (e.target.closest('#btn-toggle-folder-passcode')) {
-            isFolderPasscodeDrawerOpen = !isFolderPasscodeDrawerOpen;
-            if (isFolderPasscodeDrawerOpen) {
-                isSubfolderDrawerOpen = false;
-                isDirectMemoDrawerOpen = false;
-            }
-            const drawer = document.getElementById('folder-passcode-drawer');
-            const input = document.getElementById('f-folder-passcode-input');
-            const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
-            if (drawer) drawer.hidden = !isFolderPasscodeDrawerOpen;
-            if (input && isFolderPasscodeDrawerOpen) {
-                input.value = folder && folder.passcode ? String(folder.passcode) : '';
-                input.focus();
-            }
             renderApp();
             return;
         }
@@ -477,10 +385,13 @@ function bindEvents() {
         }
 
         // 戻るボタン
+        // 戻るボタン
         if (e.target.closest('#btn-back-to-folders')) {
             closeFolderShareBox_();
+            const leavingFolderId = currentFolderId;
             const cur = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
             selectFolder(cur ? (cur.parentId || '') : '');
+            releaseFolderUnlock_(leavingFolderId);
             renderApp();
             return;
         }
@@ -495,7 +406,12 @@ function bindEvents() {
         const crumbBtn = e.target.closest('#breadcrumb [data-folder-id]');
         if (crumbBtn) {
             closeFolderShareBox_();
-            selectFolder(crumbBtn.getAttribute('data-folder-id'));
+            const leavingFolderId = currentFolderId;
+            const targetFolderId = crumbBtn.getAttribute('data-folder-id') || '';
+            selectFolder(targetFolderId);
+            if (leavingFolderId && leavingFolderId !== targetFolderId) {
+                releaseFolderUnlock_(leavingFolderId);
+            }
             renderApp();
             return;
         }

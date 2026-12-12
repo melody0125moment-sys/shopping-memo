@@ -20,7 +20,9 @@ function renderApp() {
         if (folderView) folderView.hidden = true;
         if (contentsView) contentsView.hidden = true;
         if (memoDetailPanel) memoDetailPanel.hidden = false;
-        renderMemoDetailView();
+        if (typeof renderMemoDetailView === 'function') {
+            renderMemoDetailView();
+        }
         clearActiveMemoTitle_();
         return;
     }
@@ -171,6 +173,7 @@ function renderFolderContentsView() {
     // 【機能】パスコードロック中（未解除）は周辺ボタンを非表示にする
     const hiddenButtonIdsWhenLocked = [
         'btn-toggle-folder-passcode',
+        'btn-remove-folder-passcode',
         'btn-toggle-subfolder-drawer',
         'btn-toggle-direct-memo-drawer',
         'btn-share-current-folder',
@@ -209,12 +212,9 @@ function renderFolderContentsView() {
             : '<i class="fa-solid fa-share-nodes"></i> 共有';
     }
 
-    // 【機能】フォルダのパスコード設定ドロワーが開いている間だけ「閉じる」表示に切り替える
-    const toggleFolderPassBtn = document.getElementById('btn-toggle-folder-passcode');
-    if (toggleFolderPassBtn && !locked) {
-        toggleFolderPassBtn.innerHTML = isFolderPasscodeDrawerOpen
-            ? '<i class="fa-solid fa-xmark"></i> 閉じる'
-            : '<i class="fa-solid fa-lock"></i> パスコードを設定する';
+    // 【機能】フォルダのパスコード設定・変更・解除ボタンの表示は passcode.js に委譲する
+    if (typeof syncFolderPasscodeControls_ === 'function') {
+        syncFolderPasscodeControls_(folder, locked);
     }
 
     if (locked) return;
@@ -282,142 +282,6 @@ function renderFolderContentsView() {
         ${folderRows ? `<div class="sub-block"><div class="sub-block-label">サブフォルダ</div>${folderRows}</div>` : ''}
         ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
-}
-
-// 【機能】メモ詳細＆アイテム一覧画面の描画（各カードをそのまま編集可能なフォーム表示にする）
-function renderMemoDetailView() {
-    const memo = (APP_DATA.memos || []).find(m => m.memoId === currentMemoId);
-    if (!memo) {
-        currentMemoId = '';
-        renderApp();
-        return;
-    }
-
-    const titleEl = document.getElementById('active-memo-title');
-    if (titleEl) titleEl.textContent = memo.title;
-
-    const passDrawer = document.getElementById('passcode-drawer');
-    if (passDrawer) passDrawer.hidden = !isPasscodeDrawerOpen;
-
-    const lockedBox = document.getElementById('memo-locked-box');
-    const unlockedWrap = document.getElementById('memo-unlocked-content');
-    const locked = isMemoLocked(memo);
-
-    if (lockedBox) lockedBox.hidden = !locked;
-    if (unlockedWrap) unlockedWrap.hidden = locked;
-    if (locked) return;
-
-    const shareBox = document.getElementById('share-box');
-    if (shareBox) {
-        shareBox.hidden = !isShareBoxOpen;
-        if (isShareBoxOpen) {
-            const shareInput = document.getElementById('share-url-input');
-            if (shareInput) {
-                const url = new URL(window.location.href);
-                url.searchParams.set('share', memo.shareToken || memo.memoId);
-                shareInput.value = url.toString();
-            }
-        }
-    }
-
-    const formDrawer = document.getElementById('item-form-drawer');
-    if (formDrawer) formDrawer.hidden = !isItemFormOpen;
-
-    const formTitle = document.getElementById('item-form-title');
-    if (formTitle) {
-        formTitle.textContent = editingItemId ? 'アイテムを編集' : '新しいアイテムを追加';
-    }
-
-    const listEl = document.getElementById('item-list');
-    if (!listEl) return;
-
-    const items = (APP_DATA.items || []).filter(it => it.memoId === memo.memoId);
-    if (!items.length) {
-        listEl.innerHTML = `<div class="empty">アイテムはまだありません。「追加」から登録してみよう。</div>`;
-        return;
-    }
-
-    // 【機能】各アイテムを、そのまま入力・写真変更ができるフォーム風カードで描画する
-    listEl.innerHTML = items.map(item => {
-        const boughtClass = item.isBought ? 'bought' : '';
-        const itemTitle = item.itemName || item.name || '';
-        const itemId = escapeHtml(item.itemId);
-        const currentPrio = item.priority || '中';
-        const itemDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
-
-        // 【機能】中央上部に配置する大きめ画像と「写真を変更」ボタンのHTMLを生成する
-        const photoEl = item.imageUrl
-            ? `<img id="inline-photo-img-${itemId}" class="detail-sheet-photo" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(itemTitle)}" />`
-            : `<div id="inline-photo-img-${itemId}" class="detail-sheet-photo detail-sheet-photo--empty">No Image</div>`;
-
-        return `
-            <div class="detail-sheet-card ${boughtClass}" data-item-id="${itemId}">
-                <!-- 【機能】カード上部：購入済みチェックとアイテム単位の共有ボタン -->
-                <div class="detail-sheet-top" style="display:flex; align-items:center; justify-content:space-between;">
-                    <label class="detail-sheet-check">
-                        <input type="checkbox" class="js-toggle-bought" data-item-id="${itemId}" ${item.isBought ? 'checked' : ''} />
-                        <span>購入済み</span>
-                    </label>
-                    <button class="btn btn-sm js-share-inline-item" type="button" data-item-id="${itemId}" data-memo-id="${escapeHtml(item.memoId || currentMemoId || '')}">
-                        <i class="fa-solid fa-share-nodes"></i> 共有
-                    </button>
-                </div>
-
-                <!-- 【機能】入力フォームと同じレイアウトで各項目を直接編集できるように配置 -->
-                <div class="form-grid detail-sheet-grid">
-                    <div class="field field-full detail-sheet-photo-wrap">
-                        ${photoEl}
-                        <input id="inline-photo-file-${itemId}" class="js-inline-photo-file" data-item-id="${itemId}" type="file" accept="image/*" hidden />
-                        <button class="btn btn-sm js-change-inline-photo" type="button" data-item-id="${itemId}">
-                            <i class="fa-regular fa-image"></i> 写真を変更
-                        </button>
-                    </div>
-
-                    <div class="field">
-                        <label for="inline-name-${itemId}">アイテム名 *</label>
-                        <input id="inline-name-${itemId}" type="text" value="${escapeHtml(itemTitle)}" placeholder="アイテム名を入力" />
-                    </div>
-
-                    <div class="field">
-                        <label for="inline-prio-${itemId}">重要度</label>
-                        <select id="inline-prio-${itemId}">
-                            <option value="高" ${currentPrio === '高' ? 'selected' : ''}>高</option>
-                            <option value="中" ${currentPrio === '中' ? 'selected' : ''}>中</option>
-                            <option value="低" ${currentPrio === '低' ? 'selected' : ''}>低</option>
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label for="inline-place-${itemId}">場所</label>
-                        <input id="inline-place-${itemId}" type="text" value="${escapeHtml(item.buyPlace || '')}" placeholder="例：楽天 / ルミネ / 無印" />
-                    </div>
-
-                    <div class="field">
-                        <label for="inline-date-${itemId}">期限</label>
-                        <input id="inline-date-${itemId}" type="date" value="${escapeHtml(itemDueDate)}" />
-                    </div>
-
-                    <div class="field field-full">
-                        <label for="inline-url-${itemId}">商品URL</label>
-                        <input id="inline-url-${itemId}" type="url" value="${escapeHtml(item.productUrl || '')}" placeholder="https://..." />
-                        ${item.productUrl
-                ? `<div class="item-link-wrap"><a class="item-link detail-sheet-link" href="${escapeHtml(item.productUrl)}" target="_blank" rel="noopener noreferrer">商品ページを開く</a></div>`
-                : ''}
-                    </div>
-
-                    <div class="field field-full">
-                        <label for="inline-memo-${itemId}">メモ</label>
-                        <textarea id="inline-memo-${itemId}" rows="2">${escapeHtml(item.memo || '')}</textarea>
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    // 【機能】各カードの「写真を変更」・ファイル選択・入力欄の自動保存イベントを紐付ける
-    if (typeof bindInlineItemEvents === 'function') {
-        bindInlineItemEvents(listEl);
-    }
 }
 
 // 【役割】検索結果の描画
