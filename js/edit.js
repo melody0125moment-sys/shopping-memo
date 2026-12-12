@@ -436,7 +436,10 @@ function handleUnlockMemo() {
     }
 }
 
-async function handleRenameFolder(folderId) {
+let activeRenameFinishFn_ = null;
+
+async function handleRenameFolder(folderId, triggerBtn = null) {
+    let targetEl = null;
     try {
         const target = (APP_DATA.folders || []).find(f => String(f.folderId) === String(folderId));
         if (!target) {
@@ -445,12 +448,13 @@ async function handleRenameFolder(folderId) {
         }
 
         const allRenameBtns = Array.from(document.querySelectorAll('.js-rename-folder'));
-        const clickedBtn = allRenameBtns.find(btn => {
-            const btnFolderId = btn.getAttribute('data-folder-id') || currentFolderId;
-            return String(btnFolderId) === String(target.folderId) && btn.offsetParent !== null;
-        }) || allRenameBtns.find(btn => btn.offsetParent !== null) || null;
+        const clickedBtn = (triggerBtn && document.body.contains(triggerBtn))
+            ? triggerBtn
+            : (allRenameBtns.find(btn => {
+                const btnFolderId = btn.getAttribute('data-folder-id') || currentFolderId;
+                return String(btnFolderId) === String(target.folderId) && btn.offsetParent !== null;
+            }) || allRenameBtns.find(btn => btn.offsetParent !== null) || null);
 
-        let targetEl = null;
         let actionContainer = null;
 
         const parentRow = clickedBtn ? clickedBtn.closest('[data-folder-id]') : null;
@@ -480,6 +484,9 @@ async function handleRenameFolder(folderId) {
         }
 
         if (targetEl.dataset.editing === 'true') return;
+        if (typeof activeRenameFinishFn_ === 'function') {
+            await activeRenameFinishFn_(false, { skipPendingRender: true });
+        }
         targetEl.dataset.editing = 'true';
 
         // 万が一残っている古いバーがあれば先に片付ける
@@ -630,29 +637,17 @@ async function handleRenameFolder(folderId) {
 
         mountEditor();
 
-        const keepAliveObserver = new MutationObserver(() => {
-            if (finished) return;
-            if (!document.body.contains(input)) {
-                const latestEl = parentRow
-                    ? parentRow.querySelector('.flat-row-title')
-                    : document.getElementById('current-folder-heading');
-                if (latestEl) {
-                    targetEl = latestEl;
-                    targetEl.dataset.editing = 'true';
-                    mountEditor();
-                    input.focus();
-                }
-            }
-        });
-        keepAliveObserver.observe(document.body, { childList: true, subtree: true });
-
         let finished = false;
 
-        const finishEdit = async (shouldSave) => {
+        const finishEdit = async (shouldSave, options = {}) => {
             if (finished) return;
             finished = true;
-            keepAliveObserver.disconnect();
-            delete targetEl.dataset.editing;
+            if (activeRenameFinishFn_ === finishEdit) {
+                activeRenameFinishFn_ = null;
+            }
+            if (targetEl) {
+                delete targetEl.dataset.editing;
+            }
 
             if (mobileActionRow) {
                 mobileActionRow.style.display = 'none';
@@ -692,6 +687,10 @@ async function handleRenameFolder(folderId) {
                     showToast('フォルダ名を入力してね');
                 }
                 targetEl.textContent = originalName;
+                if (!options.skipPendingRender && window.pendingRenderAfterRename_) {
+                    window.pendingRenderAfterRename_ = false;
+                    renderApp();
+                }
                 return;
             }
 
@@ -704,6 +703,7 @@ async function handleRenameFolder(folderId) {
                     name: nextName
                 });
                 applyAppDataResponse(res);
+                window.pendingRenderAfterRename_ = false;
                 renderApp();
                 renderSearchResults();
                 showToast('フォルダ名を変更しました');
@@ -712,6 +712,8 @@ async function handleRenameFolder(folderId) {
                 showToast('更新エラー: ' + err.message);
             }
         };
+
+        activeRenameFinishFn_ = finishEdit;
 
         saveBtn.addEventListener('click', async e => {
             e.preventDefault();
@@ -744,6 +746,9 @@ async function handleRenameFolder(folderId) {
             }
         }, 50);
     } catch (err) {
+        if (targetEl) {
+            delete targetEl.dataset.editing;
+        }
         showToast('編集表示エラー: ' + err.message);
     }
 }
@@ -798,43 +803,18 @@ function isMobileRenameViewport_() {
     return false;
 }
 
-
-
 function syncMobileRenameScroll_(inputEl) {
+    if (!inputEl || !isMobileRenameViewport_()) return;
 
-if (!inputEl || !isMobileRenameViewport_()) return;
+    // 呼び出し側で設定した入力欄の幅は維持し、入力末尾へ横スクロールだけ追従させる
+    inputEl.style.overflowX = 'auto';
 
-
-
-// 呼び出し側で設定した入力欄の幅は維持し、入力末尾へ横スクロールだけ追従させる
-
-inputEl.style.overflowX = 'auto';
-
-
-
-requestAnimationFrame(() => {
-
-inputEl.scrollLeft = inputEl.scrollWidth;
-
-});
-
+    requestAnimationFrame(() => {
+        inputEl.scrollLeft = inputEl.scrollWidth;
+    });
 }
 
-
-
 document.addEventListener('input', (e) => {
-
-const target = e.target;
-
-if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
-
-syncMobileRenameScroll_(target);
-
-});
-
-
-
-document.addEventListener('focusin', (e) => {
     const target = e.target;
     if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
     syncMobileRenameScroll_(target);

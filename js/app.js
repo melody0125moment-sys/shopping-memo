@@ -461,7 +461,7 @@ function bindEvents() {
         if (renameFolderBtn) {
             e.stopPropagation();
             const targetId = renameFolderBtn.getAttribute('data-folder-id') || currentFolderId;
-            if (targetId) await handleRenameFolder(targetId);
+            if (targetId) await handleRenameFolder(targetId, renameFolderBtn);
             return;
         }
 
@@ -500,6 +500,9 @@ function bindEvents() {
         // フォルダ行・メモ行クリック
         const folderRow = e.target.closest('[data-folder-id]');
         if (folderRow) {
+            if (folderRow.classList.contains('is-inline-renaming') || folderRow.querySelector('.inline-rename-input')) {
+                return;
+            }
             closeFolderShareBox_();
             selectFolder(folderRow.getAttribute('data-folder-id'));
             return;
@@ -664,12 +667,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (titleEl) titleEl.textContent = '共有データを読み込み中…';
         if (itemsEl) itemsEl.innerHTML = `<div class="empty">読み込み中…</div>`;
     } else {
-        // 通常モード：ローカルキャッシュがあれば即時描画してから最新データを同期する
+        // 通常モード：ローカルキャッシュがあれば即時描画し、なければ読み込み中を表示してから最新データを同期する
         const cached = loadCachedAppData();
         if (cached) {
             APP_DATA = cached;
+            renderApp();
+        } else {
+            renderApp();
+            const folderListEl = document.getElementById('folder-list');
+            if (folderListEl) {
+                folderListEl.innerHTML = `<div class="empty">読み込み中…</div>`;
+            }
         }
-        renderApp();
     }
 
     if (typeof getGasUrl === 'function' && !getGasUrl()) return;
@@ -685,7 +694,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else {
             const data = await apiGet();
             applyAppDataResponse(data);
-            renderApp();
+            if (document.querySelector('.inline-rename-input')) {
+                window.pendingRenderAfterRename_ = true;
+            } else {
+                renderApp();
+            }
         }
     } catch (err) {
         if (shareToken) {

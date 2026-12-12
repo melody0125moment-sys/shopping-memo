@@ -369,7 +369,7 @@ function bindFolderLongPressSort() {
 
         if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
         if (e.button !== undefined && e.button !== 0 && !e.touches) return;
-        if (e.target.closest('.row-delete-btn, button, input, textarea, select')) return;
+        if (e.target.closest('.row-delete-btn, button, input, textarea, select, .is-inline-renaming')) return;
 
         const row = e.target.closest('.js-longpress-folder');
         if (!row) return;
