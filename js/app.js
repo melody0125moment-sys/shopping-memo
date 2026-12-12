@@ -192,6 +192,38 @@ function bindEvents() {
 
     // 画面全体のクリックイベント委譲（ドロワー開閉・画面遷移・削除・共有・検索結果）
     document.addEventListener('click', async e => {
+        // ヘッダーの「Shopping memo」を押したらフォルダ一覧へ戻る
+        if (e.target.closest('.app-header .brand')) {
+            if (typeof closeFolderShareBox_ === 'function') {
+                closeFolderShareBox_();
+            }
+            const leavingFolderId = typeof currentFolderId !== 'undefined' ? currentFolderId : '';
+            if (typeof selectFolder === 'function') {
+                selectFolder('');
+            } else if (typeof currentFolderId !== 'undefined') {
+                currentFolderId = '';
+            }
+            if (typeof currentMemoId !== 'undefined') {
+                currentMemoId = '';
+            }
+            if (typeof isSubfolderDrawerOpen !== 'undefined') {
+                isSubfolderDrawerOpen = false;
+            }
+            if (typeof isDirectMemoDrawerOpen !== 'undefined') {
+                isDirectMemoDrawerOpen = false;
+            }
+            if (typeof resetItemFormState === 'function') {
+                resetItemFormState();
+            }
+            if (leavingFolderId && typeof releaseFolderUnlock_ === 'function') {
+                releaseFolderUnlock_(leavingFolderId);
+            }
+            if (typeof renderApp === 'function') {
+                renderApp();
+            }
+            return;
+        }
+
         // 新規メモ写真アップロードボタン
         const selectPhotoBtn = e.target.closest('#btn-dm-select-photo');
         if (selectPhotoBtn) {
