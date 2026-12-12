@@ -20,6 +20,7 @@
   box-sizing: border-box;
 }
 
+/* 【役割】ページ全体のベース背景・文字色・フォント設定 */
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
@@ -28,6 +29,7 @@ body {
   line-height: 1.5;
 }
 
+/* 【役割】画面上部に固定されるヘッダーバー */
 .app-header {
   position: sticky;
   top: 0;
@@ -42,6 +44,7 @@ body {
   gap: 10px;
 }
 
+/* 【役割】ヘッダー左側のアプリロゴ・タイトル表示 */
 .brand {
   display: flex;
   align-items: center;
@@ -51,17 +54,20 @@ body {
   color: var(--primary-deep);
 }
 
+/* 【役割】ヘッダー右側のサブ情報エリア */
 .header-sub {
   font-size: 12px;
   color: var(--muted);
 }
 
+/* 【役割】メインコンテンツの横幅制限と中央配置 */
 .container {
   max-width: 760px;
   margin: 0 auto;
   padding: 20px 16px 28px;
 }
 
+/* 【役割】検索バーと検索結果カードの縦積みレイアウト */
 .search-stack {
   margin-top: 6px;
   display: flex;
@@ -70,12 +76,14 @@ body {
   margin-bottom: 16px;
 }
 
+/* 【役割】検索入力行の横並びレイアウト */
 .search-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* 【役割】虫眼鏡アイコンと検索インプットの配置枠 */
 .search-box {
   position: relative;
   display: flex;
@@ -84,6 +92,7 @@ body {
   min-width: 0;
 }
 
+/* 【役割】検索ボックス左側の虫眼鏡アイコン */
 .search-icon {
   position: absolute;
   left: 13px;
@@ -92,27 +101,32 @@ body {
   pointer-events: none;
 }
 
+/* 【役割】検索インプットの余白と角丸スタイル */
 .search-box input {
   padding-left: 34px;
   background: var(--surface);
   border-radius: 12px;
 }
 
+/* 【役割】検索ボタンの縮小防止 */
 .search-btn {
   flex-shrink: 0;
 }
 
+/* 【役割】検索結果パネルの余白調整 */
 .search-results-card {
   margin-top: 2px;
   margin-bottom: 0;
 }
 
+/* 【役割】検索結果に表示する親メモ名などの補足テキスト */
 .search-snippet {
   font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
 
+/* 【役割】階層パンくずリストの折り返し配置 */
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -122,6 +136,7 @@ body {
   font-size: 12px;
 }
 
+/* 【役割】パンくずの各階層ボタン（ピル型） */
 .crumb-btn {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -133,10 +148,12 @@ body {
   font-weight: 600;
 }
 
+/* 【役割】パンくずボタンのホバー時背景 */
 .crumb-btn:hover {
   background: var(--surface-soft);
 }
 
+/* 【役割】各ビューや共有表示を包む基本カードスタイル */
 .panel-card,
 .card {
   background: var(--surface);
@@ -147,6 +164,7 @@ body {
   margin-bottom: 14px;
 }
 
+/* 【役割】セクション見出しと右端アクションを並べるヘッダー行 */
 .list-header-row {
   display: flex;
   align-items: center;
@@ -155,6 +173,7 @@ body {
   margin-bottom: 8px;
 }
 
+/* 【役割】一覧セクションの見出しタイトル */
 .list-section-title {
   margin: 0;
   font-size: 15px;
@@ -162,6 +181,7 @@ body {
   color: var(--primary-deep);
 }
 
+/* 【役割】テキストリンク風のアクションボタン */
 .text-action-btn {
   background: none;
   border: none;
@@ -176,10 +196,12 @@ body {
   gap: 4px;
 }
 
+/* 【役割】テキストアクションボタンのホバー時背景 */
 .text-action-btn:hover {
   background: var(--surface-soft);
 }
 
+/* 【役割】汎用ボタンの基本スタイル */
 .btn {
   border: 1px solid var(--border);
   background: var(--surface);
@@ -196,25 +218,30 @@ body {
   white-space: nowrap;
 }
 
+/* 【役割】汎用ボタンのホバー時背景 */
 .btn:hover {
   background: var(--surface-soft);
 }
 
+/* 【役割】プライマリ強調ボタン（登録・保存・解除など） */
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
   color: #FFFFFF;
 }
 
+/* 【役割】プライマリボタンのホバー時カラー */
 .btn-primary:hover {
   background: var(--primary-hover);
 }
 
+/* 【役割】小型ボタンのサイズ調整 */
 .btn-sm {
   padding: 6px 10px;
   font-size: 11px;
 }
 
+/* 【役割】各種入力フォームコントロールの共通スタイル */
 input[type="text"],
 input[type="url"],
 input[type="date"],
@@ -231,6 +258,7 @@ textarea {
   font-family: inherit;
 }
 
+/* 【役割】入力コントロールのフォーカス時リング表示 */
 input:focus,
 select:focus,
 textarea:focus {
@@ -238,12 +266,14 @@ textarea:focus {
   border-color: var(--primary);
 }
 
+/* 【役割】フォームやドロワー内の区切り線 */
 .divider {
   border: none;
   border-top: 1px solid var(--border);
   margin: 14px 0;
 }
 
+/* 【役割】カード内の見出しタイトル行 */
 .card-title {
   font-size: 14px;
   font-weight: 800;
@@ -255,6 +285,7 @@ textarea:focus {
   gap: 8px;
 }
 
+/* 【役割】画面右下に表示されるトースト通知 */
 .toast {
   position: fixed;
   bottom: 18px;
@@ -270,12 +301,14 @@ textarea:focus {
   box-shadow: var(--shadow);
 }
 
+/* 【役割】データ未登録・検索一致なし時の空メッセージ */
 .empty {
   font-size: 13px;
   color: var(--muted);
   padding: 12px 4px;
 }
 
+/* 【役割】開閉式フォーム・ロックボックス用のドロワー枠 */
 .drawer-box {
   background: #FFF9FB;
   border: 1px solid var(--border);
@@ -284,15 +317,18 @@ textarea:focus {
   margin-bottom: 12px;
 }
 
+/* 【役割】入力欄とボタンを横並びにするインラインフォーム */
 .inline-form {
   display: flex;
   gap: 8px;
 }
 
+/* 【役割】インラインフォームが連続するときの縦間隔 */
 .inline-form + .inline-form {
   margin-top: 8px;
 }
 
+/* 【役割】2列切り替えタブのコンテナ */
 .tab-switch-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -303,6 +339,7 @@ textarea:focus {
   margin-bottom: 10px;
 }
 
+/* 【役割】切り替えタブの各ボタン */
 .tab-btn {
   border: none;
   background: transparent;
@@ -318,17 +355,20 @@ textarea:focus {
   gap: 6px;
 }
 
+/* 【役割】選択中タブの強調表示 */
 .tab-btn.is-active {
   background: var(--surface);
   color: var(--primary-deep);
   box-shadow: 0 2px 6px rgba(185, 95, 122, 0.12);
 }
 
+/* 【役割】フォルダ行や検索結果を縦に並べるリスト枠 */
 .flat-list {
   display: flex;
   flex-direction: column;
 }
 
+/* 【役割】一覧の1行（フォルダ・サブフォルダ・検索結果） */
 .flat-row {
   width: 100%;
   background: transparent;
@@ -346,14 +386,17 @@ textarea:focus {
   transition: background 0.12s ease;
 }
 
+/* 【役割】一覧末尾の行は下線を消す */
 .flat-row:last-child {
   border-bottom: none;
 }
 
+/* 【役割】行ホバー時の淡い背景ハイライト */
 .flat-row:hover {
   background: #FFF6F9;
 }
 
+/* 【役割】行左側のアイコン＋タイトル領域 */
 .flat-row-main {
   display: flex;
   align-items: center;
@@ -361,6 +404,7 @@ textarea:focus {
   min-width: 0;
 }
 
+/* 【役割】行タイトルの省略表示（...）設定 */
 .flat-row-title {
   font-weight: 600;
   overflow: hidden;
@@ -368,6 +412,7 @@ textarea:focus {
   white-space: nowrap;
 }
 
+/* 【役割】行右側の鍵・共有・編集・削除・矢印メタ領域 */
 .flat-row-meta {
   display: flex;
   align-items: center;
@@ -377,6 +422,7 @@ textarea:focus {
   flex-shrink: 0;
 }
 
+/* 【役割】ビュー上部のナビゲーションバー */
 .view-nav-bar {
   display: flex;
   align-items: center;
@@ -388,6 +434,7 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
+/* 【役割】ビュー見出しタイトル */
 .view-heading {
   margin: 0;
   font-size: 16px;
@@ -395,6 +442,7 @@ textarea:focus {
   color: var(--primary-deep);
 }
 
+/* 【役割】上部・操作ボタン群のフレックス配置 */
 .memo-top-actions {
   display: flex;
   align-items: center;
@@ -402,14 +450,17 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
+/* 【役割】サブフォルダやメモのブロック余白 */
 .sub-block {
   margin-top: 10px;
 }
 
+/* 【役割】連続するサブブロック間の間隔 */
 .sub-block + .sub-block {
   margin-top: 18px;
 }
 
+/* 【役割】サブブロックの小見出しラベル */
 .sub-block-label {
   font-size: 12px;
   font-weight: 800;
@@ -418,16 +469,19 @@ textarea:focus {
   padding-left: 2px;
 }
 
+/* 【役割】共有アイテムやカード一覧の縦並びスタック */
 .list-stack {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
+/* 【役割】メモ詳細内のアイテム一覧下余白 */
 .item-list {
   margin-bottom: 12px;
 }
 
+/* 【役割】アイテムカード（サムネイル＋詳細情報の2カラム） */
 .item-card {
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -439,10 +493,12 @@ textarea:focus {
   align-items: start;
 }
 
+/* 【役割】購入済みアイテムカードの半透明表示 */
 .item-card.bought {
   opacity: 0.58;
 }
 
+/* 【役割】アイテムのサムネイル枠 */
 .item-thumb {
   width: 76px;
   height: 76px;
@@ -458,12 +514,14 @@ textarea:focus {
   overflow: hidden;
 }
 
+/* 【役割】サムネイル画像のフィット表示 */
 .item-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* 【役割】アイテムカード上部のタイトル・操作行 */
 .item-head {
   display: flex;
   justify-content: space-between;
@@ -471,26 +529,31 @@ textarea:focus {
   align-items: flex-start;
 }
 
+/* 【役割】アイテム名タイトル */
 .item-title {
   font-weight: 800;
   font-size: 15px;
 }
 
+/* 【役割】商品リンクの余白 */
 .item-link-wrap {
   margin: 4px 0;
 }
 
+/* 【役割】商品リンクのテキスト装飾 */
 .item-link {
   color: var(--primary-deep);
   font-size: 12px;
   font-weight: 700;
 }
 
+/* 【役割】アイテムメモ本文 */
 .item-memo {
   font-size: 13px;
   margin-top: 4px;
 }
 
+/* 【役割】重要度・場所・期限などのバッジ群 */
 .badges {
   display: flex;
   flex-wrap: wrap;
@@ -499,6 +562,7 @@ textarea:focus {
   font-size: 11px;
 }
 
+/* 【役割】バッジの基本ピルスタイル */
 .badge {
   background: var(--surface-soft);
   color: var(--primary-deep);
@@ -507,26 +571,31 @@ textarea:focus {
   font-weight: 700;
 }
 
+/* 【役割】高重要度バッジの色分け */
 .badge-high {
   background: #FFE2E8;
   color: var(--danger);
 }
 
+/* 【役割】購入場所バッジの色分け */
 .badge-place {
   background: #E8F2EE;
   color: #2F6452;
 }
 
+/* 【役割】優先度バッジの基本色 */
 .badge-priority {
   background: #FCE6EC;
   color: #9E4760;
 }
 
+/* 【役割】優先度バッジ（高）の色 */
 .badge-priority.badge-high {
   background: #FFE2E8;
   color: #C94A63;
 }
 
+/* 【役割】重要度・優先度バッジの段階別カラー（高・中・低） */
 .badge.badge-priority-high,
 .badge.badge-high {
   background: rgba(217, 79, 106, 0.78);
@@ -543,16 +612,19 @@ textarea:focus {
   color: #FFFFFF;
 }
 
+/* 【役割】入力フォームの2列グリッド */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
+/* 【役割】全幅を使うフォームフィールド */
 .field-full {
   grid-column: 1 / -1;
 }
 
+/* 【役割】フォーム項目のラベル */
 .field label {
   display: block;
   font-size: 12px;
@@ -561,12 +633,14 @@ textarea:focus {
   color: var(--primary-deep);
 }
 
+/* 【役割】フォーム送信ボタンの右寄せ配置 */
 .form-actions {
   margin-top: 12px;
   display: flex;
   justify-content: flex-end;
 }
 
+/* 【役割】行内のアイコンボタン（共有・編集・削除など） */
 .row-delete-btn {
   border: none;
   background: transparent;
@@ -576,21 +650,25 @@ textarea:focus {
   cursor: pointer;
 }
 
+/* 【役割】行内アイコンボタンのホバー時ハイライト */
 .row-delete-btn:hover {
   color: var(--primary-deep);
   background: #fde8ef;
 }
 
+/* 【役割】フォルダ操作行・ツールバーの下余白 */
 .folder-toolbar,
 .folder-action-row,
 .folder-detail-actions {
   margin-bottom: 16px;
 }
 
+/* 【役割】フォルダ中身画面のアクションボタン群下余白 */
 #folder-contents-view .memo-top-actions {
   margin-bottom: 14px;
 }
 
+/* 【役割】各種作成・編集ドロワーの上余白 */
 #subfolder-drawer,
 #direct-memo-drawer,
 .sub-folder-form,
@@ -605,22 +683,25 @@ textarea:focus {
   margin-top: 14px;
 }
 
+/* 【役割】サブフォルダ作成ボタンの文字色 */
 #btn-toggle-subfolder-drawer {
   color: var(--primary-deep);
 }
 
+/* 【役割】左寄せ開始のアクションボタン群 */
 .memo-top-actions--start {
   justify-content: flex-start;
   margin-bottom: 12px;
 }
 
+/* 【役割】フォルダヘッダー操作ボタン群の折り返し・間隔 */
 .folder-header-actions {
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 12px;
 }
 
-/* フォルダ中身画面の上部バー：1段目にタイトル中央、2段目（線の上）にボタン群を右寄せ */
+/* 【役割】フォルダ中身画面の上部バー：1段目にタイトル中央、2段目（線の上）にボタン群を右寄せ */
 #folder-contents-view .view-nav-bar.folder-nav-stack {
   display: flex;
   flex-direction: column;
@@ -631,6 +712,7 @@ textarea:focus {
   border-bottom: 1px solid var(--line);
 }
 
+/* 【役割】1段目（戻る・タイトル・バランス用スペーサー）の横並び */
 #folder-contents-view .folder-nav-top-row {
   display: flex;
   align-items: center;
@@ -638,24 +720,28 @@ textarea:focus {
   gap: 8px;
 }
 
+/* 【役割】左右エリアの幅バランス調整 */
 #folder-contents-view .folder-nav-left,
 #folder-contents-view .folder-nav-spacer {
   flex: 1 1 0;
   min-width: 0;
 }
 
+/* 【役割】戻るボタンの左寄せ配置 */
 #folder-contents-view .folder-nav-left {
   display: flex;
   align-items: center;
   justify-content: flex-start;
 }
 
+/* 【役割】フォルダタイトルの中央揃え */
 #folder-contents-view .folder-nav-title {
   flex: 0 1 auto;
   text-align: center;
   margin: 0;
 }
 
+/* 【役割】2段目（区切り線の上）のボタン群を右寄せ配置 */
 #folder-contents-view .folder-nav-bottom-row,
 #folder-contents-view .folder-nav-actions {
   display: flex;
@@ -665,10 +751,10 @@ textarea:focus {
   gap: 6px;
   margin-bottom: 0;
 }
+
+/* 【役割】スマホ・狭幅画面向けのコンテナ余白調整 */
 @media screen and (max-width: 780px) {
   .container {
     padding: 16px 12px 24px;
   }
-
 }
-

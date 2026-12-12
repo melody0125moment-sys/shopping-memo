@@ -1,6 +1,11 @@
 // =========================================================
 // 【役割】画面全体の描画（ビュー切り替え・ドロワー表示・一覧出力）
+// 【仕様】
+//   - 現在の状態（currentMemoId / currentFolderId）に応じて表示ビューを切り替える
+//   - ルートフォルダおよびサブフォルダ一覧は、js/folder-list.js の並び順と行生成を利用する
 // =========================================================
+
+// 【機能】メモ詳細画面の見出しテキストをクリアする
 function clearActiveMemoTitle_() {
     const titleEl = document.getElementById('active-memo-title');
     if (titleEl) {
@@ -8,6 +13,7 @@ function clearActiveMemoTitle_() {
     }
 }
 
+// 【機能】現在の画面状態に合わせて各ビューの表示／非表示と描画を実行する
 function renderApp() {
     const folderView = document.getElementById('folder-view');
     const contentsView = document.getElementById('folder-contents-view');
@@ -45,7 +51,10 @@ function renderApp() {
     clearActiveMemoTitle_();
 }
 
+// =========================================================
 // 【役割】階層パンくずリストの描画
+// 【仕様】ルート一覧・祖先フォルダ・選択中メモまでの階層リンクを組み立てる
+// =========================================================
 function renderBreadcrumb() {
     const nav = document.getElementById('breadcrumb');
     if (!nav) return;
@@ -79,8 +88,15 @@ function renderBreadcrumb() {
     nav.innerHTML = parts.join('');
 }
 
+// =========================================================
 // 【役割】ルートフォルダ一覧画面と追加ドロワーの描画
+// 【仕様】
+//   - 追加ドロワーの開閉状態を反映する
+//   - js/folder-list.js のカスタム並び順と並び替え案内文・行HTMLを適用する
+//   - folder-list.js 未読み込み時でも最低限の行描画でフォールバックする
+// =========================================================
 function renderRootFolderView() {
+    // ルートフォルダ追加ドロワーの表示・非表示を同期する
     const drawer = document.getElementById('root-folder-drawer');
     if (drawer) {
         drawer.hidden = !isFolderFormOpen;
@@ -89,13 +105,27 @@ function renderRootFolderView() {
     const listEl = document.getElementById('folder-list');
     if (!listEl) return;
 
-    const rootFolders = (APP_DATA.folders || []).filter(f => !f.parentId);
+    // カスタム並び順を反映したルートフォルダ一覧を取得（未定義時は元の配列順を使用）
+    const rootFolders = typeof getOrderedFoldersByParent_ === 'function'
+        ? getOrderedFoldersByParent_('')
+        : (APP_DATA.folders || []).filter(f => !f.parentId);
+
+    // フォルダが0件のときは案内メッセージを表示して終了
     if (!rootFolders.length) {
         listEl.innerHTML = `<div class="empty">フォルダがまだありません。「フォルダを追加する」から作ってみよう。</div>`;
         return;
     }
 
-    listEl.innerHTML = rootFolders.map(folder => {
+    // 「フォルダ一覧」見出し下に表示する小さな並び替え案内文
+    const hintHtml = typeof renderFolderReorderHintHtml_ === 'function'
+        ? renderFolderReorderHintHtml_()
+        : '';
+
+    // 長押し並び替え用属性付きのフォルダ行HTMLを生成して一覧に反映する
+    const rowsHtml = rootFolders.map(folder => {
+        if (typeof renderSortableFolderRowHtml_ === 'function') {
+            return renderSortableFolderRowHtml_(folder, '');
+        }
         const hasPass = Boolean(String(folder.passcode || '').trim());
         return `
             <div class="flat-row" data-folder-id="${escapeHtml(folder.folderId)}">
@@ -120,9 +150,17 @@ function renderRootFolderView() {
             </div>
         `;
     }).join('');
+
+    listEl.innerHTML = hintHtml + rowsHtml;
 }
 
+// =========================================================
 // 【役割】選択中フォルダの中身画面・ドロワー・サブフォルダ/メモ一覧の描画
+// 【仕様】
+//   - パスコード設定済みフォルダは見出し横に鍵マークを表示する
+//   - ロック状態やドロワー開閉状態に応じてボタン・一覧の表示を切り替える
+//   - サブフォルダ一覧はカスタム並び順と長押し並び替え行生成に対応する
+// =========================================================
 function renderFolderContentsView() {
     const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
     if (!folder) {
@@ -131,6 +169,7 @@ function renderFolderContentsView() {
         return;
     }
 
+    // パスコードが設定されているフォルダはタイトル横に鍵マークを表示する
     const heading = document.getElementById('current-folder-heading');
     if (heading) {
         const hasFolderPasscode = Boolean(
@@ -239,30 +278,44 @@ function renderFolderContentsView() {
         return;
     }
 
-    const childFolders = (APP_DATA.folders || []).filter(f => (f.parentId || '') === folder.folderId);
+    // 【機能】サブフォルダ一覧はカスタム並び順と長押し並び替え案内・行HTMLを適用する
+    const childFolders = typeof getOrderedFoldersByParent_ === 'function'
+        ? getOrderedFoldersByParent_(folder.folderId)
+        : (APP_DATA.folders || []).filter(f => (f.parentId || '') === folder.folderId);
+
     const childMemos = getSortedMemos_(
         (APP_DATA.memos || []).filter(m => (m.folderId || '') === folder.folderId)
     );
 
-    const folderRows = childFolders.map(sub => `
-        <div class="flat-row" data-folder-id="${escapeHtml(sub.folderId)}">
-            <div class="flat-row-main">
-                <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
-                <span class="flat-row-title">${escapeHtml(sub.name)}</span>
+    // サブフォルダ見出し下に表示する小さな並び替え案内文（「フォルダ一覧」と同じ文言）
+    const subFolderReorderHintHtml = typeof renderFolderReorderHintHtml_ === 'function'
+        ? renderFolderReorderHintHtml_()
+        : `<div class="folder-reorder-hint">長押しで並び替えを変更できます</div>`;
+
+    const folderRows = childFolders.map(sub => {
+        if (typeof renderSortableFolderRowHtml_ === 'function') {
+            return renderSortableFolderRowHtml_(sub, folder.folderId);
+        }
+        return `
+            <div class="flat-row" data-folder-id="${escapeHtml(sub.folderId)}">
+                <div class="flat-row-main">
+                    <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
+                    <span class="flat-row-title">${escapeHtml(sub.name)}</span>
+                </div>
+                <div class="flat-row-meta">
+                    ${sub.passcode ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
+                    <!-- 【役割】サブフォルダ名の編集ボタン -->
+                    <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="フォルダ名を編集">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
+                    <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="削除">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
             </div>
-            <div class="flat-row-meta">
-                ${sub.passcode ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
-                <!-- 【役割】サブフォルダ名の編集ボタン -->
-                <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="フォルダ名を編集">
-                    <i class="fa-solid fa-pencil"></i>
-                </button>
-                <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="削除">
-                    <i class="fa-solid fa-trash-can"></i>
-                </button>
-                <i class="fa-solid fa-chevron-right"></i>
-            </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 
     const memoCards = renderMemoCardsHtml_(childMemos);
 
@@ -286,12 +339,15 @@ function renderFolderContentsView() {
     `;
 
     listEl.innerHTML = `
-        ${folderRows ? `<div class="sub-block"><div class="sub-block-label">サブフォルダ</div>${folderRows}</div>` : ''}
+        ${folderRows ? `<div class="sub-block"><div class="sub-block-label">サブフォルダ</div>${subFolderReorderHintHtml}${folderRows}</div>` : ''}
         ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
 }
 
+// =========================================================
 // 【役割】検索結果の描画
+// 【仕様】入力文字列に部分一致するフォルダ・メモ・アイテムを抽出して一覧表示する
+// =========================================================
 function renderSearchResults() {
     const input = document.getElementById('search-all-input');
     const card = document.getElementById('search-results-card');

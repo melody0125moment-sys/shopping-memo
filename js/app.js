@@ -1,9 +1,11 @@
 // =========================================================
 // 【役割】新規メモ／編集フォームの自動保存と写真プレビュー同期
+// 【仕様】入力内容の下書き退避と、画像選択時のプレビュー表示・空枠表示を切り替える
 // =========================================================
 let directMemoAutoSaveTimer_ = null;
 let isDirectMemoAutoSaving_ = false;
 
+// 【機能】新規メモフォームの写真プレビュー画像有無に合わせて表示状態を同期する
 function syncDirectMemoPhotoState_() {
     const emptyBox = document.getElementById('dm-photo-empty');
     const previewWrap = document.getElementById('dm-photo-preview-wrap');
@@ -20,6 +22,7 @@ function syncDirectMemoPhotoState_() {
     previewWrap.style.display = hasImage ? '' : 'none';
 }
 
+// 【機能】新規メモドロワーが開いている場合のみドラフトの自動保存を発火する
 function triggerDirectMemoAutoSave_() {
     const drawer = document.getElementById('direct-memo-drawer');
     if (!drawer || drawer.hidden || isDirectMemoDrawerOpen === false) return;
@@ -28,6 +31,7 @@ function triggerDirectMemoAutoSave_() {
 
 // =========================================================
 // 【役割】イベント登録（重複しないよう単一のリスナーで管理）
+// 【仕様】画面内の各種ボタン・フォーム・委譲クリック・並び替えイベントをまとめて登録する
 // =========================================================
 function bindEvents() {
     // 検索入力・クリア
@@ -119,6 +123,7 @@ function bindEvents() {
         });
     });
 
+    // タブ非表示やページ離脱時にも未保存の下書きを退避する
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
             saveDirectMemoDraft_();
@@ -126,6 +131,7 @@ function bindEvents() {
     });
     window.addEventListener('pagehide', saveDirectMemoDraft_);
 
+    // 直接メモ用ファイルの読み込み＆プレビュー反映
     const dmPhotoFile = document.getElementById('dm-photo-file');
     if (dmPhotoFile) {
         dmPhotoFile.addEventListener('change', event => {
@@ -147,6 +153,7 @@ function bindEvents() {
         });
     }
 
+    // アイテム詳細フォーム用ファイルの読み込み＆プレビュー反映
     const itemPhotoFile = document.getElementById('f-photo-file');
     if (itemPhotoFile) {
         itemPhotoFile.addEventListener('change', event => {
@@ -177,7 +184,7 @@ function bindEvents() {
         });
     }
 
-    // 共有
+    // 共有URLコピーボタン
     const copyShareBtn = document.getElementById('btn-copy-share');
     if (copyShareBtn) {
         copyShareBtn.addEventListener('click', copyShareUrl);
@@ -255,7 +262,7 @@ function bindEvents() {
             return;
         }
 
-        // 検索結果クリック
+        // 検索結果クリック（フォルダ・メモ）
         const searchFolderRow = e.target.closest('.js-open-search-folder');
         if (searchFolderRow) {
             if (searchInput) searchInput.value = '';
@@ -283,7 +290,7 @@ function bindEvents() {
             return;
         }
 
-        // サブフォルダ作成ドロワー開閉
+        // サブフォルダ作成ドロワー開閉（最大階層チェック付き）
         if (e.target.closest('#btn-toggle-subfolder-drawer')) {
             if (getFolderDepth(currentFolderId) >= MAX_FOLDER_DEPTH) {
                 isSubfolderDrawerOpen = false;
@@ -297,7 +304,7 @@ function bindEvents() {
             return;
         }
 
-        // 直接メモ作成ドロワー開閉
+        // 直接メモ作成ドロワー開閉＆入力欄初期化・下書き復元
         if (e.target.closest('#btn-toggle-direct-memo-drawer')) {
             editingMemoId = '';
             isDirectMemoDrawerOpen = !isDirectMemoDrawerOpen;
@@ -384,8 +391,7 @@ function bindEvents() {
             return;
         }
 
-        // 戻るボタン
-        // 戻るボタン
+        // フォルダ中身画面から親フォルダ／一覧へ戻るボタン（離脱時にロック解除状態を解放）
         if (e.target.closest('#btn-back-to-folders')) {
             closeFolderShareBox_();
             const leavingFolderId = currentFolderId;
@@ -395,6 +401,8 @@ function bindEvents() {
             renderApp();
             return;
         }
+
+        // メモ詳細画面からフォルダ中身画面へ戻るボタン
         if (e.target.closest('#btn-back-to-contents')) {
             currentMemoId = '';
             resetItemFormState();
@@ -402,7 +410,7 @@ function bindEvents() {
             return;
         }
 
-        // パンくずクリック
+        // パンくずクリック（移動先と異なるフォルダを離れる場合はロック解除状態を解放）
         const crumbBtn = e.target.closest('#breadcrumb [data-folder-id]');
         if (crumbBtn) {
             closeFolderShareBox_();
@@ -470,6 +478,11 @@ function bindEvents() {
             selectMemo(memoRow.getAttribute('data-memo-id'));
         }
     });
+
+    // 【機能】フォルダ・サブフォルダ一覧の長押し並び替えイベント登録（js/folder-list.js に委譲）
+    if (typeof bindFolderLongPressSort === 'function') {
+        bindFolderLongPressSort();
+    }
 
     // Escapeキーで共有モーダルを閉じる
     document.addEventListener('keydown', (e) => {
@@ -552,8 +565,10 @@ function bindEvents() {
         }
     });
 }
+
 // =========================================================
 // 【役割】初期起動処理（イベント登録・キャッシュ即時描画・GAS最新同期）
+// 【仕様】URLパラメータに応じて共有モードまたは通常モードを初期化し、GASから最新データを取得する
 // =========================================================
 document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
@@ -617,6 +632,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (titleEl) titleEl.textContent = '共有データを読み込み中…';
         if (itemsEl) itemsEl.innerHTML = `<div class="empty">読み込み中…</div>`;
     } else {
+        // 通常モード：ローカルキャッシュがあれば即時描画してから最新データを同期する
         const cached = loadCachedAppData();
         if (cached) {
             APP_DATA = cached;
