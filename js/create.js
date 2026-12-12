@@ -84,6 +84,19 @@ async function createFolderWithName(name, parentId, passcode) {
 
 let isSavingDirectMemo_ = false;
 
+function startSavingToast_(message) {
+    showToast(message);
+    return setInterval(() => {
+        showToast(message);
+    }, 1500);
+}
+
+function stopSavingToast_(timerId) {
+    if (timerId) {
+        clearInterval(timerId);
+    }
+}
+
 // 【役割】新規メモ作成または既存メモ名の更新を保存する
 async function handleSaveDirectMemo(isAutoSave = false) {
     if (isSavingDirectMemo_) return;
@@ -122,111 +135,108 @@ async function handleSaveDirectMemo(isAutoSave = false) {
         const memoText = ((document.getElementById('dm-memo') || {}).value || '').trim();
         const targetFolderId = currentFolderId || '';
 
-        showToast(isAutoSave ? '自動保存中…' : 'メモを登録中…');
-
-        let targetMemoId = directMemoCreatedMemoId_;
-        if (!targetMemoId) {
-            const memoRes = await apiPost('createMemo', {
-                folderId: targetFolderId,
-                title: itemName,
-                note: '',
-                ownerId: APP_OWNER_ID
-            });
-            applyAppDataResponse(memoRes);
-
-            const createdMemo =
-                (memoRes && memoRes.memo) ||
-                (APP_DATA.memos || []).slice().reverse().find(m =>
-                    String((m && m.title) || '') === itemName &&
-                    String((m && m.folderId) || '') === targetFolderId
-                );
-
-            targetMemoId = String(
-                (memoRes && memoRes.createdMemoId) ||
-                (createdMemo && createdMemo.memoId) ||
-                ''
-            ).trim();
-
+        const savingToastTimer = startSavingToast_('メモを登録中…');
+        try {
+            let targetMemoId = directMemoCreatedMemoId_;
             if (!targetMemoId) {
-                throw new Error('メモIDの取得に失敗しました');
+                const memoRes = await apiPost('createMemo', {
+                    folderId: targetFolderId,
+                    title: itemName,
+                    note: '',
+                    ownerId: APP_OWNER_ID
+                });
+                applyAppDataResponse(memoRes);
+
+                const createdMemo =
+                    (memoRes && memoRes.memo) ||
+                    (APP_DATA.memos || []).slice().reverse().find(m =>
+                        String((m && m.title) || '') === itemName &&
+                        String((m && m.folderId) || '') === targetFolderId
+                    );
+
+                targetMemoId = String(
+                    (memoRes && memoRes.createdMemoId) ||
+                    (createdMemo && createdMemo.memoId) ||
+                    ''
+                ).trim();
+
+                if (!targetMemoId) {
+                    throw new Error('メモIDの取得に失敗しました');
+                }
+                directMemoCreatedMemoId_ = targetMemoId;
             }
-            directMemoCreatedMemoId_ = targetMemoId;
-        }
 
-        const itemPayload = {
-            memoId: targetMemoId,
-            itemName,
-            priority,
-            buyPlace,
-            dueDate,
-            productUrl,
-            newPhotoBase64: directMemoPhotoBase64 || '',
-            memo: memoText,
-            ownerId: APP_OWNER_ID
-        };
-        if (directMemoCreatedItemId_) {
-            itemPayload.itemId = directMemoCreatedItemId_;
-        }
-
-        // 先に手元の表示用データへ反映して一覧の体感を早める
-        if (Array.isArray(APP_DATA.items)) {
-            const tempId = directMemoCreatedItemId_ || ('temp_' + targetMemoId);
-            const existingIdx = APP_DATA.items.findIndex(it =>
-                String(it.itemId) === String(tempId) ||
-                (directMemoCreatedItemId_ && String(it.itemId) === String(directMemoCreatedItemId_))
-            );
-            const optimisticItem = {
-                ...(existingIdx >= 0 ? APP_DATA.items[existingIdx] : {}),
-                itemId: tempId,
+            const itemPayload = {
                 memoId: targetMemoId,
                 itemName,
-                name: itemName,
                 priority,
                 buyPlace,
                 dueDate,
                 productUrl,
+                newPhotoBase64: directMemoPhotoBase64 || '',
                 memo: memoText,
-                ...(directMemoPhotoBase64 ? { imageUrl: directMemoPhotoBase64 } : {})
+                ownerId: APP_OWNER_ID
             };
-            if (existingIdx >= 0) {
-                APP_DATA.items[existingIdx] = optimisticItem;
-            } else {
-                APP_DATA.items.push(optimisticItem);
+            if (directMemoCreatedItemId_) {
+                itemPayload.itemId = directMemoCreatedItemId_;
             }
-            if (typeof saveCachedAppData === 'function') {
-                saveCachedAppData(APP_DATA);
-            }
-            if (!isAutoSave) {
-                renderApp();
-            }
-        }
 
-        const itemRes = await apiPost('saveShoppingItem', itemPayload);
-        applyAppDataResponse(itemRes);
-
-        if (!directMemoCreatedItemId_) {
-            const savedItem =
-                (itemRes && itemRes.item) ||
-                (itemRes && itemRes.createdItemId && { itemId: itemRes.createdItemId }) ||
-                (APP_DATA.items || []).slice().reverse().find(it =>
-                    String(it.memoId) === String(targetMemoId) &&
-                    String(it.itemName || it.name || '') === itemName
+            // 先に手元の表示用データへ反映して一覧の体感を早める
+            if (Array.isArray(APP_DATA.items)) {
+                const tempId = directMemoCreatedItemId_ || ('temp_' + targetMemoId);
+                const existingIdx = APP_DATA.items.findIndex(it =>
+                    String(it.itemId) === String(tempId) ||
+                    (directMemoCreatedItemId_ && String(it.itemId) === String(directMemoCreatedItemId_))
                 );
-            if (savedItem && savedItem.itemId) {
-                directMemoCreatedItemId_ = savedItem.itemId;
+                const optimisticItem = {
+                    ...(existingIdx >= 0 ? APP_DATA.items[existingIdx] : {}),
+                    itemId: tempId,
+                    memoId: targetMemoId,
+                    itemName,
+                    name: itemName,
+                    priority,
+                    buyPlace,
+                    dueDate,
+                    productUrl,
+                    memo: memoText,
+                    ...(directMemoPhotoBase64 ? { imageUrl: directMemoPhotoBase64 } : {})
+                };
+                if (existingIdx >= 0) {
+                    APP_DATA.items[existingIdx] = optimisticItem;
+                } else {
+                    APP_DATA.items.push(optimisticItem);
+                }
+                if (typeof saveCachedAppData === 'function') {
+                    saveCachedAppData(APP_DATA);
+                }
+                if (!isAutoSave) {
+                    renderApp();
+                }
             }
+
+            const itemRes = await apiPost('saveShoppingItem', itemPayload);
+            applyAppDataResponse(itemRes);
+
+            if (!directMemoCreatedItemId_) {
+                const savedItem =
+                    (itemRes && itemRes.item) ||
+                    (itemRes && itemRes.createdItemId && { itemId: itemRes.createdItemId }) ||
+                    (APP_DATA.items || []).slice().reverse().find(it =>
+                        String(it.memoId) === String(targetMemoId) &&
+                        String(it.itemName || it.name || '') === itemName
+                    );
+                if (savedItem && savedItem.itemId) {
+                    directMemoCreatedItemId_ = savedItem.itemId;
+                }
+            }
+        } finally {
+            stopSavingToast_(savingToastTimer);
         }
 
-        if (!isAutoSave) {
-            resetDirectMemoForm();
-            renderApp();
-            renderSearchResults();
-            showToast('メモを登録しました');
-        } else {
-            clearDirectMemoDraft_();
-            renderSearchResults();
-            showToast('自動保存しました');
-        }
+        resetDirectMemoForm();
+        renderApp();
+        renderSearchResults();
+        showToast('メモを登録しました');
     } catch (err) {
         showToast('エラー: ' + err.message);
     } finally {

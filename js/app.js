@@ -23,29 +23,7 @@ function syncDirectMemoPhotoState_() {
 function triggerDirectMemoAutoSave_() {
     const drawer = document.getElementById('direct-memo-drawer');
     if (!drawer || drawer.hidden || isDirectMemoDrawerOpen === false) return;
-
-    const nameEl = document.getElementById('dm-item-name');
-    const itemName = nameEl ? nameEl.value.trim() : '';
-    if (!itemName) return;
-
     saveDirectMemoDraft_();
-
-    clearTimeout(directMemoAutoSaveTimer_);
-    directMemoAutoSaveTimer_ = setTimeout(async () => {
-        if (isDirectMemoAutoSaving_) return;
-        const currentDrawer = document.getElementById('direct-memo-drawer');
-        if (!currentDrawer || currentDrawer.hidden) return;
-
-        const currentName = (document.getElementById('dm-item-name')?.value || '').trim();
-        if (!currentName) return;
-
-        isDirectMemoAutoSaving_ = true;
-        try {
-            await handleSaveDirectMemo(true);
-        } finally {
-            isDirectMemoAutoSaving_ = false;
-        }
-    }, 500);
 }
 
 // =========================================================
