@@ -120,63 +120,6 @@ function renderRootFolderView() {
     }).join('');
 }
 
-// 【機能】メモ一覧カードの並べ替え状態（'default' | 'priority' | 'dueDate'）
-let memoSortOrder_ = 'default';
-
-function getMemoPriorityRank_(memoItems) {
-    const rankMap = { '高': 1, '中': 2, '低': 3 };
-    let best = 99;
-    (memoItems || []).forEach(it => {
-        const p = String((it && it.priority) || '').trim();
-        if (rankMap[p] !== undefined && rankMap[p] < best) {
-            best = rankMap[p];
-        }
-    });
-    return best;
-}
-
-function getMemoEarliestDueDate_(memoItems) {
-    let earliestTs = Infinity;
-    (memoItems || []).forEach(it => {
-        const raw = String((it && (it.dueDate || it.due_date || it.deadline)) || '').trim();
-        if (!raw) return;
-        const ts = Date.parse(raw);
-        if (!Number.isNaN(ts) && ts < earliestTs) {
-            earliestTs = ts;
-        }
-    });
-    return earliestTs === Infinity ? null : earliestTs;
-}
-
-function getSortedMemos_(memos) {
-    const list = Array.isArray(memos) ? [...memos] : [];
-    if (memoSortOrder_ === 'default') return list;
-
-    return list.sort((a, b) => {
-        const idA = String((a && a.memoId) || '');
-        const idB = String((b && b.memoId) || '');
-        const itemsA = (APP_DATA.items || []).filter(it => String((it && it.memoId) || '') === idA);
-        const itemsB = (APP_DATA.items || []).filter(it => String((it && it.memoId) || '') === idB);
-
-        if (memoSortOrder_ === 'priority') {
-            const diff = getMemoPriorityRank_(itemsA) - getMemoPriorityRank_(itemsB);
-            if (diff !== 0) return diff;
-            return 0;
-        }
-
-        if (memoSortOrder_ === 'dueDate') {
-            const tsA = getMemoEarliestDueDate_(itemsA);
-            const tsB = getMemoEarliestDueDate_(itemsB);
-            if (tsA === null && tsB === null) return 0;
-            if (tsA === null) return 1;
-            if (tsB === null) return -1;
-            return tsA - tsB;
-        }
-
-        return 0;
-    });
-}
-
 // 【役割】選択中フォルダの中身画面・ドロワー・サブフォルダ/メモ一覧の描画
 function renderFolderContentsView() {
     const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
@@ -314,71 +257,7 @@ function renderFolderContentsView() {
         </div>
     `).join('');
 
-    // 【機能】各メモを正方形サムネイル＋チェック欄付きメモ名＋重要度のカードブロックに変換する
-    const memoCards = childMemos.map(memo => {
-        const memoItems = (APP_DATA.items || []).filter(it => it.memoId === memo.memoId);
-
-        // 【機能】メモ内のアイテムから代表の重要度を取得し、高・中・低に応じたクラスを付ける
-        const topPriority = memoItems.length > 0 ? (memoItems[0].priority || '中') : '';
-        const priorityLevelClass =
-            topPriority === '高' ? 'is-high' :
-                topPriority === '低' ? 'is-low' : 'is-mid';
-        const priorityBadgeHtml = topPriority
-            ? `<span class="memo-card-priority ${priorityLevelClass}">重要度: ${escapeHtml(topPriority)}</span>`
-            : '';
-
-        // 【機能】先頭アイテム名があればそれをカード名に使い、なければメモタイトルを使う
-        const firstItem = memoItems[0] || null;
-        const firstItemName = firstItem ? (firstItem.itemName || firstItem.name || '') : '';
-        const cardTitle = firstItemName || memo.title || '';
-
-        // 【機能】メモ内の全アイテムが購入済み（またはメモ自体がチェック済み）ならチェック状態にする
-        const isMemoChecked = Boolean(
-            memo.isChecked ||
-            (memoItems.length > 0 && memoItems.every(it => Boolean(it.isBought)))
-        );
-
-        // 【機能】メモに紐づくアイテムから表示用の画像ソースを取得（なければ No Image 表示）
-        const firstWithPhoto = memoItems.find(it => it.photoUrl || it.photoBase64 || it.imageUrl || it.photo);
-        const photoSrc = firstWithPhoto
-            ? (firstWithPhoto.photoUrl || firstWithPhoto.photoBase64 || firstWithPhoto.imageUrl || firstWithPhoto.photo)
-            : '';
-
-        const thumbHtml = photoSrc
-            ? `<img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(cardTitle)}" />`
-            : `<span>No Image</span>`;
-
-        return `
-            <div class="memo-card ${isMemoChecked ? 'is-checked' : ''}" data-memo-id="${escapeHtml(memo.memoId)}">
-                <div class="memo-card-thumb">
-                    ${thumbHtml}
-                </div>
-                <div class="memo-card-title memo-card-title-row">
-                    <label class="memo-check-hitarea" onclick="event.stopPropagation()">
-                        <input
-                            type="checkbox"
-                            class="memo-quick-check js-toggle-memo-check"
-                            data-memo-id="${escapeHtml(memo.memoId)}"
-                            ${isMemoChecked ? 'checked' : ''}
-                            aria-label="メモの購入済みチェック"
-                        />
-                    </label>
-                    <span class="memo-card-title-text">${escapeHtml(cardTitle)}</span>
-                </div>
-                ${priorityBadgeHtml ? `<div class="memo-card-meta-row">${priorityBadgeHtml}</div>` : ''}
-                <div class="memo-card-footer">
-                    <div class="memo-card-actions">
-                        <button class="row-delete-btn js-rename-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="メモ名を編集">
-                            <i class="fa-solid fa-pencil"></i>
-                        </button>
-                        <button class="row-delete-btn js-delete-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="削除">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
+    const memoCards = renderMemoCardsHtml_(childMemos);
 
     if (!folderRows && !memoCards) {
         listEl.innerHTML = `<div class="empty">まだ中身がありません。「フォルダ作成」または「メモ作成」から追加しよう。</div>`;
@@ -391,7 +270,7 @@ function renderFolderContentsView() {
             <label class="memo-sort-wrap">
                 <span class="memo-sort-label">並び順</span>
                 <select id="memo-sort-select" class="memo-sort-select" aria-label="メモの並び順">
-                    <option value="default" ${memoSortOrder_ === 'default' ? 'selected' : ''}>デフォルト</option>
+                    <option value="default" ${memoSortOrder_ === 'default' ? 'selected' : ''}>登録順</option>
                     <option value="priority" ${memoSortOrder_ === 'priority' ? 'selected' : ''}>重要度順</option>
                     <option value="dueDate" ${memoSortOrder_ === 'dueDate' ? 'selected' : ''}>期限順</option>
                 </select>
@@ -460,7 +339,7 @@ function renderMemoDetailView() {
 
     // 【機能】各アイテムを、そのまま入力・写真変更ができるフォーム風カードで描画する
     listEl.innerHTML = items.map(item => {
-       const boughtClass = item.isBought ? 'bought' : '';
+        const boughtClass = item.isBought ? 'bought' : '';
         const itemTitle = item.itemName || item.name || '';
         const itemId = escapeHtml(item.itemId);
         const currentPrio = item.priority || '中';
