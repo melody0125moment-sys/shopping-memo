@@ -487,7 +487,7 @@ async function handleRenameFolder(folderId) {
 
         const hiddenButtons = [];
         if (actionContainer) {
-            actionContainer.querySelectorAll('.js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
+            actionContainer.querySelectorAll('.js-share-folder, .js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
                 hiddenButtons.push({
                     el: btn,
                     prevHidden: btn.hidden,
@@ -772,43 +772,83 @@ function handleRenameMemo(memoId) {
     }
 }
 // =========================================================
+
 // 【役割】スマホ幅（max-width: 780px）でのリネーム入力欄の横スクロール追従
+
 // 【仕様】入力が増えたときやフォーカス時に、入力欄内の横スクロールを末尾へ合わせ、
-//         右側の操作ボタンが見切れないよう入力欄の幅をコンパクトに保つ
+
+// 右側の操作ボタンが見切れないよう入力欄の幅をコンパクトに保つ
+
 // =========================================================
+
 function isMobileRenameViewport_() {
-    return typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(max-width: 780px)').matches;
+
+return typeof window !== 'undefined' &&
+
+typeof window.matchMedia === 'function' &&
+
+window.matchMedia('(max-width: 780px)').matches;
+
 }
+
+
 
 function syncMobileRenameScroll_(inputEl) {
-    if (!inputEl || !isMobileRenameViewport_()) return;
 
-    // 呼び出し側で設定した入力欄の幅は維持し、入力末尾へ横スクロールだけ追従させる
-    inputEl.style.overflowX = 'auto';
+if (!inputEl || !isMobileRenameViewport_()) return;
 
-    requestAnimationFrame(() => {
-        inputEl.scrollLeft = inputEl.scrollWidth;
-    });
+
+
+// 呼び出し側で設定した入力欄の幅は維持し、入力末尾へ横スクロールだけ追従させる
+
+inputEl.style.overflowX = 'auto';
+
+
+
+requestAnimationFrame(() => {
+
+inputEl.scrollLeft = inputEl.scrollWidth;
+
+});
+
 }
 
+
+
 document.addEventListener('input', (e) => {
-    const target = e.target;
-    if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
-    syncMobileRenameScroll_(target);
+
+const target = e.target;
+
+if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
+
+syncMobileRenameScroll_(target);
+
 });
+
+
 
 document.addEventListener('focusin', (e) => {
-    const target = e.target;
-    if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
-    syncMobileRenameScroll_(target);
+
+const target = e.target;
+
+if (!target || !target.classList || !target.classList.contains('inline-rename-input')) return;
+
+syncMobileRenameScroll_(target);
+
 });
 
+
+
 document.addEventListener('click', (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest('#btn-rename-current-folder') : null;
-    if (!btn) return;
-    if (typeof currentFolderId !== 'undefined' && currentFolderId && typeof handleRenameFolder === 'function') {
-        handleRenameFolder(currentFolderId);
-    }
+
+const btn = e.target && e.target.closest ? e.target.closest('#btn-rename-current-folder') : null;
+
+if (!btn) return;
+
+if (typeof currentFolderId !== 'undefined' && currentFolderId && typeof handleRenameFolder === 'function') {
+
+handleRenameFolder(currentFolderId);
+
+}
+
 });
