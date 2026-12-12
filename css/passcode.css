@@ -117,3 +117,9 @@
     white-space: nowrap;
     flex: 0 0 auto;
 }
+
+.folder-nav-title .folder-lock-icon {
+  margin-left: 6px;
+  font-size: 0.85em;
+  vertical-align: middle;
+}

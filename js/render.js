@@ -132,7 +132,14 @@ function renderFolderContentsView() {
     }
 
     const heading = document.getElementById('current-folder-heading');
-    if (heading) heading.textContent = folder.name;
+    if (heading) {
+        const hasFolderPasscode = Boolean(
+            String(folder.passcode || '').trim() || folder.hasPasscode
+        );
+        heading.innerHTML = hasFolderPasscode
+            ? `${escapeHtml(folder.name)} <i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>`
+            : escapeHtml(folder.name);
+    }
 
     const lockedBox = document.getElementById('folder-locked-box');
     const unlockedWrap = document.getElementById('folder-unlocked-content');
