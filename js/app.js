@@ -22,7 +22,7 @@ function syncDirectMemoPhotoState_() {
 
 function triggerDirectMemoAutoSave_() {
     const drawer = document.getElementById('direct-memo-drawer');
-    if (!drawer || drawer.hidden) return;
+    if (!drawer || drawer.hidden || isDirectMemoDrawerOpen === false) return;
 
     const nameEl = document.getElementById('dm-item-name');
     const itemName = nameEl ? nameEl.value.trim() : '';
@@ -33,6 +33,9 @@ function triggerDirectMemoAutoSave_() {
     clearTimeout(directMemoAutoSaveTimer_);
     directMemoAutoSaveTimer_ = setTimeout(async () => {
         if (isDirectMemoAutoSaving_) return;
+        const currentDrawer = document.getElementById('direct-memo-drawer');
+        if (!currentDrawer || currentDrawer.hidden) return;
+
         const currentName = (document.getElementById('dm-item-name')?.value || '').trim();
         if (!currentName) return;
 
@@ -42,7 +45,7 @@ function triggerDirectMemoAutoSave_() {
         } finally {
             isDirectMemoAutoSaving_ = false;
         }
-    }, 250);
+    }, 500);
 }
 
 // =========================================================
@@ -103,13 +106,14 @@ function bindEvents() {
     }
 
     // 直接メモ作成・アイテム登録・画像プレビュー
-    const saveDirectMemoBtn = document.getElementById('btn-save-direct-memo');
-if (saveDirectMemoBtn) {
-    saveDirectMemoBtn.addEventListener('click', () => {
-        clearTimeout(directMemoAutoSaveTimer_);
-        handleSaveDirectMemo(false);
-    });
-}
+   const saveDirectMemoBtn = document.getElementById('btn-save-direct-memo');
+    if (saveDirectMemoBtn) {
+        saveDirectMemoBtn.addEventListener('click', async () => {
+            clearTimeout(directMemoAutoSaveTimer_);
+            isDirectMemoAutoSaving_ = false;
+            await handleSaveDirectMemo(false);
+        });
+    }
 
     const closeDirectMemoBtn = document.getElementById('btn-close-direct-memo');
     if (closeDirectMemoBtn) {

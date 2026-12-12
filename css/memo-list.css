@@ -61,8 +61,10 @@
 .memo-card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 4px;
+  margin-top: auto;
+  padding-top: 2px;
 }
 
 .memo-card-count {

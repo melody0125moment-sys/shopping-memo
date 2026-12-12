@@ -125,9 +125,6 @@ function renderMemoCardsHtml_(childMemos) {
                 ${dueDateHtml ? `<div class="memo-card-meta-row">${dueDateHtml}</div>` : ''}
                 <div class="memo-card-footer">
                     <div class="memo-card-actions">
-                        <button class="row-delete-btn js-rename-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="メモ名を編集">
-                            <i class="fa-solid fa-pencil"></i>
-                        </button>
                         <button class="row-delete-btn js-delete-memo" type="button" data-memo-id="${escapeHtml(memo.memoId)}" title="削除">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
