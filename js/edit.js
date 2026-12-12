@@ -482,6 +482,9 @@ async function handleRenameFolder(folderId) {
         if (targetEl.dataset.editing === 'true') return;
         targetEl.dataset.editing = 'true';
 
+        // 万が一残っている古いバーがあれば先に片付ける
+        document.querySelectorAll('.mobile-folder-rename-bar').forEach(el => el.remove());
+
         const hiddenButtons = [];
         if (actionContainer) {
             actionContainer.querySelectorAll('.js-rename-folder, .js-delete-folder, .fa-chevron-right').forEach(btn => {
@@ -495,33 +498,77 @@ async function handleRenameFolder(folderId) {
             });
         }
 
-        const isMobile = typeof isMobileRenameViewport_ === 'function'
-            ? isMobileRenameViewport_()
-            : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 780px)').matches);
+        const isMobile =
+            (typeof window !== 'undefined' && window.innerWidth <= 780) ||
+            (typeof isMobileRenameViewport_ === 'function' && isMobileRenameViewport_()) ||
+            (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 780px)').matches);
+
+        const isDetailHeading = targetEl.id === 'current-folder-heading';
+        const navTopRow = isDetailHeading ? targetEl.closest('.folder-nav-top-row') : null;
+        const navLeft = navTopRow ? navTopRow.querySelector('.folder-nav-left') : null;
+        const navSpacer = navTopRow ? navTopRow.querySelector('.folder-nav-spacer') : null;
+
+        const prevNavLeftStyle = navLeft ? { flex: navLeft.style.flex, whiteSpace: navLeft.style.whiteSpace } : null;
+        const prevNavSpacerStyle = navSpacer ? { flex: navSpacer.style.flex, display: navSpacer.style.display } : null;
+        const prevTargetStyle = {
+            flex: targetEl.style.flex,
+            width: targetEl.style.width,
+            minWidth: targetEl.style.minWidth,
+            maxWidth: targetEl.style.maxWidth
+        };
+
+        if (isMobile && isDetailHeading) {
+            // スマホ上段で「< 戻る」が縦折れせず、フォームを長く取れるようにする
+            if (navLeft) {
+                navLeft.style.flex = '0 0 auto';
+                navLeft.style.whiteSpace = 'nowrap';
+            }
+            if (navSpacer) {
+                navSpacer.style.flex = '0 0 0px';
+                navSpacer.style.display = 'none';
+            }
+            targetEl.style.flex = '1 1 auto';
+            targetEl.style.width = 'auto';
+            targetEl.style.minWidth = '180px';
+            targetEl.style.maxWidth = 'calc(100% - 70px)';
+        }
 
         const originalName = target.name || '';
         const input = document.createElement('input');
         input.type = 'text';
         input.value = originalName;
         input.className = 'inline-rename-input';
-        input.style.width = isMobile ? '160px' : '240px';
-        input.style.maxWidth = isMobile ? '45vw' : '320px';
-        input.style.padding = isMobile ? '3px 8px' : '5px 10px';
+        if (isMobile && isDetailHeading) {
+            input.style.setProperty('width', '210px', 'important');
+            input.style.setProperty('max-width', 'calc(100% - 76px)', 'important');
+            input.style.setProperty('min-width', '170px', 'important');
+            input.style.setProperty('flex', '1 1 auto', 'important');
+        } else if (isMobile) {
+            input.style.setProperty('width', '210px', 'important');
+            input.style.setProperty('max-width', '58vw', 'important');
+            input.style.setProperty('min-width', '150px', 'important');
+            input.style.setProperty('flex', '0 1 auto', 'important');
+        } else {
+            input.style.setProperty('width', '320px', 'important');
+            input.style.setProperty('max-width', '420px', 'important');
+        }
+        input.style.padding = '5px 10px';
         input.style.fontSize = '14px';
         input.style.fontWeight = '700';
         input.style.color = '#3B2C32';
         input.style.background = '#FFFFFF';
-        input.style.border = isMobile ? '2px solid #D97B93' : '1px solid rgba(158, 71, 96, 0.35)';
+        input.style.border = '1px solid rgba(158, 71, 96, 0.35)';
         input.style.borderRadius = '8px';
         input.style.display = 'inline-block';
+        input.style.boxSizing = 'border-box';
 
         const actionWrap = document.createElement('span');
         actionWrap.className = 'inline-rename-actions';
         actionWrap.style.display = 'inline-flex';
         actionWrap.style.alignItems = 'center';
-        actionWrap.style.gap = '4px';
-        actionWrap.style.marginLeft = '6px';
+        actionWrap.style.gap = '6px';
         actionWrap.style.flexShrink = '0';
+        actionWrap.style.marginLeft = '6px';
 
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
@@ -536,19 +583,49 @@ async function handleRenameFolder(folderId) {
         actionWrap.appendChild(cancelBtn);
         actionWrap.appendChild(saveBtn);
 
+        let mobileActionRow = null;
+
         [input, saveBtn, cancelBtn].forEach(el => {
             el.addEventListener('click', e => e.stopPropagation());
             el.addEventListener('mousedown', e => e.stopPropagation());
         });
 
-        targetEl.textContent = '';
-        targetEl.appendChild(input);
+        const mountEditor = () => {
+            if (isMobile && isDetailHeading && navTopRow && navTopRow.parentElement) {
+                if (!mobileActionRow) {
+                    mobileActionRow = document.createElement('div');
+                    mobileActionRow.className = 'mobile-folder-rename-bar';
+                    mobileActionRow.style.display = 'flex';
+                    mobileActionRow.style.alignItems = 'center';
+                    mobileActionRow.style.justifyContent = 'flex-end';
+                    mobileActionRow.style.gap = '6px';
+                    mobileActionRow.style.width = '100%';
+                    mobileActionRow.style.marginTop = '2px';
+                    mobileActionRow.addEventListener('click', e => e.stopPropagation());
+                    mobileActionRow.addEventListener('mousedown', e => e.stopPropagation());
+                }
+                actionWrap.style.marginLeft = '0';
+                mobileActionRow.innerHTML = '';
+                mobileActionRow.appendChild(actionWrap);
 
-        if (actionContainer) {
-            actionContainer.appendChild(actionWrap);
-        } else {
-            targetEl.after(actionWrap);
-        }
+                targetEl.textContent = '';
+                targetEl.appendChild(input);
+
+                if (navTopRow.nextElementSibling !== mobileActionRow) {
+                    navTopRow.after(mobileActionRow);
+                }
+            } else {
+                targetEl.textContent = '';
+                targetEl.appendChild(input);
+                if (actionContainer) {
+                    actionContainer.appendChild(actionWrap);
+                } else {
+                    targetEl.after(actionWrap);
+                }
+            }
+        };
+
+        mountEditor();
 
         const keepAliveObserver = new MutationObserver(() => {
             if (finished) return;
@@ -559,11 +636,7 @@ async function handleRenameFolder(folderId) {
                 if (latestEl) {
                     targetEl = latestEl;
                     targetEl.dataset.editing = 'true';
-                    targetEl.textContent = '';
-                    targetEl.appendChild(input);
-                    if (actionContainer && document.body.contains(actionContainer)) {
-                        actionContainer.appendChild(actionWrap);
-                    }
+                    mountEditor();
                     input.focus();
                 }
             }
@@ -578,7 +651,28 @@ async function handleRenameFolder(folderId) {
             keepAliveObserver.disconnect();
             delete targetEl.dataset.editing;
 
+            if (mobileActionRow) {
+                mobileActionRow.style.display = 'none';
+                mobileActionRow.remove();
+            }
+            document.querySelectorAll('.mobile-folder-rename-bar').forEach(el => el.remove());
+            actionWrap.style.display = 'none';
             actionWrap.remove();
+            input.remove();
+
+            if (navLeft && prevNavLeftStyle) {
+                navLeft.style.flex = prevNavLeftStyle.flex;
+                navLeft.style.whiteSpace = prevNavLeftStyle.whiteSpace;
+            }
+            if (navSpacer && prevNavSpacerStyle) {
+                navSpacer.style.flex = prevNavSpacerStyle.flex;
+                navSpacer.style.display = prevNavSpacerStyle.display;
+            }
+            targetEl.style.flex = prevTargetStyle.flex;
+            targetEl.style.width = prevTargetStyle.width;
+            targetEl.style.minWidth = prevTargetStyle.minWidth;
+            targetEl.style.maxWidth = prevTargetStyle.maxWidth;
+
             hiddenButtons.forEach(({ el, prevHidden, prevDisplay }) => {
                 el.hidden = prevHidden;
                 el.style.display = prevDisplay;
@@ -691,11 +785,7 @@ function isMobileRenameViewport_() {
 function syncMobileRenameScroll_(inputEl) {
     if (!inputEl || !isMobileRenameViewport_()) return;
 
-    // 右側の「キャンセル」「変更する」ボタンが見える幅を確保し、長い文字は入力欄内を横スクロールさせる
-    inputEl.style.flex = '0 1 auto';
-    inputEl.style.width = '100px';
-    inputEl.style.minWidth = '80px';
-    inputEl.style.maxWidth = '28vw';
+    // 呼び出し側で設定した入力欄の幅は維持し、入力末尾へ横スクロールだけ追従させる
     inputEl.style.overflowX = 'auto';
 
     requestAnimationFrame(() => {
