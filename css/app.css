@@ -144,16 +144,30 @@ body {
   font-size: 12px;
 }
 
-/* 【役割】パンくずの各階層ボタン（ピル型） */
+/* 【役割】パンくずの各階層ボタン（ピル型・縦幅を広めに確保しアイコンと文字の間隔・縦位置を整える） */
 .crumb-btn {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--primary-deep);
   border-radius: 999px;
-  padding: 3px 10px;
+  padding: 7px 13px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
+}
+
+/* 【役割】パンくずボタン内アイコンの縦位置ズレ防止 */
+.crumb-btn i {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  transform: translateY(-0.5px);
 }
 
 /* 【役割】パンくずボタンのホバー時背景 */
@@ -376,13 +390,14 @@ textarea:focus {
   flex-direction: column;
 }
 
-/* 【役割】一覧の1行（フォルダ・サブフォルダ・検索結果） */
+/* 【役割】一覧の1行（フォルダ・サブフォルダ・検索結果：縦幅を広めに確保） */
 .flat-row {
   width: 100%;
+  min-height: 58px;
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--line);
-  padding: 13px 4px;
+  padding: 18px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -428,6 +443,12 @@ textarea:focus {
   color: var(--muted);
   font-size: 12px;
   flex-shrink: 0;
+}
+
+/* 【役割】フォルダ行右側の「>」シェブロンアイコンサイズ */
+.flat-row-meta .fa-chevron-right {
+  font-size: 15px;
+  padding-left: 2px;
 }
 
 /* 【役割】ビュー上部のナビゲーションバー */
@@ -648,14 +669,20 @@ textarea:focus {
   justify-content: flex-end;
 }
 
-/* 【役割】行内のアイコンボタン（共有・編集・削除など） */
+/* 【役割】行内のアイコンボタン（共有・編集・削除など：タップしやすいサイズに拡大） */
 .row-delete-btn {
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 4px 6px;
-  border-radius: 6px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 7px 8px;
+  font-size: 15px;
+  border-radius: 8px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 【役割】行内アイコンボタンのホバー時ハイライト */
@@ -760,7 +787,7 @@ textarea:focus {
   margin-bottom: 0;
 }
 
-/* 【役割】スマホ・狭幅画面向けの横幅余白調整（窮屈さ解消） */
+/* 【役割】スマホ・狭幅画面向けの横幅余白・パンくず縦幅・フォルダ行縦幅・操作アイコンサイズ調整 */
 @media screen and (max-width: 780px) {
   .container {
     padding: 16px 18px 24px;
@@ -771,7 +798,33 @@ textarea:focus {
     padding: 18px 16px;
   }
 
-  
+ /* 【役割】スマホ幅でパンくずボタンの縦幅・余白・アイコン間隔を広めに確保 */
+  .crumb-btn {
+    padding: 9px 15px;
+    min-height: 38px;
+    gap: 7px;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  /* 【役割】スマホ幅でフォルダ行の縦幅を広く確保 */
+  .flat-row {
+    min-height: 66px;
+    padding: 20px 6px;
+  }
+
+  /* 【役割】スマホ幅でフォルダ横の共有・ペン・ゴミ箱ボタンを大きく確保 */
+  .row-delete-btn {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 8px 9px;
+    font-size: 16px;
+  }
+
+  /* 【役割】スマホ幅でフォルダ行右側の「>」アイコンを大きく表示 */
+  .flat-row-meta .fa-chevron-right {
+    font-size: 16px;
+  }
 }
 
 /* 【役割】通常表示では「。」の改行要素を非表示にし、スマホ幅（max-width: 780px）のみ改行させる */

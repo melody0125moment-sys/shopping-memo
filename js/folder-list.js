@@ -188,6 +188,7 @@ function bindFolderLongPressSort() {
     let activeRow = null;
     let siblingRows = [];
     let suppressNextClick = false;
+    let lastTouchStartAt = 0;
 
     // タッチ・マウス・ポインターイベントから Y 座標を取得する
     function getClientY_(e) {
@@ -219,9 +220,14 @@ function bindFolderLongPressSort() {
         }
     }
 
-    // ドラッグ中に付与した transform やクラスをすべて元に戻す
+    // ドラッグ中に付与した transform やクラスをすべて元に戻す（DOM上の残留行も一掃）
     function clearVisualStyles_() {
-        siblingRows.forEach(r => {
+        const targets = new Set([
+            ...siblingRows,
+            ...document.querySelectorAll('.js-longpress-folder, .is-longpress-sorting, .is-shifting')
+        ]);
+        targets.forEach(r => {
+            if (!r) return;
             r.classList.remove('is-longpress-sorting', 'is-shifting');
             r.style.transform = '';
             r.style.touchAction = '';
@@ -271,6 +277,7 @@ function bindFolderLongPressSort() {
                 clearHoldTimer_();
                 activeRow = null;
                 detachMoveUpListeners_();
+                clearVisualStyles_();
             }
             return;
         }
@@ -336,7 +343,7 @@ function bindFolderLongPressSort() {
         }
     }
 
-    // 移動・終了用のグローバルリスナーを解除する
+    // 移動・終了・中断用のグローバルリスナーを解除する
     function detachMoveUpListeners_() {
         window.removeEventListener('mousemove', onMove_);
         window.removeEventListener('touchmove', onMove_);
@@ -346,10 +353,20 @@ function bindFolderLongPressSort() {
         window.removeEventListener('touchcancel', onEnd_);
         window.removeEventListener('pointerup', onEnd_);
         window.removeEventListener('pointercancel', onEnd_);
+        window.removeEventListener('blur', onEnd_);
+        window.removeEventListener('contextmenu', onEnd_);
+        document.removeEventListener('visibilitychange', onEnd_);
     }
 
     // 押し始めハンドラ（PC/スマホ共通）
     function onStart_(e) {
+        if (e.type === 'touchstart') {
+            lastTouchStartAt = Date.now();
+        } else if (e.type === 'mousedown' && Date.now() - lastTouchStartAt < 700) {
+            // タッチ直後の合成 mousedown による二重初期化を防ぐ
+            return;
+        }
+
         if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
         if (e.button !== undefined && e.button !== 0 && !e.touches) return;
         if (e.target.closest('.row-delete-btn, button, input, textarea, select')) return;
@@ -387,6 +404,9 @@ function bindFolderLongPressSort() {
         window.addEventListener('touchcancel', onEnd_);
         window.addEventListener('pointerup', onEnd_);
         window.addEventListener('pointercancel', onEnd_);
+        window.addEventListener('blur', onEnd_);
+        window.addEventListener('contextmenu', onEnd_);
+        document.addEventListener('visibilitychange', onEnd_);
 
         holdTimer = setTimeout(() => {
             if (!activeRow || fromIndex < 0) return;
