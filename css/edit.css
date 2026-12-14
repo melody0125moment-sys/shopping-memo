@@ -234,6 +234,22 @@
   }
 }
 
-.detail-sheet-photo-wrap .js-paste-inline-photo {
-  margin-top: 12px;
+.detail-sheet-photo-wrap .photo-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.detail-sheet-photo-wrap .js-paste-inline-photo,
+.detail-sheet-photo-wrap .js-change-inline-photo,
+.detail-sheet-photo-wrap .js-clear-inline-photo {
+  margin-top: 0;
+}
+
+.detail-sheet-photo-wrap .detail-sheet-photo,
+.detail-sheet-photo-wrap .detail-sheet-photo--empty {
+  margin: 0 auto;
 }

@@ -65,7 +65,7 @@ function renderMemoDetailView() {
         const currentPrio = item.priority || '中';
         const itemDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
 
-        // 【機能】中央上部に配置する大きめ画像と「写真を変更」「貼り付け」ボタンのHTMLを生成する
+        // 【機能】中央上部に配置する大きめ画像と「貼り付け」「写真を変更」「クリア」ボタンのHTMLを生成する
         const photoEl = item.imageUrl
             ? `<img id="inline-photo-img-${itemId}" class="detail-sheet-photo" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(itemTitle)}" />`
             : `<div id="inline-photo-img-${itemId}" class="detail-sheet-photo detail-sheet-photo--empty">No Image</div>`;
@@ -85,15 +85,20 @@ function renderMemoDetailView() {
 
                 <!-- 【機能】入力フォームと同じレイアウトで各項目を直接編集できるように配置 -->
                 <div class="form-grid detail-sheet-grid">
-                   <div class="field field-full detail-sheet-photo-wrap">
+                    <div class="field field-full detail-sheet-photo-wrap">
                         ${photoEl}
                         <input id="inline-photo-file-${itemId}" class="js-inline-photo-file" data-item-id="${itemId}" type="file" accept="image/*" hidden />
-                        <button class="btn btn-sm js-paste-inline-photo" type="button" data-item-id="${itemId}">
-                            <i class="fa-regular fa-clipboard"></i> 貼り付け
-                        </button>
-                        <button class="btn btn-sm js-change-inline-photo" type="button" data-item-id="${itemId}">
-                            <i class="fa-regular fa-image"></i> 写真を変更
-                        </button>
+                        <div class="photo-action-row">
+                            <button class="btn btn-sm js-paste-inline-photo" type="button" data-item-id="${itemId}">
+                                <i class="fa-regular fa-clipboard"></i> 貼り付け
+                            </button>
+                            <button class="btn btn-sm js-change-inline-photo" type="button" data-item-id="${itemId}">
+                                <i class="fa-regular fa-image"></i> 写真を変更
+                            </button>
+                            <button class="btn btn-sm js-clear-inline-photo" type="button" data-item-id="${itemId}">
+                                <i class="fa-regular fa-trash-can"></i> クリア
+                            </button>
+                        </div>
                     </div>
 
                     <div class="field">
@@ -137,7 +142,7 @@ function renderMemoDetailView() {
         `;
     }).join('');
 
-    // 【機能】各カードの「写真を変更」・ファイル選択・入力欄の自動保存イベントを紐付ける
+    // 【機能】各カードの「貼り付け」「写真を変更」「クリア」・ファイル選択・入力欄の自動保存イベントを紐付ける
     if (typeof bindInlineItemEvents === 'function') {
         bindInlineItemEvents(listEl);
     }
@@ -208,16 +213,6 @@ function bindInlineItemEvents(containerEl) {
         });
     });
 
-    // 「写真を変更」ボタンから隠しファイル input を開く
-    containerEl.querySelectorAll('.js-change-inline-photo').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const itemId = btn.getAttribute('data-item-id');
-            const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
-            if (fileInput) fileInput.click();
-        });
-    });
-
     // 「貼り付け」ボタンからクリップボードの画像を取り込んでプレビュー＆自動保存する
     containerEl.querySelectorAll('.js-paste-inline-photo').forEach(btn => {
         btn.addEventListener('click', async (e) => {
@@ -279,6 +274,51 @@ function bindInlineItemEvents(containerEl) {
                     showToast('クリップボードの読み取りが許可されませんでした');
                 }
             }
+        });
+    });
+
+    // 「写真を変更」ボタンから隠しファイル input を開く
+    containerEl.querySelectorAll('.js-change-inline-photo').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
+            if (fileInput) fileInput.click();
+        });
+    });
+
+    // 「クリア」ボタンでインライン画像の選択・貼り付け状態を解除し、No Image に戻して自動保存する
+    containerEl.querySelectorAll('.js-clear-inline-photo').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            const cardEl = btn.closest('.detail-sheet-card');
+            if (!itemId || !cardEl) return;
+
+            inlinePhotoBase64Map[itemId] = '';
+
+            const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
+            if (fileInput) fileInput.value = '';
+
+            const originalItem = (APP_DATA.items || []).find(it => it.itemId === itemId);
+            if (originalItem) {
+                originalItem.imageUrl = '';
+            }
+
+            const currentImg = document.getElementById(`inline-photo-img-${itemId}`);
+            if (currentImg) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.id = `inline-photo-img-${itemId}`;
+                emptyDiv.className = 'detail-sheet-photo detail-sheet-photo--empty';
+                emptyDiv.textContent = 'No Image';
+                currentImg.replaceWith(emptyDiv);
+            }
+
+            if (typeof showToast === 'function') {
+                showToast('写真をクリアしました');
+            }
+
+            await triggerAutoSaveForCard(cardEl, itemId);
         });
     });
 

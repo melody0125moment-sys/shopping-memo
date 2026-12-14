@@ -379,8 +379,7 @@ async function handleSaveItem() {
 }
 
 // =========================================================
-// 【役割】「貼り付け」ボタン押下によるクリップボード画像取り込み
-// 【仕様】クリップボード内の画像データを読み込み、開いているフォームのプレビューへ反映する
+// 【役割】新規作成・追加フォームでの「貼り付け」「クリア」ボタン対応
 // =========================================================
 function applyPastedImageFileToForm_(file) {
     if (!file || !String(file.type || '').startsWith('image/')) return false;
@@ -437,6 +436,59 @@ function applyPastedImageFileToForm_(file) {
     return true;
 }
 
+function clearActiveFormPhoto_() {
+    const dmDrawer = document.getElementById('direct-memo-drawer');
+    const isDmOpen =
+        (typeof isDirectMemoDrawerOpen !== 'undefined' && isDirectMemoDrawerOpen) ||
+        (dmDrawer && !dmDrawer.hidden);
+
+    if (isDmOpen) {
+        if (typeof directMemoPhotoBase64 !== 'undefined') {
+            directMemoPhotoBase64 = '';
+        }
+        const fileEl = document.getElementById('dm-photo-file');
+        if (fileEl) fileEl.value = '';
+
+        const wrap = document.getElementById('dm-photo-preview-wrap');
+        const img = document.getElementById('dm-photo-preview-img');
+        if (img) img.removeAttribute('src');
+        if (wrap) wrap.hidden = true;
+
+        if (typeof syncDirectMemoPhotoState_ === 'function') {
+            syncDirectMemoPhotoState_();
+        }
+        if (typeof saveDirectMemoDraft_ === 'function') {
+            saveDirectMemoDraft_();
+        }
+        if (typeof showToast === 'function') {
+            showToast('写真をクリアしました');
+        }
+        return;
+    }
+
+    const itemDrawer = document.getElementById('item-form-drawer');
+    const isItemOpen =
+        (typeof isItemFormOpen !== 'undefined' && isItemFormOpen) ||
+        (itemDrawer && !itemDrawer.hidden);
+
+    if (isItemOpen) {
+        if (typeof pendingPhotoBase64 !== 'undefined') {
+            pendingPhotoBase64 = '';
+        }
+        const fileEl = document.getElementById('f-photo-file');
+        if (fileEl) fileEl.value = '';
+
+        const wrap = document.getElementById('photo-preview-wrap');
+        const img = document.getElementById('photo-preview-img');
+        if (img) img.removeAttribute('src');
+        if (wrap) wrap.hidden = true;
+
+        if (typeof showToast === 'function') {
+            showToast('写真をクリアしました');
+        }
+    }
+}
+
 if (!window.__pastePhotoButtonBound_) {
     window.__pastePhotoButtonBound_ = true;
     document.addEventListener('click', async e => {
@@ -472,6 +524,16 @@ if (!window.__pastePhotoButtonBound_) {
     });
 }
 
+if (!window.__clearPhotoButtonBound_) {
+    window.__clearPhotoButtonBound_ = true;
+    document.addEventListener('click', e => {
+        const clearBtn = e.target.closest('#btn-dm-clear-photo');
+        if (!clearBtn) return;
+        e.preventDefault();
+        clearActiveFormPhoto_();
+    });
+}
+
 if (!window.__createFormImagePasteBound_) {
     window.__createFormImagePasteBound_ = true;
     document.addEventListener('paste', event => {
@@ -488,3 +550,4 @@ if (!window.__createFormImagePasteBound_) {
         }
     });
 }
+
