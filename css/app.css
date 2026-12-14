@@ -271,6 +271,8 @@ input[type="password"],
 select,
 textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 10px;
@@ -648,6 +650,11 @@ textarea:focus {
   gap: 10px;
 }
 
+/* 【役割】グリッド子要素の最小幅オーバーフロー防止 */
+.form-grid > .field {
+  min-width: 0;
+}
+
 /* 【役割】全幅を使うフォームフィールド */
 .field-full {
   grid-column: 1 / -1;
@@ -798,6 +805,15 @@ textarea:focus {
     padding: 18px 16px;
   }
 
+  /* 【役割】スマホ幅で日付入力欄の右端はみ出しを防止 */
+  .form-grid input[type="date"],
+  input[type="date"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   /* 【役割】スマホ幅でパンくずボタンの縦幅・余白・アイコン間隔を広めに確保 */
   .crumb-btn {
     padding: 9px 15px;
@@ -882,9 +898,6 @@ textarea:focus {
   textarea,
   input[type="text"],
   input[type="url"],
-  input[type="date"],
-  input[type="time"],
-  input[type="datetime-local"],
   input[type="password"],
   input[type="search"],
   input[type="email"],
@@ -902,7 +915,15 @@ textarea:focus {
     font-size: max(16px, 1rem) !important;
     touch-action: manipulation;
   }
+
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    font-size: 14px;
+    touch-action: manipulation;
+  }
 }
+
 /* =========================================================
    【役割】スマホ幅（max-width: 780px）でフォルダ中身画面の操作ボタン群を1列・中央揃えにし、
            フォルダ名とボタン行との縦間隔を広げる
