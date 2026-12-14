@@ -22,6 +22,8 @@
   padding: 14px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .detail-sheet-card.bought {
@@ -148,6 +150,8 @@
 .detail-sheet-card .form-grid,
 #item-form-drawer .form-grid {
   grid-template-columns: minmax(0, 1fr) 156px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* 場所・期限のグリッド配置を維持（PC / タブレット基準） */
@@ -163,6 +167,8 @@
 #item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
   grid-column: span 1;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   justify-self: stretch;
 }
 
@@ -229,6 +235,8 @@
   .detail-sheet-card .form-grid,
   #item-form-drawer .form-grid {
     grid-template-columns: minmax(0, 1fr) 133px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* スマホ幅：場所・期限をそれぞれ全幅にして入力しやすくする */
@@ -247,6 +255,8 @@
   #item-form-drawer .form-grid > .field:has(input[type="date"]) {
     grid-column: 1 / -1;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   #memo-detail-panel .form-grid > .field,
@@ -284,8 +294,21 @@
   #f-due-date {
     display: block;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 6px 8px;
     font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  #memo-detail-panel input[type="date"]::-webkit-date-and-time-value,
+  .detail-sheet-card input[type="date"]::-webkit-date-and-time-value,
+  #item-form-drawer input[type="date"]::-webkit-date-and-time-value,
+  [id$="-due-date"]::-webkit-date-and-time-value,
+  [id^="inline-date-"]::-webkit-date-and-time-value,
+  #f-due-date::-webkit-date-and-time-value {
+    min-width: 0;
+    max-width: 100%;
   }
 
   /* フォーム内の文字サイズをスマホ向けに縮小 */
