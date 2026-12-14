@@ -2,6 +2,7 @@
 // 【役割】編集処理（詳細描画・インライン編集・名前変更・パスコード設定・ロック解除）
 // =========================================================
 const inlinePhotoBase64Map = {};
+const inlineClearedPhotoMap = {};
 const inlineLastSavedSnapshotMap = {};
 
 function normalizeDateInputValue(rawVal) {
@@ -291,7 +292,7 @@ function buildInlineItemSnapshot(cardEl, itemId) {
     const dateVal = getInlineDueDateValue_(cardEl, itemId);
     const urlVal = (cardEl.querySelector(`#inline-url-${CSS.escape(itemId)}`)?.value || '').trim();
     const memoVal = (cardEl.querySelector(`#inline-memo-${CSS.escape(itemId)}`)?.value || '').trim();
-    const photoVal = inlinePhotoBase64Map[itemId] || '';
+    const photoVal = inlineClearedPhotoMap[itemId] ? '__CLEARED__' : (inlinePhotoBase64Map[itemId] || '');
 
     return JSON.stringify({
         nameVal,
@@ -438,6 +439,7 @@ function bindInlineItemEvents(containerEl) {
             if (!itemId || !cardEl) return;
 
             inlinePhotoBase64Map[itemId] = '';
+            inlineClearedPhotoMap[itemId] = true;
 
             const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
             if (fileInput) fileInput.value = '';
@@ -632,8 +634,9 @@ async function handleSaveInlineItem(itemId) {
     const productUrl = ((document.getElementById(`inline-url-${itemId}`) || {}).value || '').trim();
     const memoText = ((document.getElementById(`inline-memo-${itemId}`) || {}).value || '').trim();
 
-    const newBase64 = inlinePhotoBase64Map[itemId] || '';
-    const keepImageUrl = !newBase64 && originalItem && originalItem.imageUrl ? originalItem.imageUrl : '';
+    const isCleared = Boolean(inlineClearedPhotoMap[itemId]);
+    const newBase64 = isCleared ? '' : (inlinePhotoBase64Map[itemId] || '');
+    const keepImageUrl = (!isCleared && !newBase64 && originalItem && originalItem.imageUrl) ? originalItem.imageUrl : '';
 
     try {
         if (originalItem) {
@@ -644,7 +647,7 @@ async function handleSaveInlineItem(itemId) {
             originalItem.dueDate = dueDate;
             originalItem.productUrl = productUrl;
             originalItem.memo = memoText;
-            if (newBase64) {
+            if (isCleared || newBase64) {
                 originalItem.imageUrl = newBase64;
             }
         }
@@ -663,12 +666,14 @@ async function handleSaveInlineItem(itemId) {
             productUrl,
             imageUrl: keepImageUrl,
             newPhotoBase64: newBase64,
+            clearPhoto: isCleared,
             memo: memoText,
             ownerId: APP_OWNER_ID
         };
 
         await apiPost('saveShoppingItem', payload);
         delete inlinePhotoBase64Map[itemId];
+        delete inlineClearedPhotoMap[itemId];
 
         if (cardEl) {
             inlineLastSavedSnapshotMap[itemId] = buildInlineItemSnapshot(cardEl, itemId);
