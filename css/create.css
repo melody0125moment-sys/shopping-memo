@@ -128,64 +128,139 @@
   grid-template-columns: minmax(0, 1fr) 156px;
 }
 
-/* スマホ幅（max-width: 780px） */
+/* PCでも「場所」と「期限」はそれぞれ2行（全幅）に分ける */
+#direct-memo-drawer .form-grid > .field:has(#dm-buy-place),
+#direct-memo-drawer .form-grid > .field:has(.due-date-inline-row),
+#direct-memo-drawer .form-grid > .field:has(#dm-due-year) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 期限プルダウン（年＋年 / 月＋月 / 日＋日 + クリア） */
+/* 期限プルダウン（年＋年 / 月＋月 / 日＋日 + クリア） */
+.due-date-inline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.due-date-inline-row .due-date-select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+#dm-due-year {
+  flex: 0 1 78px;
+  width: 78px;
+}
+
+#dm-due-month,
+#dm-due-day {
+  flex: 0 1 56px;
+  width: 56px;
+}
+
+.due-unit-text {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.due-unit-text:last-of-type {
+  margin-right: 6px;
+}
+
+.due-clear-btn {
+  flex: 0 0 auto;
+  margin-left: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 @media screen and (max-width: 780px) {
-  .dm-photo-box--empty,
-  .dm-photo-box,
-  #direct-memo-drawer .photo-preview-img {
-    width: 128px;
-    height: 128px;
+  .due-date-inline-row {
+    gap: 3px;
   }
 
-  /* 写真操作ボタンを1行に収めつつ押しやすい縦幅を確保 */
-  #direct-memo-drawer .photo-action-row {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    width: auto;
+  .due-date-inline-row .due-date-select {
+    padding: 6px 4px;
+    font-size: 12.5px;
   }
 
-  #direct-memo-drawer .photo-action-row .btn-sm {
-    flex: 0 0 auto;
-    margin: 0;
-    min-height: 36px;
-    padding: 8px 10px;
+  #dm-due-year {
+    flex: 0 1 68px;
+    width: 68px;
+  }
+
+  #dm-due-month,
+  #dm-due-day {
+    flex: 0 1 48px;
+    width: 48px;
+  }
+
+  .due-unit-text {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+
+  .due-unit-text:last-of-type {
+    margin-right: 4px;
+  }
+
+  .due-clear-btn {
+    margin-left: 0;
+    padding: 4px 6px;
     font-size: 11px;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  }
+}
+
+@media screen and (max-width: 780px) {
+  .due-date-inline-row {
+    gap: 3px;
   }
 
-  /* 左列（アイテム名）を広く、右列（重要度）をスマホ向けに調整 */
-  #direct-memo-drawer .form-grid,
-  #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 133px;
+  .due-date-inline-row .due-date-select {
+    padding: 6px 4px;
+    font-size: 12.5px;
   }
 
-  /* スマホ幅：場所・期限をそれぞれ全幅にして入力しやすくする */
-  #direct-memo-drawer .form-grid > .field:has(#dm-buy-place),
-  #direct-memo-drawer .form-grid > .field:has(#dm-due-date),
-  #direct-memo-drawer .form-grid > .field:has(input[type="date"]),
-  #item-form-drawer .form-grid > .field:has(#f-buy-place),
-  #item-form-drawer .form-grid > .field:has(#f-due-date),
-  #item-form-drawer .form-grid > .field:has(input[type="date"]) {
-    grid-column: 1 / -1;
-    width: 100%;
+  #dm-due-year {
+    flex: 0 1 68px;
+    width: 68px;
   }
 
-  #direct-memo-drawer .form-grid > .field,
-  #direct-memo-drawer .field,
-  #direct-memo-drawer .field > input,
-  #direct-memo-drawer .field > select,
-  #direct-memo-drawer .field > textarea,
-  #direct-memo-drawer input[type="date"],
-  #dm-due-date {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+  #dm-due-month,
+  #dm-due-day {
+    flex: 0 1 48px;
+    width: 48px;
+  }
+
+  .due-unit-text {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+
+  .due-unit-text:last-of-type {
+    margin-right: 6px;
+  }
+
+  .due-clear-btn {
+    padding: 4px 5px;
+    font-size: 11px;
   }
 
   /* 上の入力欄と左右の端・余白基準を揃える */
@@ -261,6 +336,7 @@
   }
 
   .form-grid > .field:has(input[type="date"]),
+  .form-grid > .field:has(.due-date-inline-row),
   .form-grid > .field:has([id$="-due-date"]),
   .form-grid > .field:has([id^="inline-date-"]) {
     grid-column: 1 / -1;

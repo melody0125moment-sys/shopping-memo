@@ -2,6 +2,35 @@ let directMemoCreatedMemoId_ = '';
 let directMemoCreatedItemId_ = '';
 let directMemoDraftSuppressedUntil_ = 0;
 
+function getDirectMemoDueDateValue_() {
+    if (typeof window.getDirectMemoDueDateValue === 'function') {
+        return String(window.getDirectMemoDueDateValue() || '').trim();
+    }
+    const y = ((document.getElementById('dm-due-year') || {}).value || '').trim();
+    const m = ((document.getElementById('dm-due-month') || {}).value || '').trim();
+    const d = ((document.getElementById('dm-due-day') || {}).value || '').trim();
+    if (!y || !m || !d) return '';
+    return `${y}-${m}-${d}`;
+}
+
+function setDirectMemoDueDateValue_(isoDateStr) {
+    if (typeof window.setDirectMemoDueDateValue === 'function') {
+        window.setDirectMemoDueDateValue(isoDateStr || '');
+        return;
+    }
+    const dueEl = document.getElementById('dm-due-date');
+    if (dueEl) dueEl.value = isoDateStr || '';
+}
+
+function resetDirectMemoDueDatePicker_() {
+    if (typeof window.resetDirectMemoDueDatePicker === 'function') {
+        window.resetDirectMemoDueDatePicker();
+        return;
+    }
+    const dueEl = document.getElementById('dm-due-date');
+    if (dueEl) dueEl.value = '';
+}
+
 // =========================================================
 // 【役割】新規作成処理（フォルダ・メモ・アイテム）とフォーム初期化
 // =========================================================
@@ -13,11 +42,13 @@ function resetDirectMemoForm() {
     directMemoCreatedItemId_ = '';
     clearDirectMemoDraft_();
 
-    const ids = ['dm-item-name', 'dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
+    const ids = ['dm-item-name', 'dm-buy-place', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
     ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
+
+    resetDirectMemoDueDatePicker_();
 
     const prio = document.getElementById('dm-priority');
     if (prio) prio.value = '中';
@@ -137,7 +168,7 @@ async function handleSaveDirectMemo(isAutoSave = false) {
 
         const priority = (document.getElementById('dm-priority') || {}).value || '中';
         const buyPlace = ((document.getElementById('dm-buy-place') || {}).value || '').trim();
-        const dueDate = ((document.getElementById('dm-due-date') || {}).value || '').trim();
+        const dueDate = getDirectMemoDueDateValue_();
         const productUrl = ((document.getElementById('dm-product-url') || {}).value || '').trim();
         const memoText = ((document.getElementById('dm-memo') || {}).value || '').trim();
         const targetFolderId = currentFolderId || '';
@@ -265,7 +296,7 @@ function saveDirectMemoDraft_() {
         itemName: ((document.getElementById('dm-item-name') || {}).value || '').trim(),
         priority: (document.getElementById('dm-priority') || {}).value || '中',
         buyPlace: ((document.getElementById('dm-buy-place') || {}).value || '').trim(),
-        dueDate: ((document.getElementById('dm-due-date') || {}).value || '').trim(),
+        dueDate: getDirectMemoDueDateValue_(),
         productUrl: ((document.getElementById('dm-product-url') || {}).value || '').trim(),
         memoText: ((document.getElementById('dm-memo') || {}).value || '').trim(),
         photoBase64: directMemoPhotoBase64 || ''
@@ -306,7 +337,7 @@ function restoreDirectMemoDraft_() {
         setVal('dm-item-name', draft.itemName || '');
         setVal('dm-priority', draft.priority || '中');
         setVal('dm-buy-place', draft.buyPlace || '');
-        setVal('dm-due-date', draft.dueDate || '');
+        setDirectMemoDueDateValue_(draft.dueDate || '');
         setVal('dm-product-url', draft.productUrl || '');
         setVal('dm-memo', draft.memoText || '');
 
@@ -551,5 +582,187 @@ if (!window.__createFormImagePasteBound_) {
     });
 }
 
+// =========================================================
+// 【役割】新規メモ作成の「年・月・日プルダウン＋クリア」初期化と値操作
+// =========================================================
+(function initDirectMemoDueDatePicker() {
+    const yearEl = document.getElementById('dm-due-year');
+    const monthEl = document.getElementById('dm-due-month');
+    const dayEl = document.getElementById('dm-due-day');
+    const clearBtn = document.getElementById('btn-dm-clear-due');
+    if (!yearEl || !monthEl || !dayEl) return;
 
+    const now = new Date();
+    const baseYear = now.getFullYear();
+    const todayYearVal = String(baseYear);
+    const todayMonthVal = String(now.getMonth() + 1).padStart(2, '0');
+    const todayDayVal = String(now.getDate()).padStart(2, '0');
+    const startYear = baseYear - 1;
+    const endYear = baseYear + 10;
 
+    function getDaysInMonth(yearNum, monthNum) {
+        if (!yearNum || !monthNum) return 31;
+        return new Date(yearNum, monthNum, 0).getDate();
+    }
+
+    function buildYearOptions(selectedVal) {
+        const current = selectedVal !== undefined ? String(selectedVal) : String(yearEl.value || '');
+        yearEl.innerHTML = '<option value="">--</option>';
+        for (let y = startYear; y <= endYear; y++) {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = String(y);
+            yearEl.appendChild(opt);
+        }
+        if (current && !Array.from(yearEl.options).some(o => o.value === current)) {
+            const extra = document.createElement('option');
+            extra.value = current;
+            extra.textContent = current;
+            yearEl.appendChild(extra);
+        }
+        yearEl.value = current;
+    }
+
+    function buildMonthOptions(selectedVal) {
+        const current = selectedVal !== undefined ? String(selectedVal) : String(monthEl.value || '');
+        monthEl.innerHTML = '<option value="">--</option>';
+        for (let m = 1; m <= 12; m++) {
+            const val = String(m).padStart(2, '0');
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = String(m);
+            monthEl.appendChild(opt);
+        }
+        monthEl.value = current;
+    }
+
+    function buildDayOptions(selectedVal) {
+        const yNum = parseInt(yearEl.value, 10) || baseYear;
+        const mNum = parseInt(monthEl.value, 10) || (now.getMonth() + 1);
+        const maxDay = getDaysInMonth(yNum, mNum);
+        const rawCurrent = selectedVal !== undefined ? String(selectedVal) : String(dayEl.value || '');
+        const currentNum = rawCurrent ? parseInt(rawCurrent, 10) : 0;
+
+        dayEl.innerHTML = '<option value="">--</option>';
+        for (let d = 1; d <= maxDay; d++) {
+            const val = String(d).padStart(2, '0');
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = String(d);
+            dayEl.appendChild(opt);
+        }
+
+        if (currentNum >= 1) {
+            const clamped = Math.min(currentNum, maxDay);
+            dayEl.value = String(clamped).padStart(2, '0');
+        } else {
+            dayEl.value = '';
+        }
+    }
+
+    function ensureTodayOnOpen(targetEl) {
+        if (targetEl && !targetEl.value) {
+            if (targetEl === yearEl) {
+                buildYearOptions(todayYearVal);
+            } else if (targetEl === monthEl) {
+                buildMonthOptions(todayMonthVal);
+            } else if (targetEl === dayEl) {
+                const yNum = parseInt(yearEl.value, 10) || baseYear;
+                const mNum = parseInt(monthEl.value, 10) || (now.getMonth() + 1);
+                const maxDay = getDaysInMonth(yNum, mNum);
+                const clampedToday = String(Math.min(now.getDate(), maxDay)).padStart(2, '0');
+                buildDayOptions(clampedToday);
+            }
+            if (typeof saveDirectMemoDraft_ === 'function') {
+                saveDirectMemoDraft_();
+            }
+        }
+    }
+
+    function resetDirectMemoDueDate() {
+        buildYearOptions('');
+        buildMonthOptions('');
+        buildDayOptions('');
+    }
+
+    function getDirectMemoDueDateValue() {
+        const y = String(yearEl.value || '').trim();
+        const m = String(monthEl.value || '').trim();
+        const d = String(dayEl.value || '').trim();
+        if (!y && !m && !d) return '';
+        if (!y || !m || !d) return '';
+        return `${y}-${m}-${d}`;
+    }
+
+    function setDirectMemoDueDateValue(isoDateStr) {
+        const match = String(isoDateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) {
+            resetDirectMemoDueDate();
+            return;
+        }
+        buildYearOptions(match[1]);
+        buildMonthOptions(match[2]);
+        buildDayOptions(match[3]);
+    }
+
+    [yearEl, monthEl, dayEl].forEach(el => {
+        el.addEventListener('pointerdown', () => ensureTodayOnOpen(el));
+        el.addEventListener('focus', () => ensureTodayOnOpen(el));
+    });
+
+    yearEl.addEventListener('change', () => {
+        if (yearEl.value && !monthEl.value) {
+            buildMonthOptions(todayMonthVal);
+        }
+        if (yearEl.value && !dayEl.value) {
+            buildDayOptions(todayDayVal);
+        } else {
+            buildDayOptions(dayEl.value);
+        }
+        if (typeof saveDirectMemoDraft_ === 'function') {
+            saveDirectMemoDraft_();
+        }
+    });
+
+    monthEl.addEventListener('change', () => {
+        if (monthEl.value && !yearEl.value) {
+            buildYearOptions(todayYearVal);
+        }
+        if (monthEl.value && !dayEl.value) {
+            buildDayOptions(todayDayVal);
+        } else {
+            buildDayOptions(dayEl.value);
+        }
+        if (typeof saveDirectMemoDraft_ === 'function') {
+            saveDirectMemoDraft_();
+        }
+    });
+
+    dayEl.addEventListener('change', () => {
+        if (dayEl.value && !yearEl.value) {
+            buildYearOptions(todayYearVal);
+        }
+        if (dayEl.value && !monthEl.value) {
+            buildMonthOptions(todayMonthVal);
+        }
+        if (typeof saveDirectMemoDraft_ === 'function') {
+            saveDirectMemoDraft_();
+        }
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetDirectMemoDueDate();
+            if (typeof saveDirectMemoDraft_ === 'function') {
+                saveDirectMemoDraft_();
+            }
+        });
+    }
+
+    resetDirectMemoDueDate();
+
+    window.resetDirectMemoDueDatePicker = resetDirectMemoDueDate;
+    window.getDirectMemoDueDateValue = getDirectMemoDueDateValue;
+    window.setDirectMemoDueDateValue = setDirectMemoDueDateValue;
+})();

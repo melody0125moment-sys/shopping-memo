@@ -385,3 +385,29 @@
     font-size: 11px;
   }
 }
+
+@media screen and (max-width: 780px) {
+  .form-grid > .field:has(input[type="date"]),
+  .form-grid > .field:has([id$="-due-date"]),
+  .form-grid > .field:has([id^="inline-date-"]) {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  input[type="date"],
+  #dm-due-date,
+  #f-due-date,
+  [id$="-due-date"],
+  [id^="inline-date-"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
