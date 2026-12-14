@@ -377,3 +377,114 @@ async function handleSaveItem() {
         showToast('エラー: ' + err.message);
     }
 }
+
+// =========================================================
+// 【役割】「貼り付け」ボタン押下によるクリップボード画像取り込み
+// 【仕様】クリップボード内の画像データを読み込み、開いているフォームのプレビューへ反映する
+// =========================================================
+function applyPastedImageFileToForm_(file) {
+    if (!file || !String(file.type || '').startsWith('image/')) return false;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+        const dataUrl = String((ev && ev.target && ev.target.result) || '');
+        if (!dataUrl) return;
+
+        const dmDrawer = document.getElementById('direct-memo-drawer');
+        const isDmOpen =
+            (typeof isDirectMemoDrawerOpen !== 'undefined' && isDirectMemoDrawerOpen) ||
+            (dmDrawer && !dmDrawer.hidden);
+
+        if (isDmOpen) {
+            if (typeof directMemoPhotoBase64 !== 'undefined') {
+                directMemoPhotoBase64 = dataUrl;
+            }
+            const wrap = document.getElementById('dm-photo-preview-wrap');
+            const img = document.getElementById('dm-photo-preview-img');
+            if (img) img.src = dataUrl;
+            if (wrap) wrap.hidden = false;
+            if (typeof syncDirectMemoPhotoState_ === 'function') {
+                syncDirectMemoPhotoState_();
+            }
+            if (typeof saveDirectMemoDraft_ === 'function') {
+                saveDirectMemoDraft_();
+            }
+            if (typeof showToast === 'function') {
+                showToast('画像を貼り付けました');
+            }
+            return;
+        }
+
+        const itemDrawer = document.getElementById('item-form-drawer');
+        const isItemOpen =
+            (typeof isItemFormOpen !== 'undefined' && isItemFormOpen) ||
+            (itemDrawer && !itemDrawer.hidden);
+
+        if (isItemOpen) {
+            if (typeof pendingPhotoBase64 !== 'undefined') {
+                pendingPhotoBase64 = dataUrl;
+            }
+            const wrap = document.getElementById('photo-preview-wrap');
+            const img = document.getElementById('photo-preview-img');
+            if (img) img.src = dataUrl;
+            if (wrap) wrap.hidden = false;
+            if (typeof showToast === 'function') {
+                showToast('画像を貼り付けました');
+            }
+        }
+    };
+    reader.readAsDataURL(file);
+    return true;
+}
+
+if (!window.__pastePhotoButtonBound_) {
+    window.__pastePhotoButtonBound_ = true;
+    document.addEventListener('click', async e => {
+        const pasteBtn = e.target.closest('#btn-dm-paste-photo');
+        if (!pasteBtn) return;
+
+        try {
+            if (!navigator.clipboard || !navigator.clipboard.read) {
+                if (typeof showToast === 'function') {
+                    showToast('このブラウザでは貼り付けボタンに非対応です');
+                }
+                return;
+            }
+
+            const clipboardItems = await navigator.clipboard.read();
+            for (const item of clipboardItems) {
+                const imgType = item.types.find(t => String(t || '').startsWith('image/'));
+                if (imgType) {
+                    const blob = await item.getType(imgType);
+                    applyPastedImageFileToForm_(blob);
+                    return;
+                }
+            }
+
+            if (typeof showToast === 'function') {
+                showToast('クリップボードに画像がありません');
+            }
+        } catch (_) {
+            if (typeof showToast === 'function') {
+                showToast('クリップボードの読み取りが許可されませんでした');
+            }
+        }
+    });
+}
+
+if (!window.__createFormImagePasteBound_) {
+    window.__createFormImagePasteBound_ = true;
+    document.addEventListener('paste', event => {
+        const clipboardData = event.clipboardData || window.clipboardData;
+        const items = clipboardData && clipboardData.items ? Array.from(clipboardData.items) : [];
+        const imageItem = items.find(it => it && it.kind === 'file' && String(it.type || '').startsWith('image/'));
+        if (!imageItem) return;
+
+        const file = imageItem.getAsFile();
+        if (!file) return;
+
+        if (applyPastedImageFileToForm_(file)) {
+            event.preventDefault();
+        }
+    });
+}

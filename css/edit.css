@@ -233,3 +233,7 @@
     font-size: 11px;
   }
 }
+
+.detail-sheet-photo-wrap .js-paste-inline-photo {
+  margin-top: 12px;
+}

@@ -171,6 +171,78 @@ function bindEvents() {
         });
     }
 
+    // クリップボード画像貼り付け（Ctrl+V / ペースト）でプレビュー反映
+    const applyPastedImageFile_ = (file) => {
+        if (!file || !String(file.type || '').startsWith('image/')) return false;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+            const dataUrl = String((ev && ev.target && ev.target.result) || '');
+            if (!dataUrl) return;
+
+            // 1. 新規メモ／編集ドロワー（#direct-memo-drawer）が開いている場合
+            const dmDrawer = document.getElementById('direct-memo-drawer');
+            const isDmOpen =
+                (typeof isDirectMemoDrawerOpen !== 'undefined' && isDirectMemoDrawerOpen) ||
+                (dmDrawer && !dmDrawer.hidden);
+
+            if (isDmOpen) {
+                if (typeof directMemoPhotoBase64 !== 'undefined') {
+                    directMemoPhotoBase64 = dataUrl;
+                }
+                const wrap = document.getElementById('dm-photo-preview-wrap');
+                const img = document.getElementById('dm-photo-preview-img');
+                if (img) img.src = dataUrl;
+                if (wrap) wrap.hidden = false;
+                if (typeof syncDirectMemoPhotoState_ === 'function') {
+                    syncDirectMemoPhotoState_();
+                }
+                if (typeof saveDirectMemoDraft_ === 'function') {
+                    saveDirectMemoDraft_();
+                }
+                if (typeof showToast === 'function') {
+                    showToast('画像を貼り付けました');
+                }
+                return;
+            }
+
+            // 2. アイテム詳細フォーム（#item-form-drawer）が開いている場合
+            const itemDrawer = document.getElementById('item-form-drawer');
+            const isItemFormVisible =
+                (typeof isItemFormOpen !== 'undefined' && isItemFormOpen) ||
+                (itemDrawer && !itemDrawer.hidden);
+
+            if (isItemFormVisible) {
+                if (typeof pendingPhotoBase64 !== 'undefined') {
+                    pendingPhotoBase64 = dataUrl;
+                }
+                const wrap = document.getElementById('photo-preview-wrap');
+                const img = document.getElementById('photo-preview-img');
+                if (img) img.src = dataUrl;
+                if (wrap) wrap.hidden = false;
+                if (typeof showToast === 'function') {
+                    showToast('画像を貼り付けました');
+                }
+            }
+        };
+        reader.readAsDataURL(file);
+        return true;
+    };
+
+    document.addEventListener('paste', event => {
+        const clipboardData = event.clipboardData || window.clipboardData;
+        const items = clipboardData && clipboardData.items ? Array.from(clipboardData.items) : [];
+        const imageItem = items.find(it => it && it.kind === 'file' && String(it.type || '').startsWith('image/'));
+        if (!imageItem) return;
+
+        const file = imageItem.getAsFile();
+        if (!file) return;
+
+        if (applyPastedImageFile_(file)) {
+            event.preventDefault();
+        }
+    });
+
     const saveItemBtn = document.getElementById('btn-save-item');
     if (saveItemBtn) {
         saveItemBtn.addEventListener('click', handleSaveItem);

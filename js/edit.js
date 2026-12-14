@@ -109,7 +109,7 @@ function renderMemoDetailView() {
 
                     <div class="field">
                         <label for="inline-place-${itemId}">場所</label>
-                        <input id="inline-place-${itemId}" type="text" value="${escapeHtml(item.buyPlace || '')}" placeholder="例：楽天 / ルミネ / 無印" />
+                        <input id="inline-place-${itemId}" type="text" value="${escapeHtml(item.buyPlace || '')}"/>
                     </div>
 
                     <div class="field">
