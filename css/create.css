@@ -172,10 +172,14 @@
   /* 左列（アイテム名・場所）を広く、右列（重要度・期限）をスマホ向けに調整 */
   #direct-memo-drawer .form-grid,
   #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 126px;
+    grid-template-columns: minmax(0, 1fr) 136px;
   }
 
-  #direct-memo-drawer .form-grid > .field,
+  #direct-memo-drawer .form-grid > .field {
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+
   #direct-memo-drawer .field,
   #direct-memo-drawer .field > input,
   #direct-memo-drawer .field > select,
@@ -189,9 +193,11 @@
 
   #direct-memo-drawer input[type="date"],
   #dm-due-date {
+    display: block !important;
     width: 100% !important;
     padding-left: 4px !important;
     padding-right: 4px !important;
+    font-size: 12px !important;
   }
 
   /* フォーム内の文字サイズをスマホ向けに縮小 */
