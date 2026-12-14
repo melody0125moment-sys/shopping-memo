@@ -104,7 +104,23 @@
 
   #direct-memo-drawer .form-grid,
   #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+
+  #direct-memo-drawer .field,
+  #direct-memo-drawer .field > input,
+  #direct-memo-drawer .field > select,
+  #direct-memo-drawer .field > textarea,
+  #dm-due-date {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #dm-due-date {
+    width: 100%;
+    padding-left: 6px;
+    padding-right: 6px;
   }
 
   /* =========================================================

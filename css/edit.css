@@ -1,3 +1,7 @@
+/* =========================================================
+   【役割】編集画面・インライン編集カード・パスコード欄・リネームのスタイル
+   ========================================================= */
+
 #f-passcode-input,
 #f-folder-passcode-input {
   opacity: 0;
@@ -11,6 +15,7 @@
   opacity: 1;
 }
 
+/* カード・表示要素 */
 .detail-sheet-card {
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -49,48 +54,6 @@
   gap: 8px;
 }
 
-.detail-sheet-photo-wrap {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  margin-bottom: 12px;
-}
-
-.detail-sheet-photo {
-  width: 140px;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  display: block;
-}
-
-.detail-sheet-photo--empty,
-#item-form-drawer .dm-photo-box--empty,
-#item-form-drawer .dm-photo-box {
-  width: 140px;
-  height: 140px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.04);
-  color: rgba(0, 0, 0, 0.5);
-  font-size: 13px;
-  font-weight: 400;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 14px auto 14px;
-}
-
-#item-form-drawer .field-photo-top .photo-preview-img {
-  width: 140px;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
 .detail-sheet-value {
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -112,6 +75,93 @@
   word-break: break-all;
 }
 
+/* 写真エリア・3ボタン */
+.detail-sheet-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.detail-sheet-photo,
+.detail-sheet-photo--empty {
+  width: 140px;
+  height: 140px;
+  border-radius: 12px;
+  margin: 0 auto;
+}
+
+.detail-sheet-photo {
+  object-fit: cover;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.detail-sheet-photo--empty,
+#item-form-drawer .dm-photo-box--empty,
+#item-form-drawer .dm-photo-box {
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px auto 14px;
+}
+
+.detail-sheet-photo-wrap .detail-sheet-photo,
+.detail-sheet-photo-wrap .detail-sheet-photo--empty {
+  margin: 0 auto;
+}
+
+#item-form-drawer .field-photo-top .photo-preview-img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.detail-sheet-photo-wrap .photo-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.detail-sheet-photo-wrap .js-paste-inline-photo,
+.detail-sheet-photo-wrap .js-change-inline-photo,
+.detail-sheet-photo-wrap .js-clear-inline-photo {
+  margin-top: 0;
+}
+
+/* フォームグリッド比率（PC / タブレット基準） */
+#memo-detail-panel .form-grid,
+.detail-sheet-card .form-grid,
+#item-form-drawer .form-grid {
+  grid-template-columns: minmax(0, 1fr) 156px;
+}
+
+#memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
+#memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+.detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+.detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+#item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
+#item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
+  grid-column: span 1;
+  width: 100%;
+  justify-self: stretch;
+}
+
+/* インラインリネーム */
 .inline-rename-input {
   width: 160px;
   max-width: 45vw;
@@ -137,24 +187,7 @@
   color: var(--primary-deep);
 }
 
-/* app.css より後に読み込まれても負けないように編集側フォームのグリッド比率を揃える */
-#memo-detail-panel .form-grid,
-.detail-sheet-card .form-grid,
-#item-form-drawer .form-grid {
-  grid-template-columns: minmax(0, 1fr) 156px;
-}
-
-#memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
-#memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
-.detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
-.detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
-#item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
-#item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
-  grid-column: span 1;
-  width: 100%;
-  justify-self: stretch;
-}
-
+/* スマホ幅（max-width: 780px） */
 @media screen and (max-width: 780px) {
   .detail-sheet-photo,
   .detail-sheet-photo--empty,
@@ -171,10 +204,66 @@
     margin: 12px auto 12px;
   }
 
+  .detail-sheet-photo-wrap .detail-sheet-photo,
+  .detail-sheet-photo-wrap .detail-sheet-photo--empty {
+    margin: 0 auto;
+  }
+
+  .detail-sheet-photo-wrap .photo-action-row .btn-sm,
+  #item-form-drawer .photo-action-row .btn-sm {
+    min-height: 36px;
+    padding: 8px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   #memo-detail-panel .form-grid,
   .detail-sheet-card .form-grid,
   #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+
+  #memo-detail-panel .field,
+  .detail-sheet-card .field,
+  #item-form-drawer .field,
+  #memo-detail-panel .field > input,
+  .detail-sheet-card .field > input,
+  #item-form-drawer .field > input,
+  #memo-detail-panel .field > select,
+  .detail-sheet-card .field > select,
+  #item-form-drawer .field > select,
+  #memo-detail-panel .field > textarea,
+  .detail-sheet-card .field > textarea,
+  #item-form-drawer .field > textarea,
+  [id$="-due-date"],
+  #f-due-date {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  [id$="-due-date"],
+  #f-due-date {
+    width: 100%;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  #item-form-drawer label,
+  #item-form-drawer .field > label,
+  .detail-sheet-card label,
+  .detail-sheet-card .field > label {
+    font-size: 12px !important;
+  }
+
+  #item-form-drawer .field input,
+  #item-form-drawer .field select,
+  #item-form-drawer .field textarea,
+  .detail-sheet-card .field input,
+  .detail-sheet-card .field select,
+  .detail-sheet-card .field textarea {
+    font-size: 13px !important;
   }
 
   .inline-rename-input {
@@ -182,6 +271,7 @@
   }
 }
 
+/* タッチ端末・スマホ幅でのインラインリネームレイアウト */
 @media screen and (max-width: 780px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
   .flat-row.is-inline-renaming,
   .flat-row:has(.inline-rename-input) {
@@ -231,54 +321,5 @@
   .flat-row:has(.inline-rename-input) .inline-rename-actions .btn-sm {
     padding: 6px 8px;
     font-size: 11px;
-  }
-}
-
-.detail-sheet-photo-wrap .photo-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 11px;
-}
-
-.detail-sheet-photo-wrap .js-paste-inline-photo,
-.detail-sheet-photo-wrap .js-change-inline-photo,
-.detail-sheet-photo-wrap .js-clear-inline-photo {
-  margin-top: 0;
-}
-
-.detail-sheet-photo-wrap .detail-sheet-photo,
-.detail-sheet-photo-wrap .detail-sheet-photo--empty {
-  margin: 0 auto;
-}
-
-@media screen and (max-width: 780px) {
-  #item-form-drawer label,
-  #item-form-drawer .field > label,
-  .detail-sheet-card label,
-  .detail-sheet-card .field > label {
-    font-size: 12px !important;
-  }
-
-  #item-form-drawer .field input,
-  #item-form-drawer .field select,
-  #item-form-drawer .field textarea,
-  .detail-sheet-card .field input,
-  .detail-sheet-card .field select,
-  .detail-sheet-card .field textarea {
-    font-size: 13px !important;
-  }
-}
-
-@media screen and (max-width: 780px) {
-  .detail-sheet-photo-wrap .photo-action-row .btn-sm,
-  #item-form-drawer .photo-action-row .btn-sm {
-    min-height: 36px;
-    padding: 8px 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 }
