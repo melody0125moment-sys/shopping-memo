@@ -65,7 +65,7 @@ function renderMemoDetailView() {
         const currentPrio = item.priority || '中';
         const itemDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
 
-        // 【機能】中央上部に配置する大きめ画像と「写真を変更」ボタンのHTMLを生成する
+        // 【機能】中央上部に配置する大きめ画像と「写真を変更」「貼り付け」ボタンのHTMLを生成する
         const photoEl = item.imageUrl
             ? `<img id="inline-photo-img-${itemId}" class="detail-sheet-photo" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(itemTitle)}" />`
             : `<div id="inline-photo-img-${itemId}" class="detail-sheet-photo detail-sheet-photo--empty">No Image</div>`;
@@ -85,9 +85,12 @@ function renderMemoDetailView() {
 
                 <!-- 【機能】入力フォームと同じレイアウトで各項目を直接編集できるように配置 -->
                 <div class="form-grid detail-sheet-grid">
-                    <div class="field field-full detail-sheet-photo-wrap">
+                   <div class="field field-full detail-sheet-photo-wrap">
                         ${photoEl}
                         <input id="inline-photo-file-${itemId}" class="js-inline-photo-file" data-item-id="${itemId}" type="file" accept="image/*" hidden />
+                        <button class="btn btn-sm js-paste-inline-photo" type="button" data-item-id="${itemId}">
+                            <i class="fa-regular fa-clipboard"></i> 貼り付け
+                        </button>
                         <button class="btn btn-sm js-change-inline-photo" type="button" data-item-id="${itemId}">
                             <i class="fa-regular fa-image"></i> 写真を変更
                         </button>
@@ -212,6 +215,70 @@ function bindInlineItemEvents(containerEl) {
             const itemId = btn.getAttribute('data-item-id');
             const fileInput = document.getElementById(`inline-photo-file-${itemId}`);
             if (fileInput) fileInput.click();
+        });
+    });
+
+    // 「貼り付け」ボタンからクリップボードの画像を取り込んでプレビュー＆自動保存する
+    containerEl.querySelectorAll('.js-paste-inline-photo').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const itemId = btn.getAttribute('data-item-id');
+            const cardEl = btn.closest('.detail-sheet-card');
+            if (!itemId || !cardEl) return;
+
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.read) {
+                    if (typeof showToast === 'function') {
+                        showToast('このブラウザでは貼り付けボタンに非対応です');
+                    }
+                    return;
+                }
+
+                const clipboardItems = await navigator.clipboard.read();
+                for (const item of clipboardItems) {
+                    const imgType = item.types.find(t => String(t || '').startsWith('image/'));
+                    if (imgType) {
+                        const blob = await item.getType(imgType);
+                        const reader = new FileReader();
+                        reader.onload = async () => {
+                            const dataUrl = String(reader.result || '');
+                            if (!dataUrl) return;
+
+                            inlinePhotoBase64Map[itemId] = dataUrl;
+
+                            const currentImg = document.getElementById(`inline-photo-img-${itemId}`);
+                            if (currentImg) {
+                                if (currentImg.tagName === 'IMG') {
+                                    currentImg.src = dataUrl;
+                                } else {
+                                    const newImg = document.createElement('img');
+                                    newImg.id = `inline-photo-img-${itemId}`;
+                                    newImg.className = 'detail-sheet-photo';
+                                    newImg.src = dataUrl;
+                                    newImg.alt = '貼り付けた写真';
+                                    currentImg.replaceWith(newImg);
+                                }
+                            }
+
+                            if (typeof showToast === 'function') {
+                                showToast('画像を貼り付けました');
+                            }
+
+                            await triggerAutoSaveForCard(cardEl, itemId);
+                        };
+                        reader.readAsDataURL(blob);
+                        return;
+                    }
+                }
+
+                if (typeof showToast === 'function') {
+                    showToast('クリップボードに画像がありません');
+                }
+            } catch (_) {
+                if (typeof showToast === 'function') {
+                    showToast('クリップボードの読み取りが許可されませんでした');
+                }
+            }
         });
     });
 
@@ -783,16 +850,12 @@ function handleRenameMemo(memoId) {
         syncDirectMemoDrawerTitle();
     }
 }
-// =========================================================
 
+// =========================================================
 // 【役割】スマホ幅（max-width: 780px）でのリネーム入力欄の横スクロール追従
-
 // 【仕様】入力が増えたときやフォーカス時に、入力欄内の横スクロールを末尾へ合わせ、
-
 // 右側の操作ボタンが見切れないよう入力欄の幅をコンパクトに保つ
-
 // =========================================================
-
 function isMobileRenameViewport_() {
     if (typeof window === 'undefined') return false;
     if (window.innerWidth <= 780) return true;
