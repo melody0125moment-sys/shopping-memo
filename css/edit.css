@@ -150,21 +150,46 @@
   grid-template-columns: minmax(0, 1fr) 156px;
 }
 
-/* 場所・期限のグリッド配置を維持（PC / タブレット基準） */
-#memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
-#memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
-#memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
-#memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
-.detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
-.detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
-.detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
-.detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
-#item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
-#item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
-  grid-column: span 1;
-  width: 100%;
-  justify-self: stretch;
-}
+/* スマホ幅：場所・期限を全幅にし、上の入力欄と右端をピタッと揃える */
+  #memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
+  #memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
+  #memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+  #memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
+  #memo-detail-panel .form-grid > .field:has(input[type="date"]),
+  .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+  .detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
+  .detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+  .detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
+  .detail-sheet-card .form-grid > .field:has(input[type="date"]),
+  #item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
+  #item-form-drawer .form-grid > .field:has([id$="-due-date"]),
+  #item-form-drawer .form-grid > .field:has(input[type="date"]) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  #memo-detail-panel input[type="date"],
+  .detail-sheet-card input[type="date"],
+  #item-form-drawer input[type="date"],
+  [id$="-due-date"],
+  [id^="inline-date-"],
+  #f-due-date {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+    background-color: var(--surface, #fff) !important;
+  }
 
 /* インラインリネーム */
 .inline-rename-input {
