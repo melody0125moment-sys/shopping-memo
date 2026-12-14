@@ -150,46 +150,21 @@
   grid-template-columns: minmax(0, 1fr) 156px;
 }
 
-/* スマホ幅：場所・期限を全幅にし、上の入力欄と右端をピタッと揃える */
-  #memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
-  #memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
-  #memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
-  #memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
-  #memo-detail-panel .form-grid > .field:has(input[type="date"]),
-  .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
-  .detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
-  .detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
-  .detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
-  .detail-sheet-card .form-grid > .field:has(input[type="date"]),
-  #item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
-  #item-form-drawer .form-grid > .field:has([id$="-due-date"]),
-  #item-form-drawer .form-grid > .field:has(input[type="date"]) {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-
-  #memo-detail-panel input[type="date"],
-  .detail-sheet-card input[type="date"],
-  #item-form-drawer input[type="date"],
-  [id$="-due-date"],
-  [id^="inline-date-"],
-  #f-due-date {
-    -webkit-appearance: none !important;
-    appearance: none !important;
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    min-height: 36px !important;
-    padding: 6px 10px !important;
-    font-size: 13px !important;
-    line-height: 1.4 !important;
-    text-align: left !important;
-    background-color: var(--surface, #fff) !important;
-  }
+/* 場所・期限のグリッド配置を維持（PC / タブレット基準） */
+#memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
+#memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+#memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
+#memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
+.detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+.detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+.detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
+.detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
+#item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
+#item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
+  grid-column: span 1;
+  width: 100%;
+  justify-self: stretch;
+}
 
 /* インラインリネーム */
 .inline-rename-input {
@@ -256,27 +231,22 @@
     grid-template-columns: minmax(0, 1fr) 133px;
   }
 
-  /* スマホ幅：場所も全幅にして入力しやすくする */
+  /* スマホ幅：場所・期限をそれぞれ全幅にして入力しやすくする */
   #memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
   #memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
-  .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
-  .detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
-  #item-form-drawer .form-grid > .field:has([id$="-buy-place"]) {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-  }
-
-  /* スマホ幅：期限欄を下の行に全幅表示して実機のはみ出しを防ぐ */
   #memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
   #memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
   #memo-detail-panel .form-grid > .field:has(input[type="date"]),
+  .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+  .detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
   .detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
   .detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
   .detail-sheet-card .form-grid > .field:has(input[type="date"]),
+  #item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
   #item-form-drawer .form-grid > .field:has([id$="-due-date"]),
   #item-form-drawer .form-grid > .field:has(input[type="date"]) {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
+    grid-column: 1 / -1;
+    width: 100%;
   }
 
   #memo-detail-panel .form-grid > .field,
@@ -300,9 +270,9 @@
   [id$="-due-date"],
   [id^="inline-date-"],
   #f-due-date {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   /* 上の入力欄と左右の端・余白基準を揃える */
@@ -312,10 +282,10 @@
   [id$="-due-date"],
   [id^="inline-date-"],
   #f-due-date {
-    display: block !important;
-    width: 100% !important;
-    padding: 6px 8px !important;
-    font-size: 13px !important;
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 13px;
   }
 
   /* フォーム内の文字サイズをスマホ向けに縮小 */
@@ -323,7 +293,7 @@
   #item-form-drawer .field > label,
   .detail-sheet-card label,
   .detail-sheet-card .field > label {
-    font-size: 12px !important;
+    font-size: 12px;
   }
 
   #item-form-drawer .field input,
@@ -332,7 +302,7 @@
   .detail-sheet-card .field input,
   .detail-sheet-card .field select,
   .detail-sheet-card .field textarea {
-    font-size: 13px !important;
+    font-size: 13px;
   }
 
   .inline-rename-input {
@@ -366,9 +336,9 @@
   .flat-row:has(.inline-rename-input) .inline-rename-input {
     display: block;
     flex: 1 1 auto;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 5px 8px;
     overflow-x: auto;
   }
