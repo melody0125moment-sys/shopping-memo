@@ -210,3 +210,16 @@
     height: 128px;
   }
 }
+
+@media screen and (max-width: 780px) {
+  #direct-memo-drawer label,
+  #direct-memo-drawer .field > label {
+    font-size: 12px !important;
+  }
+
+  #direct-memo-drawer .field input,
+  #direct-memo-drawer .field select,
+  #direct-memo-drawer .field textarea {
+    font-size: 13px !important;
+  }
+}

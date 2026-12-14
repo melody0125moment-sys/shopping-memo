@@ -253,3 +253,21 @@
 .detail-sheet-photo-wrap .detail-sheet-photo--empty {
   margin: 0 auto;
 }
+
+@media screen and (max-width: 780px) {
+  #item-form-drawer label,
+  #item-form-drawer .field > label,
+  .detail-sheet-card label,
+  .detail-sheet-card .field > label {
+    font-size: 12px !important;
+  }
+
+  #item-form-drawer .field input,
+  #item-form-drawer .field select,
+  #item-form-drawer .field textarea,
+  .detail-sheet-card .field input,
+  .detail-sheet-card .field select,
+  .detail-sheet-card .field textarea {
+    font-size: 13px !important;
+  }
+}
