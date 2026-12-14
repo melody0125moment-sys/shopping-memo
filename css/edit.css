@@ -209,6 +209,7 @@
     margin: 0 auto;
   }
 
+  /* 写真操作ボタンの縦幅を広げて押しやすくする */
   .detail-sheet-photo-wrap .photo-action-row .btn-sm,
   #item-form-drawer .photo-action-row .btn-sm {
     min-height: 36px;
@@ -218,12 +219,16 @@
     justify-content: center;
   }
 
+  /* 左列（アイテム名・場所）を広く、右列（重要度・期限）をスマホ向けに調整 */
   #memo-detail-panel .form-grid,
   .detail-sheet-card .form-grid,
   #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-columns: minmax(0, 1fr) 126px;
   }
 
+  #memo-detail-panel .form-grid > .field,
+  .detail-sheet-card .form-grid > .field,
+  #item-form-drawer .form-grid > .field,
   #memo-detail-panel .field,
   .detail-sheet-card .field,
   #item-form-drawer .field,
@@ -236,20 +241,27 @@
   #memo-detail-panel .field > textarea,
   .detail-sheet-card .field > textarea,
   #item-form-drawer .field > textarea,
+  #memo-detail-panel input[type="date"],
+  .detail-sheet-card input[type="date"],
+  #item-form-drawer input[type="date"],
   [id$="-due-date"],
   #f-due-date {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
+  #memo-detail-panel input[type="date"],
+  .detail-sheet-card input[type="date"],
+  #item-form-drawer input[type="date"],
   [id$="-due-date"],
   #f-due-date {
-    width: 100%;
-    padding-left: 6px;
-    padding-right: 6px;
+    width: 100% !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
   }
 
+  /* フォーム内の文字サイズをスマホ向けに縮小 */
   #item-form-drawer label,
   #item-form-drawer .field > label,
   .detail-sheet-card label,

@@ -1,3 +1,8 @@
+/* =========================================================
+   【役割】新規作成（フォルダ・サブフォルダ・新規メモ）のレイアウトとレスポンシブ調整
+   ========================================================= */
+
+/* フォルダ／サブフォルダ作成フォーム（PC / タブレット基準） */
 #root-folder-drawer .inline-form,
 #subfolder-drawer .inline-form {
   display: flex;
@@ -18,6 +23,7 @@
   max-width: 38%;
 }
 
+/* 写真プレビュー・画像ボックス */
 .photo-preview-wrap {
   margin-top: 8px;
 }
@@ -79,7 +85,44 @@
   margin-top: 12px;
 }
 
-/* アイテム名・場所（広）と重要度・期限（やや広めに統一）の横並び比率調整 */
+#direct-memo-drawer .dm-photo-box--empty,
+#direct-memo-drawer .dm-photo-box,
+#direct-memo-drawer .photo-preview-wrap {
+  margin: 8px auto 0;
+}
+
+#direct-memo-drawer .photo-preview-img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* 写真の貼り付け案内・操作ボタン行 */
+.photo-paste-hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.photo-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#btn-dm-paste-photo,
+#btn-dm-select-photo,
+#btn-dm-clear-photo {
+  margin-top: 0;
+}
+
+/* フォームグリッド比率（PC / タブレット基準） */
 #direct-memo-drawer .form-grid,
 #item-form-drawer .form-grid {
   grid-template-columns: minmax(0, 1fr) 156px;
@@ -95,32 +138,72 @@
   justify-self: stretch;
 }
 
+/* スマホ幅（max-width: 780px） */
 @media screen and (max-width: 780px) {
   .dm-photo-box--empty,
-  .dm-photo-box {
+  .dm-photo-box,
+  #direct-memo-drawer .photo-preview-img {
     width: 128px;
     height: 128px;
   }
 
-  #direct-memo-drawer .form-grid,
-  #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 112px;
+  /* 写真操作ボタンを1行に収めつつ押しやすい縦幅を確保 */
+  #direct-memo-drawer .photo-action-row {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: auto;
   }
 
+  #direct-memo-drawer .photo-action-row .btn-sm {
+    flex: 0 0 auto;
+    margin: 0;
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 左列（アイテム名・場所）を広く、右列（重要度・期限）をスマホ向けに調整 */
+  #direct-memo-drawer .form-grid,
+  #item-form-drawer .form-grid {
+    grid-template-columns: minmax(0, 1fr) 126px;
+  }
+
+  #direct-memo-drawer .form-grid > .field,
   #direct-memo-drawer .field,
   #direct-memo-drawer .field > input,
   #direct-memo-drawer .field > select,
   #direct-memo-drawer .field > textarea,
+  #direct-memo-drawer input[type="date"],
   #dm-due-date {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
+  #direct-memo-drawer input[type="date"],
   #dm-due-date {
-    width: 100%;
-    padding-left: 6px;
-    padding-right: 6px;
+    width: 100% !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  /* フォーム内の文字サイズをスマホ向けに縮小 */
+  #direct-memo-drawer label,
+  #direct-memo-drawer .field > label {
+    font-size: 12px !important;
+  }
+
+  #direct-memo-drawer .field input,
+  #direct-memo-drawer .field select,
+  #direct-memo-drawer .field textarea {
+    font-size: 13px !important;
   }
 
   /* =========================================================
@@ -162,90 +245,5 @@
     grid-column: 2 / 3;
     justify-self: end;
     flex-shrink: 0;
-  }
-}
-
-.photo-paste-hint {
-  margin: 0 0 6px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #6b7280;
-}
-
-.photo-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-#btn-dm-paste-photo,
-#btn-dm-select-photo,
-#btn-dm-clear-photo {
-  margin-top: 0;
-}
-
-@media screen and (max-width: 780px) {
-  #direct-memo-drawer .photo-action-row {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    width: auto;
-  }
-
-  #direct-memo-drawer .photo-action-row .btn-sm {
-    flex: 0 0 auto;
-    margin: 0;
-    padding: 6px 8px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-}
-
-#direct-memo-drawer .dm-photo-box--empty,
-#direct-memo-drawer .dm-photo-box,
-#direct-memo-drawer .photo-preview-wrap {
-  margin: 8px auto 0;
-}
-
-#direct-memo-drawer .photo-preview-img {
-  width: 140px;
-  height: 140px;
-  object-fit: cover;
-  border-radius: 10px;
-  display: block;
-}
-
-@media screen and (max-width: 780px) {
-  #direct-memo-drawer .photo-preview-img {
-    width: 128px;
-    height: 128px;
-  }
-}
-
-@media screen and (max-width: 780px) {
-  #direct-memo-drawer label,
-  #direct-memo-drawer .field > label {
-    font-size: 12px !important;
-  }
-
-  #direct-memo-drawer .field input,
-  #direct-memo-drawer .field select,
-  #direct-memo-drawer .field textarea {
-    font-size: 13px !important;
-  }
-}
-
-@media screen and (max-width: 780px) {
-  #direct-memo-drawer .photo-action-row .btn-sm {
-    min-height: 36px;
-    padding: 8px 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 }
