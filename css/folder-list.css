@@ -1,10 +1,11 @@
 /* =========================================================
-- 【役割】フォルダ一覧・サブフォルダ一覧および長押し並び替えのスタイル
-- 【仕様】
--   - フォルダ画面見出し横の鍵マーク間隔を調整する
--   - 「フォルダ一覧」「サブフォルダ」付近に小さな並び替え案内を表示する
--   - 掴んだ行は遅延なしで指に追従し、他の行は transform で滑らかにズレる
-- ========================================================= */
+   【役割】フォルダ一覧・サブフォルダ一覧および長押し並び替えのスタイル
+   【仕様】
+     - フォルダ画面見出し横の鍵マーク間隔を調整する
+     - 「フォルダ一覧」「サブフォルダ」付近に小さな並び替え案内を表示する
+     - スマホ幅（max-width: 780px）で並び替えまわりの文字サイズをコンパクトにする
+     - 掴んだ行は遅延なしで指に追従し、他の行は transform で滑らかにズレる
+   ========================================================= */
 
 /* フォルダ画面見出しの鍵マーク余白・サイズ調整 */
 .folder-nav-title .folder-lock-icon {
@@ -49,4 +50,27 @@ body.is-folder-reordering {
   position: relative;
   z-index: 10;
   touch-action: none;
+}
+
+/* スマホ幅（max-width: 780px）：フォルダ並び替えまわりの文字を小さく整える */
+@media screen and (max-width: 780px) {
+  .folder-reorder-hint,
+  [class*="folder-sort"] label,
+  [class*="folder-reorder"] label {
+    font-size: 10px !important;
+    line-height: 1.3;
+  }
+
+  [class*="folder-sort"] select,
+  [class*="folder-reorder"] select,
+  select[id*="folder-sort"],
+  select[id*="folder-order"] {
+    font-size: 11px !important;
+    padding: 4px 6px;
+  }
+
+  [class*="folder-sort"] .btn-sm,
+  [class*="folder-reorder"] .btn-sm {
+    font-size: 11px !important;
+  }
 }

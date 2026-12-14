@@ -343,11 +343,12 @@ function bindFolderLongPressSort() {
         }
     }
 
-    // 移動・終了・中断用のグローバルリスナーを解除する
+    // 移動・終了・中断用のグローバルリスナーを解除する（登録時と同じオプションを指定）
     function detachMoveUpListeners_() {
-        window.removeEventListener('mousemove', onMove_);
-        window.removeEventListener('touchmove', onMove_);
-        window.removeEventListener('pointermove', onMove_);
+        const moveOpts = { passive: false };
+        window.removeEventListener('mousemove', onMove_, moveOpts);
+        window.removeEventListener('touchmove', onMove_, moveOpts);
+        window.removeEventListener('pointermove', onMove_, moveOpts);
         window.removeEventListener('mouseup', onEnd_);
         window.removeEventListener('touchend', onEnd_);
         window.removeEventListener('touchcancel', onEnd_);

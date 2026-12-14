@@ -3,6 +3,7 @@
 // 【仕様】
 //   - 現在の状態（currentMemoId / currentFolderId）に応じて表示ビューを切り替える
 //   - ルートフォルダおよびサブフォルダ一覧は、js/folder-list.js の並び順と行生成を利用する
+//   - スマホ幅（max-width: 780px）では「登録順」などの並び順セレクトを小さく表示する
 // =========================================================
 
 // 【機能】スマホ表示（max-width: 780px）のときだけ「。」の直後に改行を差し込む
@@ -166,6 +167,7 @@ function renderRootFolderView() {
 //   - パスコード設定済みフォルダは見出し横に鍵マークを表示する
 //   - ロック状態やドロワー開閉状態に応じてボタン・一覧の表示を切り替える
 //   - サブフォルダ一覧はカスタム並び順と長押し並び替え行生成に対応する
+//   - メモ見出し横の並び順（「登録順」など）はスマホ幅で小さく表示する
 // =========================================================
 function renderFolderContentsView() {
     const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
@@ -334,7 +336,20 @@ function renderFolderContentsView() {
         return;
     }
 
+   // メモ見出し横の並び順（「登録順」など）をスマホ幅で小さく、縦幅は少し広げて押しやすくする
     const memoHeaderHtml = `
+        <style>
+            @media screen and (max-width: 780px) {
+                .memo-section-header .memo-sort-label {
+                    font-size: 11px !important;
+                }
+                .memo-section-header .memo-sort-select {
+                    font-size: 12px !important;
+                    min-height: 34px !important;
+                    padding: 6px 8px !important;
+                }
+            }
+        </style>
         <div class="memo-section-header">
             <div class="sub-block-label" style="margin-bottom: 0;">メモ</div>
             <label class="memo-sort-wrap">
@@ -353,6 +368,12 @@ function renderFolderContentsView() {
         ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
 }
+
+// =========================================================
+// 【役割】検索対象データのロック状態判定ヘルパー群
+// 【仕様】ロック中フォルダ配下やロック中メモ・アイテムを検索結果から除外するために利用する
+// =========================================================
+
 // 【機能】指定フォルダがロック中か判定する（解除済み・パスコードなしなら false）
 function isFolderLockedForSearch_(folder) {
     if (!folder) return false;
