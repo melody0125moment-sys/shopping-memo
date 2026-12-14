@@ -4,6 +4,19 @@
 const inlinePhotoBase64Map = {};
 const inlineLastSavedSnapshotMap = {};
 
+function normalizeDateInputValue(rawVal) {
+    const str = String(rawVal || '').trim();
+    if (!str) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const normalized = str.replace(/\//g, '-');
+    const match = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!match) return '';
+    const y = match[1];
+    const m = match[2].padStart(2, '0');
+    const d = match[3].padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
 // 【機能】メモ詳細＆アイテム編集一覧画面の描画（各カードをそのまま編集可能なフォーム表示にする）
 function renderMemoDetailView() {
     const memo = (APP_DATA.memos || []).find(m => m.memoId === currentMemoId);
@@ -63,7 +76,8 @@ function renderMemoDetailView() {
         const itemTitle = item.itemName || item.name || '';
         const itemId = escapeHtml(item.itemId);
         const currentPrio = item.priority || '中';
-        const itemDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
+        const rawDueDate = String((item && (item.dueDate || item.due_date || item.deadline)) || '').trim();
+        const itemDueDate = normalizeDateInputValue(rawDueDate);
 
         // 【機能】中央上部に配置する大きめ画像と「貼り付け」「写真を変更」「クリア」ボタンのHTMLを生成する
         const photoEl = item.imageUrl
@@ -407,7 +421,7 @@ async function handleSaveInlineItem(itemId) {
     const originalItem = (APP_DATA.items || []).find(it => it.itemId === itemId);
     const priority = (document.getElementById(`inline-prio-${itemId}`) || {}).value || '中';
     const buyPlace = ((document.getElementById(`inline-place-${itemId}`) || {}).value || '').trim();
-    const dueDate = ((document.getElementById(`inline-date-${itemId}`) || {}).value || '').trim();
+    const dueDate = normalizeDateInputValue(((document.getElementById(`inline-date-${itemId}`) || {}).value || '').trim());
     const productUrl = ((document.getElementById(`inline-url-${itemId}`) || {}).value || '').trim();
     const memoText = ((document.getElementById(`inline-memo-${itemId}`) || {}).value || '').trim();
 
@@ -415,7 +429,6 @@ async function handleSaveInlineItem(itemId) {
     const keepImageUrl = !newBase64 && originalItem && originalItem.imageUrl ? originalItem.imageUrl : '';
 
     try {
-        // 手元の APP_DATA.items に先に反映して、次の画面でもすぐ期限が出るようにする
         if (originalItem) {
             originalItem.itemName = itemName;
             originalItem.name = itemName;
@@ -476,7 +489,7 @@ function fillItemFormForEdit(itemId) {
     setVal('f-item-name', item.itemName || item.name);
     setVal('f-priority', item.priority || '中');
     setVal('f-buy-place', item.buyPlace);
-    setVal('f-due-date', item.dueDate);
+    setVal('f-due-date', normalizeDateInputValue(item.dueDate));
     setVal('f-product-url', item.productUrl);
     setVal('f-memo', item.memo);
 
