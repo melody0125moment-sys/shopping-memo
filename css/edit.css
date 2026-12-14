@@ -271,3 +271,14 @@
     font-size: 13px !important;
   }
 }
+
+@media screen and (max-width: 780px) {
+  .detail-sheet-photo-wrap .photo-action-row .btn-sm,
+  #item-form-drawer .photo-action-row .btn-sm {
+    min-height: 36px;
+    padding: 8px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
