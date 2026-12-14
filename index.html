@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shopping memo</title>
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/create.css" />
@@ -13,6 +13,36 @@
   <link rel="stylesheet" href="css/share.css" />
   <link rel="stylesheet" href="css/memo-list.css" />
   <link rel="stylesheet" href="css/folder-list.css" />
+  <style>
+    @media screen and (max-width: 780px) {
+      .form-grid > .field:has(#dm-buy-place),
+      .form-grid > .field:has(#dm-due-date),
+      .form-grid > .field:has(#f-buy-place),
+      .form-grid > .field:has(#f-due-date),
+      .form-grid > .field:has([id$="-buy-place"]),
+      .form-grid > .field:has([id$="-due-date"]),
+      .form-grid > .field:has([id^="inline-place-"]),
+      .form-grid > .field:has([id^="inline-date-"]),
+      .form-grid > .field:has(input[type="date"]) {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      input[type="date"],
+      #dm-due-date,
+      #f-due-date,
+      [id$="-due-date"],
+      [id^="inline-date-"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+    }
+  </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="apple-touch-icon" href="shopping.png" />
   <link rel="manifest" href="manifest.json" />
