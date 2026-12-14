@@ -128,15 +128,16 @@
   grid-template-columns: minmax(0, 1fr) 156px;
 }
 
-/* 場所・期限のグリッド配置を維持 */
-#direct-memo-drawer .form-grid > .field:has(#dm-buy-place),
-#direct-memo-drawer .form-grid > .field:has(#dm-due-date),
-#item-form-drawer .form-grid > .field:has(#f-buy-place),
-#item-form-drawer .form-grid > .field:has(#f-due-date) {
-  grid-column: span 1;
-  width: 100%;
-  justify-self: stretch;
-}
+/* スマホ幅：場所・期限をそれぞれ全幅にして入力しやすくする */
+  #direct-memo-drawer .form-grid > .field:has(#dm-buy-place),
+  #direct-memo-drawer .form-grid > .field:has(#dm-due-date),
+  #direct-memo-drawer .form-grid > .field:has(input[type="date"]),
+  #item-form-drawer .form-grid > .field:has(#f-buy-place),
+  #item-form-drawer .form-grid > .field:has(#f-due-date),
+  #item-form-drawer .form-grid > .field:has(input[type="date"]) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
 
 /* スマホ幅（max-width: 780px） */
 @media screen and (max-width: 780px) {

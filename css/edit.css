@@ -150,10 +150,15 @@
   grid-template-columns: minmax(0, 1fr) 156px;
 }
 
+/* 場所・期限のグリッド配置を維持（PC / タブレット基準） */
 #memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
 #memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+#memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
+#memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
 .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
 .detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+.detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
+.detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
 #item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
 #item-form-drawer .form-grid > .field:has([id$="-due-date"]) {
   grid-column: span 1;
@@ -219,11 +224,34 @@
     justify-content: center;
   }
 
-  /* 左列（アイテム名・場所）を広く、右列（重要度・期限）をスマホ向けに調整 */
+  /* 左列（アイテム名）を広く、右列（重要度）をスマホ向けに調整 */
   #memo-detail-panel .form-grid,
   .detail-sheet-card .form-grid,
   #item-form-drawer .form-grid {
     grid-template-columns: minmax(0, 1fr) 133px;
+  }
+
+  /* スマホ幅：場所も全幅にして入力しやすくする */
+  #memo-detail-panel .form-grid > .field:has([id$="-buy-place"]),
+  #memo-detail-panel .form-grid > .field:has([id^="inline-place-"]),
+  .detail-sheet-card .form-grid > .field:has([id$="-buy-place"]),
+  .detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
+  #item-form-drawer .form-grid > .field:has([id$="-buy-place"]) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  /* スマホ幅：期限欄を下の行に全幅表示して実機のはみ出しを防ぐ */
+  #memo-detail-panel .form-grid > .field:has([id$="-due-date"]),
+  #memo-detail-panel .form-grid > .field:has([id^="inline-date-"]),
+  #memo-detail-panel .form-grid > .field:has(input[type="date"]),
+  .detail-sheet-card .form-grid > .field:has([id$="-due-date"]),
+  .detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
+  .detail-sheet-card .form-grid > .field:has(input[type="date"]),
+  #item-form-drawer .form-grid > .field:has([id$="-due-date"]),
+  #item-form-drawer .form-grid > .field:has(input[type="date"]) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
   }
 
   #memo-detail-panel .form-grid > .field,
@@ -245,22 +273,18 @@
   .detail-sheet-card input[type="date"],
   #item-form-drawer input[type="date"],
   [id$="-due-date"],
+  [id^="inline-date-"],
   #f-due-date {
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
 
-  #memo-detail-panel .form-grid > .field,
-  .detail-sheet-card .form-grid > .field,
-  #item-form-drawer .form-grid > .field {
-    overflow: hidden;
-  }
-
   #memo-detail-panel input[type="date"],
   .detail-sheet-card input[type="date"],
   #item-form-drawer input[type="date"],
   [id$="-due-date"],
+  [id^="inline-date-"],
   #f-due-date {
     display: block !important;
     width: 100% !important;
