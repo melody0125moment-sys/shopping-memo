@@ -223,7 +223,7 @@
   #memo-detail-panel .form-grid,
   .detail-sheet-card .form-grid,
   #item-form-drawer .form-grid {
-    grid-template-columns: minmax(0, 1fr) 136px;
+    grid-template-columns: minmax(0, 1fr) 133px;
   }
 
   #memo-detail-panel .form-grid > .field,
