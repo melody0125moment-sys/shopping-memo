@@ -172,6 +172,66 @@
   justify-self: stretch;
 }
 
+/* #item-form-drawer 内の期限プルダウン（年＋年 / 月＋月 / 日＋日 + クリア） */
+#item-form-drawer .form-grid > .field:has(.due-date-inline-row),
+#item-form-drawer .form-grid > .field:has(#f-due-year) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#item-form-drawer .due-date-inline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#item-form-drawer .due-date-inline-row .due-date-select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+#item-form-drawer #f-due-year {
+  flex: 0 1 78px;
+  width: 78px;
+}
+
+#item-form-drawer #f-due-month,
+#item-form-drawer #f-due-day {
+  flex: 0 1 56px;
+  width: 56px;
+}
+
+#item-form-drawer .due-unit-text {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+#item-form-drawer .due-unit-text:last-of-type {
+  margin-right: 6px;
+}
+
+#item-form-drawer .due-clear-btn {
+  flex: 0 0 auto;
+  margin-left: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 /* インラインリネーム */
 .inline-rename-input {
   width: 160px;
@@ -230,9 +290,15 @@
     justify-content: center;
   }
 
-  /* 左列（アイテム名）を広く、右列（重要度）をスマホ向けに調整 */
+  /* 左列（アイテム名）を広く、右列（重要度）を新規作成側と近い比率に調整 */
   #memo-detail-panel .form-grid,
-  .detail-sheet-card .form-grid,
+  .detail-sheet-card .form-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(96px, 0.85fr);
+    gap: 10px 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   #item-form-drawer .form-grid {
     grid-template-columns: minmax(0, 1fr) 133px;
     min-width: 0;
@@ -252,11 +318,48 @@
   .detail-sheet-card .form-grid > .field:has(input[type="date"]),
   #item-form-drawer .form-grid > .field:has([id$="-buy-place"]),
   #item-form-drawer .form-grid > .field:has([id$="-due-date"]),
+  #item-form-drawer .form-grid > .field:has(.due-date-inline-row),
+  #item-form-drawer .form-grid > .field:has(#f-due-year),
   #item-form-drawer .form-grid > .field:has(input[type="date"]) {
     grid-column: 1 / -1;
     width: 100%;
     min-width: 0;
     max-width: 100%;
+  }
+
+  #item-form-drawer .due-date-inline-row {
+    gap: 3px;
+  }
+
+  #item-form-drawer .due-date-inline-row .due-date-select {
+    padding: 6px 4px;
+    font-size: 12.5px;
+  }
+
+  #item-form-drawer #f-due-year {
+    flex: 0 1 68px;
+    width: 68px;
+  }
+
+  #item-form-drawer #f-due-month,
+  #item-form-drawer #f-due-day {
+    flex: 0 1 48px;
+    width: 48px;
+  }
+
+  #item-form-drawer .due-unit-text {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+
+  #item-form-drawer .due-unit-text:last-of-type {
+    margin-right: 4px;
+  }
+
+  #item-form-drawer .due-clear-btn {
+    margin-left: 0;
+    padding: 4px 6px;
+    font-size: 11px;
   }
 
   #memo-detail-panel .form-grid > .field,
@@ -409,5 +512,119 @@
     box-sizing: border-box;
     -webkit-appearance: none;
     appearance: none;
+  }
+}
+
+/* アイテムカード（.detail-sheet-card）内は「場所」と「期限」を別々の全幅行にする */
+.detail-sheet-card .form-grid > .field:has([id^="inline-place-"]),
+.detail-sheet-card .form-grid > .field:has([id^="inline-date-"]),
+.detail-sheet-card .form-grid > .field:has(.due-date-inline-row) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
+}
+
+.detail-sheet-card .due-date-inline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.detail-sheet-card .due-date-inline-row .due-date-select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.detail-sheet-card [id^="inline-year-"] {
+  flex: 0 1 92px;
+  width: 92px;
+}
+
+.detail-sheet-card [id^="inline-month-"],
+.detail-sheet-card [id^="inline-day-"] {
+  flex: 0 1 68px;
+  width: 68px;
+}
+
+.detail-sheet-card .due-unit-text {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.detail-sheet-card .due-clear-btn {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 780px) {
+  /* カード内のフォーム入力欄・セレクト・テキストエリアの文字サイズと余白をスマホ向けに調整 */
+  .detail-sheet-card .form-grid input[type="text"],
+  .detail-sheet-card .form-grid input[type="url"],
+  .detail-sheet-card .form-grid select,
+  .detail-sheet-card .form-grid textarea {
+    font-size: 14px;
+    padding: 8px 10px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 期限の年・月・日プルダウンと単位・クリアボタンを1行で収まりやすく調整 */
+  .detail-sheet-card .due-date-inline-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .detail-sheet-card .due-date-inline-row .due-date-select {
+    font-size: 13px;
+    padding: 6px 4px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .detail-sheet-card [id^="inline-year-"] {
+    flex: 1.35 1 0;
+    width: auto;
+  }
+
+  .detail-sheet-card [id^="inline-month-"],
+  .detail-sheet-card [id^="inline-day-"] {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .detail-sheet-card .due-unit-text {
+    flex: 0 0 auto;
+    font-size: 12px;
+    margin-right: 2px;
+  }
+
+  .detail-sheet-card .due-clear-btn {
+    flex: 0 0 auto;
+    margin-left: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 }

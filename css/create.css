@@ -363,3 +363,30 @@
     max-width: 100%;
   }
 }
+
+@media screen and (max-width: 780px) {
+  /* 新規作成（#direct-memo-drawer）の「アイテム名：重要度」比率を調整 */
+  #direct-memo-drawer .form-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(96px, 0.85fr);
+    gap: 10px 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+ /* ボタン同士のすき間（gap）と各ボタンの横幅をシンプルに調整 */
+  #direct-memo-drawer .photo-action-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  #direct-memo-drawer .photo-action-row .btn-sm {
+    padding: 5px 6px;
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+}

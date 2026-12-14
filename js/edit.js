@@ -17,6 +17,128 @@ function normalizeDateInputValue(rawVal) {
     return `${y}-${m}-${d}`;
 }
 
+function setEditFormDueDateValue_(isoDateStr) {
+    const normalized = normalizeDateInputValue(isoDateStr);
+    if (typeof window.setItemFormDueDateValue === 'function') {
+        window.setItemFormDueDateValue(normalized);
+        return;
+    }
+    const yEl = document.getElementById('f-due-year');
+    const mEl = document.getElementById('f-due-month');
+    const dEl = document.getElementById('f-due-day');
+    const match = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (yEl && mEl && dEl) {
+        yEl.value = match ? match[1] : '';
+        mEl.value = match ? match[2] : '';
+        dEl.value = match ? match[3] : '';
+        return;
+    }
+    const dueEl = document.getElementById('f-due-date');
+    if (dueEl) dueEl.value = normalized;
+}
+
+function getInlineDaysInMonth_(yearNum, monthNum) {
+    if (!yearNum || !monthNum) return 31;
+    return new Date(yearNum, monthNum, 0).getDate();
+}
+
+function buildInlineDateSelectHtml_(itemId, isoDateStr) {
+    const now = new Date();
+    const baseYear = now.getFullYear();
+    const startYear = baseYear - 1;
+    const endYear = baseYear + 10;
+
+    const normalized = normalizeDateInputValue(isoDateStr);
+    const match = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const selYear = match ? match[1] : '';
+    const selMonth = match ? match[2] : '';
+    const selDay = match ? match[3] : '';
+
+    const yearList = [];
+    for (let y = startYear; y <= endYear; y++) {
+        yearList.push(String(y));
+    }
+    if (selYear && !yearList.includes(selYear)) {
+        yearList.push(selYear);
+    }
+
+    const yearOptionsHtml = [
+        `<option value="" ${selYear === '' ? 'selected' : ''}>--</option>`,
+        ...yearList.map(yStr => `<option value="${yStr}" ${selYear === yStr ? 'selected' : ''}>${yStr}</option>`)
+    ].join('');
+
+    const monthOptionsHtml = [
+        `<option value="" ${selMonth === '' ? 'selected' : ''}>--</option>`,
+        ...Array.from({ length: 12 }, (_, idx) => {
+            const mNum = idx + 1;
+            const val = String(mNum).padStart(2, '0');
+            return `<option value="${val}" ${selMonth === val ? 'selected' : ''}>${mNum}</option>`;
+        })
+    ].join('');
+
+    const yForDays = parseInt(selYear, 10) || baseYear;
+    const mForDays = parseInt(selMonth, 10) || (now.getMonth() + 1);
+    const maxDay = getInlineDaysInMonth_(yForDays, mForDays);
+    const clampedSelDay = selDay ? String(Math.min(parseInt(selDay, 10) || 1, maxDay)).padStart(2, '0') : '';
+
+    const dayOptionsHtml = [
+        `<option value="" ${clampedSelDay === '' ? 'selected' : ''}>--</option>`,
+        ...Array.from({ length: maxDay }, (_, idx) => {
+            const dNum = idx + 1;
+            const val = String(dNum).padStart(2, '0');
+            return `<option value="${val}" ${clampedSelDay === val ? 'selected' : ''}>${dNum}</option>`;
+        })
+    ].join('');
+
+    return `
+        <div class="due-date-inline-row" data-due-picker="inline-item" data-item-id="${itemId}">
+            <select id="inline-year-${itemId}" class="due-date-select js-inline-due-year" data-item-id="${itemId}" aria-label="年">${yearOptionsHtml}</select>
+            <span class="due-unit-text">年</span>
+            <select id="inline-month-${itemId}" class="due-date-select js-inline-due-month" data-item-id="${itemId}" aria-label="月">${monthOptionsHtml}</select>
+            <span class="due-unit-text">月</span>
+            <select id="inline-day-${itemId}" class="due-date-select js-inline-due-day" data-item-id="${itemId}" aria-label="日">${dayOptionsHtml}</select>
+            <span class="due-unit-text">日</span>
+            <button type="button" class="text-action-btn due-clear-btn js-clear-inline-due" data-item-id="${itemId}">クリア</button>
+        </div>
+    `;
+}
+
+function rebuildInlineDaySelect_(cardEl, itemId, preferredDayVal) {
+    const now = new Date();
+    const baseYear = now.getFullYear();
+    const yearEl = cardEl.querySelector(`#inline-year-${CSS.escape(itemId)}`);
+    const monthEl = cardEl.querySelector(`#inline-month-${CSS.escape(itemId)}`);
+    const dayEl = cardEl.querySelector(`#inline-day-${CSS.escape(itemId)}`);
+    if (!dayEl) return;
+
+    const yNum = parseInt((yearEl && yearEl.value) || '', 10) || baseYear;
+    const mNum = parseInt((monthEl && monthEl.value) || '', 10) || (now.getMonth() + 1);
+    const maxDay = getInlineDaysInMonth_(yNum, mNum);
+
+    const rawCurrent = preferredDayVal !== undefined ? String(preferredDayVal || '') : String(dayEl.value || '');
+    const currentNum = rawCurrent ? parseInt(rawCurrent, 10) : 0;
+    const nextDayVal = currentNum >= 1 ? String(Math.min(currentNum, maxDay)).padStart(2, '0') : '';
+
+    dayEl.innerHTML = [
+        `<option value="" ${nextDayVal === '' ? 'selected' : ''}>--</option>`,
+        ...Array.from({ length: maxDay }, (_, idx) => {
+            const dNum = idx + 1;
+            const val = String(dNum).padStart(2, '0');
+            return `<option value="${val}" ${nextDayVal === val ? 'selected' : ''}>${dNum}</option>`;
+        })
+    ].join('');
+    dayEl.value = nextDayVal;
+}
+
+function getInlineDueDateValue_(cardEl, itemId) {
+    if (!cardEl || !itemId) return '';
+    const y = String(cardEl.querySelector(`#inline-year-${CSS.escape(itemId)}`)?.value || '').trim();
+    const m = String(cardEl.querySelector(`#inline-month-${CSS.escape(itemId)}`)?.value || '').trim();
+    const d = String(cardEl.querySelector(`#inline-day-${CSS.escape(itemId)}`)?.value || '').trim();
+    if (!y || !m || !d) return '';
+    return normalizeDateInputValue(`${y}-${m}-${d}`);
+}
+
 // 【機能】メモ詳細＆アイテム編集一覧画面の描画（各カードをそのまま編集可能なフォーム表示にする）
 function renderMemoDetailView() {
     const memo = (APP_DATA.memos || []).find(m => m.memoId === currentMemoId);
@@ -135,8 +257,8 @@ function renderMemoDetailView() {
                     </div>
 
                     <div class="field">
-                        <label for="inline-date-${itemId}">期限</label>
-                        <input id="inline-date-${itemId}" type="date" value="${escapeHtml(itemDueDate)}" />
+                        <label for="inline-year-${itemId}">期限</label>
+                        ${buildInlineDateSelectHtml_(itemId, itemDueDate)}
                     </div>
 
                     <div class="field field-full">
@@ -166,7 +288,7 @@ function buildInlineItemSnapshot(cardEl, itemId) {
     const nameVal = (cardEl.querySelector(`#inline-name-${CSS.escape(itemId)}`)?.value || '').trim();
     const prioVal = cardEl.querySelector(`#inline-prio-${CSS.escape(itemId)}`)?.value || '中';
     const placeVal = (cardEl.querySelector(`#inline-place-${CSS.escape(itemId)}`)?.value || '').trim();
-    const dateVal = cardEl.querySelector(`#inline-date-${CSS.escape(itemId)}`)?.value || '';
+    const dateVal = getInlineDueDateValue_(cardEl, itemId);
     const urlVal = (cardEl.querySelector(`#inline-url-${CSS.escape(itemId)}`)?.value || '').trim();
     const memoVal = (cardEl.querySelector(`#inline-memo-${CSS.escape(itemId)}`)?.value || '').trim();
     const photoVal = inlinePhotoBase64Map[itemId] || '';
@@ -184,6 +306,12 @@ function buildInlineItemSnapshot(cardEl, itemId) {
 
 function bindInlineItemEvents(containerEl) {
     if (!containerEl) return;
+
+    const now = new Date();
+    const baseYear = now.getFullYear();
+    const todayYearVal = String(baseYear);
+    const todayMonthVal = String(now.getMonth() + 1).padStart(2, '0');
+    const todayDayVal = String(now.getDate()).padStart(2, '0');
 
     containerEl.querySelectorAll('.detail-sheet-card').forEach(cardEl => {
         const itemId = cardEl.getAttribute('data-item-id');
@@ -369,11 +497,87 @@ function bindInlineItemEvents(containerEl) {
         });
     });
 
-    // テキスト・URL・メモはフォーカスが外れたとき、セレクト・日付は変更されたときに自動保存
+    // カード内の年・月・日プルダウン＆クリアボタンの連動と自動保存
     containerEl.querySelectorAll('.detail-sheet-card').forEach(cardEl => {
         const itemId = cardEl.getAttribute('data-item-id');
         if (!itemId) return;
 
+        const yearEl = cardEl.querySelector(`#inline-year-${CSS.escape(itemId)}`);
+        const monthEl = cardEl.querySelector(`#inline-month-${CSS.escape(itemId)}`);
+        const dayEl = cardEl.querySelector(`#inline-day-${CSS.escape(itemId)}`);
+        const clearDueBtn = cardEl.querySelector('.js-clear-inline-due');
+
+        const ensureTodayOnOpenInline = (targetEl) => {
+            if (!targetEl || targetEl.value) return;
+            if (targetEl === yearEl) {
+                targetEl.value = todayYearVal;
+                rebuildInlineDaySelect_(cardEl, itemId, dayEl ? dayEl.value : '');
+            } else if (targetEl === monthEl) {
+                targetEl.value = todayMonthVal;
+                rebuildInlineDaySelect_(cardEl, itemId, dayEl ? dayEl.value : '');
+            } else if (targetEl === dayEl) {
+                rebuildInlineDaySelect_(cardEl, itemId, todayDayVal);
+            }
+        };
+
+        [yearEl, monthEl, dayEl].forEach(el => {
+            if (!el) return;
+            el.addEventListener('pointerdown', () => ensureTodayOnOpenInline(el));
+            el.addEventListener('focus', () => ensureTodayOnOpenInline(el));
+        });
+
+        if (yearEl) {
+            yearEl.addEventListener('change', async () => {
+                if (yearEl.value && monthEl && !monthEl.value) {
+                    monthEl.value = todayMonthVal;
+                }
+                if (yearEl.value && dayEl && !dayEl.value) {
+                    rebuildInlineDaySelect_(cardEl, itemId, todayDayVal);
+                } else {
+                    rebuildInlineDaySelect_(cardEl, itemId, dayEl ? dayEl.value : '');
+                }
+                await triggerAutoSaveForCard(cardEl, itemId);
+            });
+        }
+
+        if (monthEl) {
+            monthEl.addEventListener('change', async () => {
+                if (monthEl.value && yearEl && !yearEl.value) {
+                    yearEl.value = todayYearVal;
+                }
+                if (monthEl.value && dayEl && !dayEl.value) {
+                    rebuildInlineDaySelect_(cardEl, itemId, todayDayVal);
+                } else {
+                    rebuildInlineDaySelect_(cardEl, itemId, dayEl ? dayEl.value : '');
+                }
+                await triggerAutoSaveForCard(cardEl, itemId);
+            });
+        }
+
+        if (dayEl) {
+            dayEl.addEventListener('change', async () => {
+                if (dayEl.value && yearEl && !yearEl.value) {
+                    yearEl.value = todayYearVal;
+                }
+                if (dayEl.value && monthEl && !monthEl.value) {
+                    monthEl.value = todayMonthVal;
+                }
+                await triggerAutoSaveForCard(cardEl, itemId);
+            });
+        }
+
+        if (clearDueBtn) {
+            clearDueBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (yearEl) yearEl.value = '';
+                if (monthEl) monthEl.value = '';
+                rebuildInlineDaySelect_(cardEl, itemId, '');
+                await triggerAutoSaveForCard(cardEl, itemId);
+            });
+        }
+
+        // テキスト・URL・メモはフォーカスが外れたとき、セレクト・日付は変更されたときに自動保存
         cardEl.addEventListener('focusout', async (e) => {
             const target = e.target;
             if (!target) return;
@@ -411,6 +615,7 @@ async function triggerAutoSaveForCard(cardEl, itemId) {
 }
 
 async function handleSaveInlineItem(itemId) {
+    const cardEl = document.querySelector(`.detail-sheet-card[data-item-id="${CSS.escape(itemId)}"]`);
     const nameInput = document.getElementById(`inline-name-${itemId}`);
     const itemName = nameInput ? nameInput.value.trim() : '';
     if (!itemName) {
@@ -421,7 +626,9 @@ async function handleSaveInlineItem(itemId) {
     const originalItem = (APP_DATA.items || []).find(it => it.itemId === itemId);
     const priority = (document.getElementById(`inline-prio-${itemId}`) || {}).value || '中';
     const buyPlace = ((document.getElementById(`inline-place-${itemId}`) || {}).value || '').trim();
-    const dueDate = normalizeDateInputValue(((document.getElementById(`inline-date-${itemId}`) || {}).value || '').trim());
+    const dueDate = cardEl
+        ? getInlineDueDateValue_(cardEl, itemId)
+        : normalizeDateInputValue(((document.getElementById(`inline-date-${itemId}`) || {}).value || '').trim());
     const productUrl = ((document.getElementById(`inline-url-${itemId}`) || {}).value || '').trim();
     const memoText = ((document.getElementById(`inline-memo-${itemId}`) || {}).value || '').trim();
 
@@ -463,7 +670,6 @@ async function handleSaveInlineItem(itemId) {
         await apiPost('saveShoppingItem', payload);
         delete inlinePhotoBase64Map[itemId];
 
-        const cardEl = document.querySelector(`.detail-sheet-card[data-item-id="${CSS.escape(itemId)}"]`);
         if (cardEl) {
             inlineLastSavedSnapshotMap[itemId] = buildInlineItemSnapshot(cardEl, itemId);
         }
@@ -489,7 +695,7 @@ function fillItemFormForEdit(itemId) {
     setVal('f-item-name', item.itemName || item.name);
     setVal('f-priority', item.priority || '中');
     setVal('f-buy-place', item.buyPlace);
-    setVal('f-due-date', normalizeDateInputValue(item.dueDate));
+    setEditFormDueDateValue_(item.dueDate);
     setVal('f-product-url', item.productUrl);
     setVal('f-memo', item.memo);
 
@@ -880,11 +1086,18 @@ function handleRenameMemo(memoId) {
     editingMemoId = memo.memoId;
     isDirectMemoDrawerOpen = true;
 
-    const clearIds = ['dm-buy-place', 'dm-due-date', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
+    const clearIds = ['dm-buy-place', 'dm-product-url', 'dm-photo-file', 'dm-memo'];
     clearIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
+
+    if (typeof window.resetDirectMemoDueDatePicker === 'function') {
+        window.resetDirectMemoDueDatePicker();
+    } else {
+        const dueEl = document.getElementById('dm-due-date');
+        if (dueEl) dueEl.value = '';
+    }
 
     const nameEl = document.getElementById('dm-item-name');
     if (nameEl) {

@@ -372,8 +372,18 @@
               <input id="f-buy-place" type="text" />
             </div>
             <div class="field">
-              <label for="f-due-date">期限</label>
-              <input id="f-due-date" type="date" />
+              <label for="f-due-year">期限</label>
+              <div class="due-date-inline-row" data-due-picker="item-form">
+                <select id="f-due-year" class="due-date-select" aria-label="年"></select>
+                <span class="due-unit-text">年</span>
+                <select id="f-due-month" class="due-date-select" aria-label="月"></select>
+                <span class="due-unit-text">月</span>
+                <select id="f-due-day" class="due-date-select" aria-label="日"></select>
+                <span class="due-unit-text">日</span>
+                <button id="btn-f-clear-due" class="text-action-btn due-clear-btn" type="button">
+                  クリア
+                </button>
+              </div>
             </div>
             <div class="field field-full">
               <label for="f-product-url">商品URL</label>
