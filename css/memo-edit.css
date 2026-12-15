@@ -1,5 +1,5 @@
 /* =========================================================
-   【役割】編集画面・インライン編集カード・パスコード欄・リネームのスタイル
+   【役割】メモ詳細カード・インライン編集・パスコード欄のスタイル
    ========================================================= */
 
 #f-passcode-input,
@@ -232,32 +232,6 @@
   white-space: nowrap;
 }
 
-/* インラインリネーム */
-.inline-rename-input {
-  width: 160px;
-  max-width: 45vw;
-  padding: 3px 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--surface);
-  border: 2px solid var(--primary);
-  border-radius: 8px;
-  display: inline-block;
-}
-
-.inline-rename-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 6px;
-  flex-shrink: 0;
-}
-
-.inline-rename-cancel {
-  color: var(--primary-deep);
-}
-
 /* スマホ幅（max-width: 780px） */
 @media screen and (max-width: 780px) {
   .detail-sheet-photo,
@@ -429,63 +403,6 @@
   .detail-sheet-card .field select,
   .detail-sheet-card .field textarea {
     font-size: 13px;
-  }
-
-  .inline-rename-input {
-    width: 130px;
-  }
-}
-
-/* タッチ端末・スマホ幅でのインラインリネームレイアウト */
-@media screen and (max-width: 780px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
-  .flat-row.is-inline-renaming,
-  .flat-row:has(.inline-rename-input) {
-    gap: 6px;
-    overflow: visible;
-  }
-
-  .flat-row.is-inline-renaming .flat-row-main,
-  .flat-row:has(.inline-rename-input) .flat-row-main {
-    flex: 1 1 0%;
-    min-width: 0;
-    gap: 6px;
-  }
-
-  .flat-row.is-inline-renaming .flat-row-title,
-  .flat-row:has(.inline-rename-input) .flat-row-title {
-    flex: 1 1 0%;
-    min-width: 0;
-    overflow: visible;
-  }
-
-  .flat-row.is-inline-renaming .inline-rename-input,
-  .flat-row:has(.inline-rename-input) .inline-rename-input {
-    display: block;
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding: 5px 8px;
-    overflow-x: auto;
-  }
-
-  .flat-row.is-inline-renaming .flat-row-meta,
-  .flat-row:has(.inline-rename-input) .flat-row-meta {
-    flex: 0 0 auto;
-    flex-shrink: 0;
-  }
-
-  .flat-row.is-inline-renaming .inline-rename-actions,
-  .flat-row:has(.inline-rename-input) .inline-rename-actions {
-    gap: 4px;
-    margin-left: 0;
-    flex-shrink: 0;
-  }
-
-  .flat-row.is-inline-renaming .inline-rename-actions .btn-sm,
-  .flat-row:has(.inline-rename-input) .inline-rename-actions .btn-sm {
-    padding: 6px 8px;
-    font-size: 11px;
   }
 }
 

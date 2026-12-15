@@ -1,5 +1,5 @@
 // =========================================================
-// 【役割】削除確認モーダルと削除処理（フォルダ・メモ）
+// 【役割】削除確認モーダルと削除処理（フォルダ・メモ・詳細画面からのメモ削除）
 // =========================================================
 function openDeleteConfirmModal(message, title = '削除の確認') {
     return new Promise(resolve => {
@@ -91,5 +91,69 @@ async function handleDeleteMemo(memoId) {
         showToast('メモを削除しました');
     } catch (err) {
         showToast('削除エラー: ' + err.message);
+    }
+}
+
+// 【機能】詳細兼編集画面のゴミ箱ボタンから対象メモを削除し、元のフォルダ画面へ戻る
+async function handleDeleteMemoFromDetail_(memoId) {
+    const targetMemoId = String(memoId || '').trim();
+    if (!targetMemoId) return;
+
+    const memoObj = (APP_DATA.memos || []).find(m => String(m.memoId) === targetMemoId);
+    const memoTitle = memoObj && memoObj.title ? String(memoObj.title) : 'このメモ';
+    const parentFolderId = memoObj
+        ? String(memoObj.folderId || '')
+        : (typeof currentFolderId !== 'undefined' ? String(currentFolderId || '') : '');
+
+    const ok = await openDeleteConfirmModal(
+        `メモ「${memoTitle}」を削除しますか？`,
+        'メモの削除'
+    );
+    if (!ok) return;
+
+    try {
+        if (typeof showToast === 'function') {
+            showToast('メモを削除中…');
+        }
+
+        if (Array.isArray(APP_DATA.memos)) {
+            APP_DATA.memos = APP_DATA.memos.filter(m => String(m.memoId) !== targetMemoId);
+        }
+        if (Array.isArray(APP_DATA.items)) {
+            APP_DATA.items = APP_DATA.items.filter(it => String(it.memoId) !== targetMemoId);
+        }
+        if (typeof saveCachedAppData === 'function') {
+            saveCachedAppData(APP_DATA);
+        }
+
+        if (typeof apiPost === 'function' && typeof getGasUrl === 'function' && getGasUrl()) {
+            const res = await apiPost('deleteMemo', {
+                memoId: targetMemoId,
+                ownerId: typeof APP_OWNER_ID !== 'undefined' ? APP_OWNER_ID : 'default_user'
+            });
+            if (res && typeof applyAppDataResponse === 'function') {
+                applyAppDataResponse(res);
+            }
+        }
+
+        if (typeof currentMemoId !== 'undefined') {
+            currentMemoId = '';
+        }
+        if (typeof currentFolderId !== 'undefined' && parentFolderId) {
+            currentFolderId = parentFolderId;
+        }
+        if (typeof renderApp === 'function') {
+            renderApp();
+        }
+        if (typeof renderSearchResults === 'function') {
+            renderSearchResults();
+        }
+        if (typeof showToast === 'function') {
+            showToast('メモを削除しました');
+        }
+    } catch (err) {
+        if (typeof showToast === 'function') {
+            showToast('削除エラー: ' + (err && err.message ? err.message : err));
+        }
     }
 }
