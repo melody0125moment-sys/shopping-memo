@@ -161,6 +161,9 @@ function renderSortableFolderRowHtml_(folder, parentId) {
                 <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="削除">
                     <i class="fa-solid fa-trash-can"></i>
                 </button>
+                <button class="row-delete-btn js-org-open-move-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="別のフォルダへ移動">
+                    <i class="fa-solid fa-folder-open"></i>
+                </button>
                 <i class="fa-solid fa-chevron-right"></i>
             </div>
         </div>

@@ -581,6 +581,15 @@ function bindEvents() {
         }
         const memoRow = e.target.closest('[data-memo-id]');
         if (memoRow) {
+            if (typeof ORG_STATE_ !== 'undefined' && ORG_STATE_.memoSelectMode) {
+                const mId = memoRow.getAttribute('data-memo-id');
+                if (mId && typeof toggleOrgMemoSelection_ === 'function') {
+                    toggleOrgMemoSelection_(mId);
+                    const chk = memoRow.querySelector('.js-org-memo-checkbox');
+                    if (chk) chk.checked = ORG_STATE_.selectedMemoIds.has(String(mId));
+                }
+                return;
+            }
             closeFolderShareBox_();
             selectMemo(memoRow.getAttribute('data-memo-id'));
         }

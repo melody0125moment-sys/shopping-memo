@@ -437,6 +437,38 @@
     </div>
   </div>
 
+  <!-- 【役割】メモ一括移動・フォルダ階層移動モーダル -->
+  <div id="org-organize-modal" class="confirm-modal-backdrop" hidden>
+    <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="org-modal-title">
+      <h3 id="org-modal-title" class="confirm-modal-title">移動先を選択</h3>
+      <p id="org-modal-desc" class="confirm-modal-message"></p>
+
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="org-dest-folder-select">移動先フォルダ</label>
+        <select id="org-dest-folder-select"></select>
+      </div>
+
+      <div id="org-new-subfolder-wrap" class="field" style="margin-bottom: 12px;" hidden>
+        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input type="checkbox" id="org-create-subfolder-checkbox" />
+          <span>この中に新しいサブフォルダを作って移動する</span>
+        </label>
+        <input
+          type="text"
+          id="org-new-subfolder-name"
+          placeholder="新しいサブフォルダ名を入力"
+          style="margin-top: 8px;"
+          hidden
+        />
+      </div>
+
+      <div class="confirm-modal-actions">
+        <button id="org-cancel-modal-btn" class="btn btn-sm" type="button">キャンセル</button>
+        <button id="org-confirm-modal-btn" class="btn btn-primary btn-sm" type="button">移動する</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/api.js"></script>
   <script src="js/state.js"></script>
   <script src="js/memo-list.js"></script>
@@ -447,6 +479,7 @@
   <script src="js/delete.js"></script>
   <script src="js/passcode.js"></script>
   <script src="js/share.js"></script>
+  <script src="js/organize.js"></script>
   <script src="js/app.js"></script>
 </body>
 

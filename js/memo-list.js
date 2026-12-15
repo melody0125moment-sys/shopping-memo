@@ -109,8 +109,14 @@ function renderMemoCardsHtml_(childMemos) {
             ? `<img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(cardTitle)}" />`
             : `<span class="memo-no-image-text">No Image</span>`;
 
+        // 【機能】サブフォルダまとめ移動用の選択モードチェックボックス（選択モード時のみ表示）
+        const orgCheckboxHtml = typeof renderOrgMemoCardCheckboxHtml_ === 'function'
+            ? renderOrgMemoCardCheckboxHtml_(memo.memoId)
+            : '';
+
         return `
             <div class="memo-card ${isMemoChecked ? 'is-checked' : ''}" data-memo-id="${escapeHtml(memo.memoId)}">
+                ${orgCheckboxHtml}
                 <div class="memo-card-thumb">
                     ${thumbHtml}
                 </div>

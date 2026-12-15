@@ -74,3 +74,63 @@ body.is-folder-reordering {
     font-size: 11px !important;
   }
 }
+
+.org-memo-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.org-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.org-selected-count {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.memo-card {
+  position: relative;
+}
+
+.org-card-select-overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* フォルダ行の移動ボタン＆移動先モーダル */
+.js-org-open-move-folder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#org-organize-modal .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+#org-organize-modal select,
+#org-organize-modal input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+}

@@ -134,6 +134,9 @@ function renderRootFolderView() {
             return renderSortableFolderRowHtml_(folder, '');
         }
         const hasPass = Boolean(String(folder.passcode || '').trim());
+        const moveBtnHtml = typeof renderOrgFolderMoveButtonHtml_ === 'function'
+            ? renderOrgFolderMoveButtonHtml_(folder.folderId)
+            : '';
         return `
             <div class="flat-row" data-folder-id="${escapeHtml(folder.folderId)}">
                 <div class="flat-row-main">
@@ -142,6 +145,7 @@ function renderRootFolderView() {
                 </div>
                 <div class="flat-row-meta">
                     ${hasPass ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
+                    ${moveBtnHtml}
                     <button class="row-delete-btn js-share-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダを共有">
                         <i class="fa-solid fa-share-nodes"></i>
                     </button>
@@ -308,6 +312,9 @@ function renderFolderContentsView() {
         if (typeof renderSortableFolderRowHtml_ === 'function') {
             return renderSortableFolderRowHtml_(sub, folder.folderId);
         }
+        const moveBtnHtml = typeof renderOrgFolderMoveButtonHtml_ === 'function'
+            ? renderOrgFolderMoveButtonHtml_(sub.folderId)
+            : '';
         return `
             <div class="flat-row" data-folder-id="${escapeHtml(sub.folderId)}">
                 <div class="flat-row-main">
@@ -316,6 +323,7 @@ function renderFolderContentsView() {
                 </div>
                 <div class="flat-row-meta">
                     ${sub.passcode ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
+                    ${moveBtnHtml}
                     <!-- 【役割】サブフォルダ名の編集ボタン -->
                     <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(sub.folderId)}" title="フォルダ名を編集">
                         <i class="fa-solid fa-pencil"></i>
@@ -363,9 +371,13 @@ function renderFolderContentsView() {
         </div>
     `;
 
+    const orgMemoToolbarHtml = typeof renderOrgMemoToolbarHtml_ === 'function'
+        ? renderOrgMemoToolbarHtml_()
+        : '';
+
     listEl.innerHTML = `
         ${folderRows ? `<div class="sub-block"><div class="sub-block-label">サブフォルダ</div>${subFolderReorderHintHtml}${folderRows}</div>` : ''}
-        ${memoCards ? `<div class="sub-block">${memoHeaderHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
+        ${memoCards ? `<div class="sub-block">${memoHeaderHtml}${orgMemoToolbarHtml}<div class="memo-grid">${memoCards}</div></div>` : ''}
     `;
 }
 
