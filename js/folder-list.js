@@ -5,14 +5,18 @@
 //   - 掴んだ行は translate3d で指に追従させ、他の行を stepHeight 分ズラす方式で
 //     スマホでも戻されにくく、PCでも滑らかな並び替えを実現する
 //   - 長押し開始時は「並び替えを更新中...」とトースト表示する
+//   - スマホ幅（max-width: 780px）では操作アイコンを縦3点（⋮）メニューにまとめる
 // =========================================================
 
 const FOLDER_CUSTOM_ORDER_STORAGE_KEY_ = 'shopping_memo_folder_order_v1';
 const FOLDER_LONG_PRESS_MS_ = 160;
 const FOLDER_MOVE_CANCEL_PX_ = 14;
+const SP_FOLDER_MENU_BREAKPOINT_PX_ = 780;
 
 let isFolderLongPressBound_ = false;
 let isOrderSyncPatched_ = false;
+let isSpFolderMenuBound_ = false;
+let openSpFolderMenuId_ = '';
 
 // 【機能】localStorage から保存済みのフォルダ並び順マップを読み込む
 function loadFolderCustomOrderMap_() {
@@ -139,32 +143,198 @@ function renderFolderReorderHintHtml_() {
     return `<div class="folder-reorder-hint">長押しで並び替えを変更できます</div>`;
 }
 
+// 【機能】スマホ用フォルダ操作メニューのスタイルを1回だけ注入する
+function ensureSpFolderMenuStyle_() {
+    if (document.getElementById('sp-folder-menu-style')) return;
+    const style = document.createElement('style');
+    style.id = 'sp-folder-menu-style';
+    style.textContent = `
+        .sp-folder-menu-btn {
+            display: none;
+        }
+        .sp-folder-action-menu {
+            display: none;
+        }
+        @media screen and (max-width: ${SP_FOLDER_MENU_BREAKPOINT_PX_}px) {
+            .flat-row-wrap {
+                position: relative;
+            }
+            .flat-row-wrap .flat-row-meta .row-delete-btn {
+                display: none;
+            }
+            .flat-row-wrap .sp-folder-menu-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 34px;
+                min-height: 34px;
+                padding: 6px;
+                border: none;
+                background: transparent;
+                color: var(--text-muted, #666);
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            .flat-row-wrap .sp-folder-menu-btn:active {
+                background: rgba(0, 0, 0, 0.06);
+            }
+            .flat-row-wrap .sp-folder-action-menu.is-open {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                margin-top: 4px;
+                margin-bottom: 8px;
+                padding: 6px;
+                background: #fff;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+                border-radius: 12px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+                z-index: 25;
+            }
+            .sp-folder-action-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 10px 12px;
+                border: none;
+                background: transparent;
+                color: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                text-align: left;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            .sp-folder-action-item:active {
+                background: rgba(0, 0, 0, 0.05);
+            }
+            .sp-folder-action-item i {
+                width: 16px;
+                text-align: center;
+                opacity: 0.85;
+            }
+            .sp-folder-action-item.is-danger {
+                color: #c62828;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// 【機能】開いているスマホ用フォルダ操作メニューを閉じる
+function closeSpFolderMenus_() {
+    openSpFolderMenuId_ = '';
+    document.querySelectorAll('.sp-folder-action-menu.is-open').forEach(menu => {
+        menu.classList.remove('is-open');
+    });
+}
+
+// 【機能】スマホ用フォルダ操作メニューの開閉・項目クリックイベントを1回だけ登録する
+function bindSpFolderMenuEvents_() {
+    if (isSpFolderMenuBound_) return;
+    isSpFolderMenuBound_ = true;
+    ensureSpFolderMenuStyle_();
+
+    document.addEventListener('click', e => {
+        const menuBtn = e.target.closest('.js-sp-folder-menu-btn');
+        if (menuBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const fId = String(menuBtn.getAttribute('data-folder-id') || '');
+            const wrap = menuBtn.closest('.flat-row-wrap');
+            const menu = wrap ? wrap.querySelector('.sp-folder-action-menu') : null;
+            const willOpen = Boolean(menu && !menu.classList.contains('is-open'));
+            closeSpFolderMenus_();
+            if (willOpen && menu) {
+                openSpFolderMenuId_ = fId;
+                menu.classList.add('is-open');
+            }
+            return;
+        }
+
+        const actionItem = e.target.closest('.js-sp-folder-action');
+        if (actionItem) {
+            e.preventDefault();
+            e.stopPropagation();
+            const fId = String(actionItem.getAttribute('data-folder-id') || '');
+            const act = String(actionItem.getAttribute('data-action') || '');
+            closeSpFolderMenus_();
+            if (!fId) return;
+
+            const selectorMap = {
+                move: '.js-org-open-move-folder',
+                share: '.js-share-folder',
+                rename: '.js-rename-folder',
+                delete: '.js-delete-folder'
+            };
+            const targetSelector = selectorMap[act];
+            if (targetSelector) {
+                const origBtn = document.querySelector(
+                    `.flat-row[data-folder-id="${CSS.escape(fId)}"] ${targetSelector}`
+                );
+                if (origBtn) {
+                    origBtn.click();
+                }
+            }
+            return;
+        }
+
+        if (openSpFolderMenuId_ && !e.target.closest('.sp-folder-action-menu')) {
+            closeSpFolderMenus_();
+        }
+    }, true);
+}
+
 // 【機能】ルート・サブフォルダ一覧共通のフォルダ行HTMLを生成する
 function renderSortableFolderRowHtml_(folder, parentId) {
+    ensureSpFolderMenuStyle_();
     const hasPass = Boolean(String(folder.passcode || '').trim() || folder.hasPasscode);
+    const fIdEsc = escapeHtml(folder.folderId);
+    const isMenuOpen = openSpFolderMenuId_ === String(folder.folderId || '');
+
     return `
-        <div class="flat-row js-longpress-folder"
-             data-folder-id="${escapeHtml(folder.folderId)}"
-             data-parent-id="${escapeHtml(parentId || '')}">
-            <div class="flat-row-main">
-                <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
-                <span class="flat-row-title">${escapeHtml(folder.name)}</span>
+        <div class="flat-row-wrap">
+            <div class="flat-row js-longpress-folder"
+                 data-folder-id="${fIdEsc}"
+                 data-parent-id="${escapeHtml(parentId || '')}">
+                <div class="flat-row-main">
+                    <i class="fa-regular fa-folder" style="color: var(--primary-deep);"></i>
+                    <span class="flat-row-title">${escapeHtml(folder.name)}</span>
+                </div>
+                <div class="flat-row-meta">
+                    ${hasPass ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
+                    <button class="row-delete-btn js-share-folder" type="button" data-folder-id="${fIdEsc}" title="フォルダを共有">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                    <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${fIdEsc}" title="フォルダ名を編集">
+                        <i class="fa-solid fa-pencil"></i>
+                    </button>
+                    <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${fIdEsc}" title="削除">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button class="row-delete-btn js-org-open-move-folder" type="button" data-folder-id="${fIdEsc}" title="別のフォルダへ移動">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </button>
+                    <button class="sp-folder-menu-btn js-sp-folder-menu-btn" type="button" data-folder-id="${fIdEsc}" title="操作メニュー" aria-label="操作メニュー">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
             </div>
-            <div class="flat-row-meta">
-                ${hasPass ? `<i class="fa-solid fa-lock folder-lock-icon" aria-hidden="true"></i>` : ''}
-                <button class="row-delete-btn js-share-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダを共有">
-                    <i class="fa-solid fa-share-nodes"></i>
+            <div class="sp-folder-action-menu ${isMenuOpen ? 'is-open' : ''}" role="menu">
+                <button class="sp-folder-action-item js-sp-folder-action" type="button" data-folder-id="${fIdEsc}" data-action="move">
+                    <i class="fa-solid fa-folder-open"></i> 別のフォルダへ移動
                 </button>
-                <button class="row-delete-btn js-rename-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="フォルダ名を編集">
-                    <i class="fa-solid fa-pencil"></i>
+                <button class="sp-folder-action-item js-sp-folder-action" type="button" data-folder-id="${fIdEsc}" data-action="share">
+                    <i class="fa-solid fa-share-nodes"></i> フォルダを共有
                 </button>
-                <button class="row-delete-btn js-delete-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="削除">
-                    <i class="fa-solid fa-trash-can"></i>
+                <button class="sp-folder-action-item js-sp-folder-action" type="button" data-folder-id="${fIdEsc}" data-action="rename">
+                    <i class="fa-solid fa-pencil"></i> フォルダ名を編集
                 </button>
-                <button class="row-delete-btn js-org-open-move-folder" type="button" data-folder-id="${escapeHtml(folder.folderId)}" title="別のフォルダへ移動">
-                    <i class="fa-solid fa-folder-open"></i>
+                <button class="sp-folder-action-item js-sp-folder-action is-danger" type="button" data-folder-id="${fIdEsc}" data-action="delete">
+                    <i class="fa-solid fa-trash-can"></i> 削除
                 </button>
-                <i class="fa-solid fa-chevron-right"></i>
             </div>
         </div>
     `;
@@ -174,6 +344,7 @@ function renderSortableFolderRowHtml_(folder, parentId) {
 function bindFolderLongPressSort() {
     ensureFolderOrderSyncHook_();
     applySavedFolderOrdersToAppData_();
+    bindSpFolderMenuEvents_();
 
     if (isFolderLongPressBound_) return;
     isFolderLongPressBound_ = true;
@@ -373,7 +544,7 @@ function bindFolderLongPressSort() {
 
         if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
         if (e.button !== undefined && e.button !== 0 && !e.touches) return;
-        if (e.target.closest('.row-delete-btn, button, input, textarea, select, .is-inline-renaming')) return;
+        if (e.target.closest('.row-delete-btn, .sp-folder-menu-btn, .sp-folder-action-menu, button, input, textarea, select, .is-inline-renaming')) return;
 
         const row = e.target.closest('.js-longpress-folder');
         if (!row) return;
