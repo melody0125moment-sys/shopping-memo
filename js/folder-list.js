@@ -549,10 +549,15 @@ function bindFolderLongPressSort() {
         const row = e.target.closest('.js-longpress-folder');
         if (!row) return;
 
-        const parentContainer = row.parentElement;
-        if (!parentContainer) return;
+        // .flat-row-wrap を挟んだ構造でも兄弟フォルダ行をまとめて取得する
+        const listContainer =
+            row.closest('.flat-list, .folder-list, .subfolder-list') ||
+            (row.parentElement && row.parentElement.parentElement);
+        if (!listContainer) return;
 
-        const rows = Array.from(parentContainer.querySelectorAll('.js-longpress-folder'));
+        const rows = Array.from(listContainer.querySelectorAll('.js-longpress-folder')).filter(
+            el => (el.getAttribute('data-parent-id') || '') === (row.getAttribute('data-parent-id') || '')
+        );
         if (rows.length <= 1) return;
 
         clearHoldTimer_();
