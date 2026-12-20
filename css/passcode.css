@@ -123,3 +123,9 @@
   font-size: 0.85em;
   vertical-align: middle;
 }
+
+/* ロック中はヘッダーの編集・共有・パスコード・削除ボタンを隠す */
+#folder-contents-view:has(#folder-locked-box:not([hidden])) .folder-nav-bottom-row,
+#memo-detail-panel:has(#memo-locked-box:not([hidden])) .memo-top-actions {
+  display: none !important;
+}
