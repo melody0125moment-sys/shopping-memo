@@ -129,3 +129,53 @@
 #memo-detail-panel:has(#memo-locked-box:not([hidden])) .memo-top-actions {
   display: none !important;
 }
+
+/* スマホ版：上段（パスコード変更/やめる）も下段（共有/ペン/ゴミ箱）も右寄せ */
+@media screen and (max-width: 780px) {
+  #folder-locked-box .share-box-label,
+  #memo-locked-box .lock-title {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .folder-nav-bottom-row.is-mobile-split {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+
+  .folder-nav-bottom-row.is-mobile-split #btn-toggle-folder-passcode {
+    order: 1;
+    margin-left: auto;
+    flex: 0 1 auto;
+    white-space: nowrap;
+  }
+
+  .folder-nav-bottom-row.is-mobile-split #btn-remove-folder-passcode {
+    order: 1;
+    margin-left: 0;
+    flex: 0 1 auto;
+    white-space: nowrap;
+  }
+
+  /* 1行目で改行させて下段に共有・ペン・ゴミ箱を並べる */
+  .folder-nav-bottom-row.is-mobile-split::after {
+    content: "";
+    order: 2;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .folder-nav-bottom-row.is-mobile-split #btn-share-current-folder {
+    order: 3;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+
+  .folder-nav-bottom-row.is-mobile-split #btn-rename-current-folder,
+  .folder-nav-bottom-row.is-mobile-split #btn-delete-current-folder {
+    order: 3;
+    flex: 0 0 auto;
+  }
+}

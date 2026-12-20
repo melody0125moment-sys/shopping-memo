@@ -1,10 +1,15 @@
 // =========================================================
 // 【役割】パスコード設定・変更・解除・ロック解除の管理
 // =========================================================
+function isMobilePasscodeViewport_() {
+    return typeof window !== 'undefined' && window.matchMedia('(max-width: 780px)').matches;
+}
+
 function syncFolderPasscodeControls_(folder, locked) {
     if (!folder) return;
 
     const hasFolderPasscode = Boolean(String(folder.passcode || '').trim());
+    const isMobile = isMobilePasscodeViewport_();
 
     // フォルダのパスコード設定／変更ボタンの表示切り替え
     const toggleFolderPassBtn = document.getElementById('btn-toggle-folder-passcode');
@@ -33,6 +38,13 @@ function syncFolderPasscodeControls_(folder, locked) {
         const showRemovePassBtn = !locked && hasFolderPasscode;
         removeFolderPassBtn.hidden = !showRemovePassBtn;
         removeFolderPassBtn.style.display = showRemovePassBtn ? '' : 'none';
+    }
+
+    // スマホ版で2段分割できるよう、行要素に状態クラスを付与
+    const actionRow = toggleFolderPassBtn && toggleFolderPassBtn.closest('.folder-nav-bottom-row');
+    if (actionRow) {
+        actionRow.classList.toggle('is-mobile-split', Boolean(isMobile && !locked && hasFolderPasscode));
+        actionRow.classList.toggle('has-passcode', hasFolderPasscode);
     }
 }
 
@@ -129,7 +141,9 @@ function bindPasscodeEvents_() {
         if (e.target.closest('#btn-remove-folder-passcode')) {
             isFolderPasscodeDrawerOpen = false;
             const input = document.getElementById('f-folder-passcode-input');
+            const confirmInput = document.getElementById('f-folder-passcode-confirm');
             if (input) input.value = '';
+            if (confirmInput) confirmInput.value = '';
             if (typeof handleSaveFolderPasscode === 'function') {
                 await handleSaveFolderPasscode('');
             }
@@ -162,6 +176,16 @@ function bindPasscodeEvents_() {
             }
         }
     });
+
+    // 画面幅が変わったら再同期
+    window.addEventListener('resize', () => {
+        const folder = (APP_DATA.folders || []).find(f => f.folderId === currentFolderId);
+        const lockedBox = document.getElementById('folder-locked-box');
+        const locked = Boolean(lockedBox && !lockedBox.hidden);
+        if (folder) {
+            syncFolderPasscodeControls_(folder, locked);
+        }
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -175,4 +199,3 @@ function releaseFolderUnlock_(folderId) {
     if (!folderId || typeof unlockedFolderIds === 'undefined') return;
     unlockedFolderIds.delete(String(folderId));
 }
-
