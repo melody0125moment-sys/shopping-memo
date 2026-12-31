@@ -683,6 +683,99 @@ function bindEvents() {
 }
 
 // =========================================================
+// 【役割】画面に戻ってきたときの再取得
+// 【仕様】タブ・アプリへ戻ったときに最新データを取得して再描画する。
+//         編集中・入力中・並び替え中・名前変更中は後回しにし、
+//         共有モードでは通常取得をしない。
+// =========================================================
+let isRefreshingAppData_ = false;
+let lastRefreshAttemptAt_ = 0;
+let refreshRetryTimer_ = null;
+const REFRESH_MIN_INTERVAL_MS_ = 3000;
+
+function isSharedMode_() {
+    const params = new URLSearchParams(window.location.search);
+    return Boolean((params.get('share') || '').trim() || (params.get('folderShare') || '').trim());
+}
+
+function isBusyEditing_() {
+    if (document.querySelector('.inline-rename-input')) return true;
+    if (isDirectMemoDrawerOpen || isItemFormOpen || isFolderFormOpen ||
+        isSubfolderDrawerOpen || isFolderPasscodeDrawerOpen || isPasscodeDrawerOpen) return true;
+    if (document.body.classList.contains('is-folder-reordering')) return true;
+    if (document.querySelector('.org-dragging-memo, .is-longpress-sorting')) return true;
+    const orgModal = document.getElementById('org-organize-modal');
+    if (orgModal && !orgModal.hidden) return true;
+    const deleteModal = document.getElementById('confirm-delete-modal');
+    if (deleteModal && !deleteModal.hidden) return true;
+    const el = document.activeElement;
+    // 検索欄と読み取り専用欄は再描画で入力が消えないため、編集中として扱わない
+    if (el && el !== document.body && el.id !== 'search-all-input' && !el.readOnly) {
+        if (el.isContentEditable) return true;
+        const tag = el.tagName;
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(el.type)) return true;
+    }
+    return false;
+}
+
+function scheduleRefreshRetry_(delayMs = 1500) {
+    if (refreshRetryTimer_) return;
+    refreshRetryTimer_ = setTimeout(() => {
+        refreshRetryTimer_ = null;
+        if (document.visibilityState !== 'visible') return;
+        // 古い取得結果を後から適用すると、その間に保存した分を上書きするため、
+        // 後回しにした場合は必ず取り直す
+        refreshAppDataOnReturn_();
+    }, delayMs);
+}
+
+async function refreshAppDataOnReturn_() {
+    if (isSharedMode_()) return;
+    if (document.visibilityState !== 'visible') return;
+    if (typeof getGasUrl === 'function' && !getGasUrl()) return;
+    // 取得中・最小間隔内でも捨てずに後で取り直す。
+    // 捨てると、送信直後に戻ってきた場合などに古い表示のままになる
+    if (isRefreshingAppData_) {
+        scheduleRefreshRetry_();
+        return;
+    }
+    const elapsedMs = Date.now() - lastRefreshAttemptAt_;
+    if (elapsedMs < REFRESH_MIN_INTERVAL_MS_) {
+        scheduleRefreshRetry_(REFRESH_MIN_INTERVAL_MS_ - elapsedMs + 100);
+        return;
+    }
+    if (isBusyEditing_()) {
+        scheduleRefreshRetry_();
+        return;
+    }
+    isRefreshingAppData_ = true;
+    lastRefreshAttemptAt_ = Date.now();
+    try {
+        const data = await apiGet();
+        if (isBusyEditing_()) {
+            scheduleRefreshRetry_();
+        } else {
+            applyAppDataResponse(data);
+            renderApp();
+        }
+    } catch (_) {
+        // 戻ってきたときの再取得失敗は表示を邪魔しないよう黙って次回に任せる
+    } finally {
+        isRefreshingAppData_ = false;
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        refreshAppDataOnReturn_();
+    }
+});
+window.addEventListener('pageshow', () => {
+    refreshAppDataOnReturn_();
+});
+
+// =========================================================
 // 【役割】初期起動処理（イベント登録・キャッシュ即時描画・GAS最新同期）
 // 【仕様】URLパラメータに応じて共有モードまたは通常モードを初期化し、GASから最新データを取得する
 // =========================================================
@@ -773,7 +866,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             saveCachedSharedData(shareToken, itemIdParam, sharedData);
             renderSharedView(sharedData);
         } else {
+            isRefreshingAppData_ = true;
+            lastRefreshAttemptAt_ = Date.now();
             const data = await apiGet();
+            isRefreshingAppData_ = false;
             applyAppDataResponse(data);
             if (document.querySelector('.inline-rename-input')) {
                 window.pendingRenderAfterRename_ = true;
@@ -782,6 +878,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
     } catch (err) {
+        isRefreshingAppData_ = false;
         if (shareToken) {
             renderSharedView({ found: false });
         } else {
