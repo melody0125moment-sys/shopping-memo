@@ -690,7 +690,6 @@ function bindEvents() {
 // =========================================================
 let isRefreshingAppData_ = false;
 let lastRefreshAttemptAt_ = 0;
-let pendingRefreshData_ = null;
 let refreshRetryTimer_ = null;
 const REFRESH_MIN_INTERVAL_MS_ = 3000;
 
@@ -710,7 +709,8 @@ function isBusyEditing_() {
     const deleteModal = document.getElementById('confirm-delete-modal');
     if (deleteModal && !deleteModal.hidden) return true;
     const el = document.activeElement;
-    if (el && el !== document.body) {
+    // 検索欄と読み取り専用欄は再描画で入力が消えないため、編集中として扱わない
+    if (el && el !== document.body && el.id !== 'search-all-input' && !el.readOnly) {
         if (el.isContentEditable) return true;
         const tag = el.tagName;
         if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
@@ -719,43 +719,41 @@ function isBusyEditing_() {
     return false;
 }
 
-function scheduleRefreshRetry_() {
+function scheduleRefreshRetry_(delayMs = 1500) {
     if (refreshRetryTimer_) return;
     refreshRetryTimer_ = setTimeout(() => {
         refreshRetryTimer_ = null;
         if (document.visibilityState !== 'visible') return;
-        if (isBusyEditing_()) {
-            scheduleRefreshRetry_();
-            return;
-        }
-        if (pendingRefreshData_) {
-            const data = pendingRefreshData_;
-            pendingRefreshData_ = null;
-            applyAppDataResponse(data);
-            renderApp();
-        } else {
-            refreshAppDataOnReturn_();
-        }
-    }, 1500);
+        // 古い取得結果を後から適用すると、その間に保存した分を上書きするため、
+        // 後回しにした場合は必ず取り直す
+        refreshAppDataOnReturn_();
+    }, delayMs);
 }
 
 async function refreshAppDataOnReturn_() {
     if (isSharedMode_()) return;
     if (document.visibilityState !== 'visible') return;
     if (typeof getGasUrl === 'function' && !getGasUrl()) return;
-    if (isRefreshingAppData_) return;
-    if (Date.now() - lastRefreshAttemptAt_ < REFRESH_MIN_INTERVAL_MS_) return;
+    // 取得中・最小間隔内でも捨てずに後で取り直す。
+    // 捨てると、送信直後に戻ってきた場合などに古い表示のままになる
+    if (isRefreshingAppData_) {
+        scheduleRefreshRetry_();
+        return;
+    }
+    const elapsedMs = Date.now() - lastRefreshAttemptAt_;
+    if (elapsedMs < REFRESH_MIN_INTERVAL_MS_) {
+        scheduleRefreshRetry_(REFRESH_MIN_INTERVAL_MS_ - elapsedMs + 100);
+        return;
+    }
     if (isBusyEditing_()) {
         scheduleRefreshRetry_();
         return;
     }
     isRefreshingAppData_ = true;
     lastRefreshAttemptAt_ = Date.now();
-    pendingRefreshData_ = null;
     try {
         const data = await apiGet();
         if (isBusyEditing_()) {
-            pendingRefreshData_ = data;
             scheduleRefreshRetry_();
         } else {
             applyAppDataResponse(data);

@@ -33,7 +33,10 @@ async function apiGet(params = {}) {
   }
 
   const res = await fetch(endpoint.toString(), {
-    method: 'GET'
+    method: 'GET',
+    // 外部（Recipe Book等）で追加された分が、ブラウザキャッシュの
+    // 古い応答で隠れないよう、毎回取り直す
+    cache: 'no-store'
   });
   if (!res.ok) {
     throw new Error('通信に失敗しました（HTTP ' + res.status + '）');
